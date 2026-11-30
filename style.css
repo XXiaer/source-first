@@ -7,8 +7,8 @@
   --night-deep: #0d1512;
   --forest: #182a23;
   --seal-grid: #d7fbe914;
-  --paper: #f5f5ef;
   --light: #f8fafc;
+  --paper: var(--light);
   --ink: #111827;
   --muted: #4b5a54;
   --light-muted: #b9c8c0;
@@ -19,7 +19,7 @@
   --mint-hover: #d1f7e5;
   --deep-jade: #126147;
   --font-display: "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
-  --font-body: "Geist", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-body: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   --width: 1160px;
   --gutter: clamp(24px, 5.6vw, 80px);

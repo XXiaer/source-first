@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先有出处是一项开源 AI Agent Skill，帮助你检索和核验文献、查找可复用的开源项目。">
+  <meta name="theme-color" content="#101a17">
+  <meta property="og:title" content="先有出处 | source-first">
+  <meta property="og:description" content="写作前核验文献，开发前查找现成实现。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://xxiaer.github.io/source-first/">
+  <title>先有出处 | source-first</title>
+  <link rel="icon" href="assets/citation-seal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <div class="opening">
+    <header class="wrap header">
+      <a class="brand" href="#main">
+        <img src="assets/citation-seal.svg" width="29" height="29" alt="">
+        <span>source-first</span>
+      </a>
+      <nav aria-label="页面导航">
+        <a class="nav-details" href="#workflows">如何工作</a>
+        <a href="#install">安装</a>
+        <a href="https://github.com/XXiaer/source-first">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="title">
+        <div class="hero-copy">
+          <h1 id="title">先有出处</h1>
+          <p>一个开源 AI Agent Skill。<br>写作前核验文献，开发前查找现成实现。</p>
+          <div class="actions">
+            <a class="button" href="#workflows">了解项目 <span aria-hidden="true">↓</span></a>
+            <a class="quiet-link" href="#install">快速开始 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <figure class="seal" aria-hidden="true">
+          <div class="seal-art">
+            <span class="cross cross-tl">+</span><span class="cross cross-tr">+</span>
+            <img src="assets/citation-seal.svg" width="256" height="256" alt="">
+            <span class="cross cross-bl">+</span><span class="cross cross-br">+</span>
+          </div>
+          <figcaption><span>引证方印</span><span>Citation Seal</span></figcaption>
+        </figure>
+      </section>
+      <div class="content">
+        <section class="wrap workflows" id="workflows" aria-labelledby="flows-title">
+          <div class="section-head">
+            <h2 id="flows-title">从哪里找依据？</h2>
+            <p>按任务选择检索路径，让文献与开源项目都有可核验的出处。</p>
+          </div>
+          <div class="workflow-list">
+            <article class="workflow">
+              <div class="workflow-heading">
+                <h3>文献检索与核验</h3>
+                <p>文献综述、开题报告、参考文献核验</p>
+              </div>
+              <div class="workflow-detail">
+                <p>从 Crossref、OpenAlex、arXiv 等索引检索，按 DOI 或标题与年份去重。核对出处后可导出 GB/T 7714、APA 7 或 BibTeX。</p>
+                <details>
+                  <summary>查看提问示例</summary>
+                  <blockquote>帮我找近三年关于检索增强生成的研究，给出每篇的 DOI 和原文链接，并生成 GB/T 7714 引文。</blockquote>
+                </details>
+                <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/study.md">文献线说明 <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+            <article class="workflow">
+              <div class="workflow-heading">
+                <h3>项目查重与复用</h3>
+                <p>课设、毕设、竞赛选题</p>
+              </div>
+              <div class="workflow-detail">
+                <p>查找类似的开源实现，结合项目体量、许可证、活跃度与运行文档评估适配度，说明哪些部分能直接用、需要改造或适合参考。</p>
+                <details>
+                  <summary>查看提问示例</summary>
+                  <blockquote>我想做一个 Spring Boot 图书管理系统。帮我查类似仓库，核对启动依赖、许可证以及可复用的模块。</blockquote>
+                </details>
+                <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/project.md">项目线说明 <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="install" id="install" aria-labelledby="install-title">
+          <div class="wrap install-inner">
+            <div class="install-intro">
+              <h2 id="install-title">装进你的 Agent</h2>
+              <a class="button" href="https://github.com/XXiaer/source-first/releases">获取发行包 <span aria-hidden="true">↗</span></a>
+            </div>
+            <ol class="steps">
+              <li><strong>获取技能</strong><p>下载 GitHub 发行包或克隆仓库，获得 <code>source-first/</code> 目录。</p></li>
+              <li><strong>放入技能目录</strong><p>将目录放入 Agent 的技能目录，例如项目下的 <code>.agents/skills/</code>。</p></li>
+              <li><strong>向 Agent 提出需求</strong><p>直接提出文献检索、引用核验或选题查重需求即可触发。</p></li>
+            </ol>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#main">
+        <img src="assets/citation-seal.svg" width="25" height="25" alt="">
+        <span>source-first</span>
+      </a>
+      <nav aria-label="项目资源">
+        <a href="assets/source-first-qr.png" download>下载二维码</a>
+        <a href="https://github.com/XXiaer/source-first/blob/main/LICENSE">MIT 许可证</a>
+        <a href="https://github.com/XXiaer/source-first">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

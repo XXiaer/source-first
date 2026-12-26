@@ -22,6 +22,8 @@
     3  所有请求的源全部失败（网络/限流），不可当作“无文献”
 """
 
+from __future__ import annotations
+
 import argparse
 import concurrent.futures
 import html
@@ -34,6 +36,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+
+try:
+    import _evidence
+except ImportError:
+    from . import _evidence
 
 TIMEOUT = 20
 RETRY_DELAY = 1.0
@@ -54,12 +61,16 @@ BIBTEX_ESCAPE_MAP = {
 }
 
 
+_ARXIV_ABS_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/([^\s/?#]+)", re.IGNORECASE)
+_ARXIV_ID_RE = re.compile(
+    r"^(?:\d{4}\.\d{4,5}(?:v\d+)?|[a-z-]+(?:\.[a-z]{2})?/\d{7}(?:v\d+)?)$",
+    re.IGNORECASE,
+)
+
+
 def build_user_agent():
     """构造请求头 User-Agent，如设置了 CROSSREF_MAILTO 则附加礼貌池信息。"""
-    mailto = os.environ.get("CROSSREF_MAILTO", "").strip()
-    if mailto:
-        return f"source-first-lookup/1.6 (academic citation lookup; mailto:{mailto})"
-    return "source-first-lookup/1.6 (academic citation lookup; read-only)"
+    return _evidence.make_user_agent("lookup", version="2.0", contact_env="CROSSREF_MAILTO")
 
 
 def fetch(url, extra_headers=None):
@@ -535,7 +546,7 @@ def lookup_by_doi(doi_raw, include_abstract=False):
             try:
                 results.extend(fut.result())
             except Exception as exc:
-                errors.append((name, f"{type(exc).__name__}: {exc}"))
+                errors.append((name, _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")))
     return results, errors
 
 
@@ -960,7 +971,7 @@ def run_concurrent_queries(wanted, keywords, limit, include_abstract, year_from=
             try:
                 results_by_source[name] = future.result()
             except Exception as exc:
-                errors.append((name, f"{type(exc).__name__}: {exc}"))
+                errors.append((name, _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")))
                 results_by_source[name] = []
 
     results = []
@@ -986,23 +997,189 @@ def parse_sources_arg(raw_sources):
     return wanted, unknown
 
 
+def _extract_arxiv_id(row):
+    """从记录 id/url/oa_url 中提取规范化小写 arXiv ID；未识别则返回空串。"""
+    raw_id = (row.get("id") or "").strip()
+    if raw_id.lower().startswith("arxiv:"):
+        raw_id = raw_id[6:].strip()
+    if _ARXIV_ID_RE.match(raw_id):
+        return raw_id.lower()
+    for candidate in (row.get("url") or "", row.get("oa_url") or ""):
+        m = _ARXIV_ABS_RE.search(candidate)
+        if m:
+            aid = m.group(1)
+            if aid.lower().endswith(".pdf"):
+                aid = aid[:-4]
+            if _ARXIV_ID_RE.match(aid):
+                return aid.lower()
+    return ""
+
+
+def build_evidence_records(
+    enriched_results,
+    *,
+    doi_mode,
+    doi_checks,
+    wanted_sources,
+    ok_sources,
+    errors,
+    exit_code,
+    keywords="",
+):
+    """根据去重结果、DOI 核验项与失败状态构建 v2.0 Evidence 记录列表。"""
+    checked_at = _evidence.utc_now_iso()
+    evidence = []
+
+    for r in enriched_results:
+        raw_id = (r.get("id") or "").strip()
+        norm_doi = _evidence.normalize_doi(raw_id) if raw_id else ""
+        has_doi = norm_doi.startswith("10.")
+        arxiv_id = _extract_arxiv_id(r)
+        title_str = (r.get("title") or "").strip()
+        year_str = str(r.get("year") or "").strip()
+
+        if has_doi:
+            evidence_id = f"paper:doi:{norm_doi}"
+            locator = norm_doi
+            canonical_url = f"https://doi.org/{norm_doi}"
+        elif arxiv_id:
+            evidence_id = f"paper:arxiv:{arxiv_id}"
+            locator = arxiv_id
+            canonical_url = r.get("url") or f"https://arxiv.org/abs/{arxiv_id}"
+        else:
+            evidence_id = (
+                f"paper:title:{_evidence.sha1_short(title_str.lower() + '|' + year_str, 8)}"
+            )
+            locator = raw_id or title_str
+            canonical_url = r.get("url") or ""
+
+        abstract_text = (r.get("abstract") or "").strip()
+        evidence_scope = "abstract" if abstract_text else "metadata"
+        risk_flags = ["preprint"] if _is_preprint_row(r) else []
+        raw_ref = {
+            "year": r.get("year"),
+            "authors": r.get("authors", ""),
+            "author_count": r.get("author_count", 0),
+            "journal": r.get("journal", ""),
+            "volume": r.get("volume", ""),
+            "issue": r.get("issue", ""),
+            "page": r.get("page", ""),
+            "type": r.get("type", ""),
+            "also_in": list(r.get("also_in") or []),
+            "oa_url": r.get("oa_url", ""),
+            "citation_gbt7714": r.get("citation_gbt7714", ""),
+            "citation_apa": r.get("citation_apa", ""),
+        }
+        if r.get("cited_by_count") is not None:
+            raw_ref["cited_by_count"] = r.get("cited_by_count")
+
+        evidence.append(
+            _evidence.make_evidence_record(
+                evidence_id=evidence_id,
+                entity_type="paper",
+                locator=locator,
+                canonical_url=canonical_url,
+                status="verified",
+                source=r.get("source") or "",
+                title=title_str,
+                version_or_date=year_str,
+                excerpt=abstract_text,
+                evidence_scope=evidence_scope,
+                risk_flags=risk_flags,
+                raw_ref=raw_ref,
+                checked_at=checked_at,
+            )
+        )
+
+    if doi_mode:
+        for chk in doi_checks:
+            if chk.get("status") == "not_found":
+                q = chk.get("query_doi") or ""
+                norm_q = _evidence.normalize_doi(q)
+                evidence.append(
+                    _evidence.make_evidence_record(
+                        evidence_id=f"paper:doi:{norm_q}",
+                        entity_type="paper",
+                        locator=norm_q,
+                        canonical_url="",
+                        status="not_found",
+                        source=",".join(ok_sources) if ok_sources else "crossref,openalex",
+                        title="",
+                        version_or_date="",
+                        excerpt="",
+                        evidence_scope="none",
+                        risk_flags=[],
+                        raw_ref={"query_doi": q, "errors": list(chk.get("errors") or [])},
+                        checked_at=checked_at,
+                    )
+                )
+
+    if exit_code == _evidence.EXIT_SOURCE_FAILED and not evidence:
+        src_label = ",".join(wanted_sources)
+        if doi_mode:
+            for chk in doi_checks:
+                q = chk.get("query_doi") or ""
+                norm_q = _evidence.normalize_doi(q)
+                evidence.append(
+                    _evidence.make_evidence_record(
+                        evidence_id=f"paper:doi:{norm_q}",
+                        entity_type="paper",
+                        locator=norm_q,
+                        canonical_url="",
+                        status="source_failed",
+                        source=src_label,
+                        title="",
+                        version_or_date="",
+                        excerpt="",
+                        evidence_scope="none",
+                        risk_flags=[],
+                        raw_ref={"query_doi": q, "errors": list(chk.get("errors") or [])},
+                        checked_at=checked_at,
+                    )
+                )
+        else:
+            kw = (keywords or "").strip()
+            evidence.append(
+                _evidence.make_evidence_record(
+                    evidence_id=f"paper:title:{_evidence.sha1_short(kw.lower() + '|', 8)}",
+                    entity_type="paper",
+                    locator=kw,
+                    canonical_url="",
+                    status="source_failed",
+                    source=src_label,
+                    title="",
+                    version_or_date="",
+                    excerpt="",
+                    evidence_scope="none",
+                    risk_flags=[],
+                    raw_ref={"query": kw, "errors": list(errors)},
+                    checked_at=checked_at,
+                )
+            )
+
+    return evidence
+
+
 def emit_arg_error(message, out_fmt, warnings=None):
     """按输出模式安全报告参数错误（退出码 2），保证 --json/--bibtex/--format stdout 契约。"""
     warnings = warnings or []
     if out_fmt == "json":
-        print(
-            json.dumps(
-                {
-                    "error": message,
-                    "results": [],
-                    "errors": [],
-                    "warnings": warnings,
-                    "summary": {},
-                },
-                ensure_ascii=False,
-                indent=2,
-            )
+        payload = _evidence.build_envelope(
+            tool="lookup",
+            exit_code=_evidence.EXIT_ARG_ERROR,
+            evidence=[],
+            wanted_sources=[],
+            ok_sources=[],
+            failed_sources=[],
+            warnings=warnings,
+            extra={
+                "error": message,
+                "results": [],
+                "errors": [],
+                "summary": {},
+            },
         )
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
     elif out_fmt in ("bibtex", "gbt7714", "apa"):
         for w in warnings:
             print(f"警告：{w}", file=sys.stderr)
@@ -1028,10 +1205,7 @@ def resolve_output_format(args):
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    if hasattr(sys.stderr, "reconfigure"):
-        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    _evidence.configure_utf8_stdio()
 
     default_sources = "crossref,openalex,arxiv,dblp"
     if os.environ.get("S2_API_KEY", "").strip():
@@ -1116,10 +1290,19 @@ def main():
             item["citation_gbt7714"] = format_gbt7714_entry(r, idx)
             item["citation_apa"] = format_apa_entry(r)
             enriched_results.append(item)
-        payload = {
+        evidence = build_evidence_records(
+            enriched_results,
+            doi_mode=doi_mode,
+            doi_checks=doi_checks,
+            wanted_sources=wanted,
+            ok_sources=ok_sources,
+            errors=errors,
+            exit_code=exit_code,
+            keywords=args.keywords.strip(),
+        )
+        extra = {
             "results": enriched_results,
             "errors": errors,
-            "warnings": warnings,
             "summary": {
                 "wanted_sources": wanted,
                 "ok_sources": ok_sources,
@@ -1129,9 +1312,19 @@ def main():
             },
         }
         if doi_mode:
-            payload["doi_checks"] = doi_checks
+            extra["doi_checks"] = doi_checks
         if status_msg:
-            payload["message"] = status_msg
+            extra["message"] = status_msg
+        payload = _evidence.build_envelope(
+            tool="lookup",
+            exit_code=exit_code,
+            evidence=evidence,
+            wanted_sources=wanted,
+            ok_sources=ok_sources,
+            failed_sources=errors,
+            warnings=warnings,
+            extra=extra,
+        )
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     elif out_fmt in ("bibtex", "gbt7714", "apa"):
         for w in warnings:

@@ -31,4 +31,5 @@ jobs:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
           S2_API_KEY: ${{ secrets.S2_API_KEY }}
+          SOURCE_FIRST_CONTACT: ${{ secrets.SOURCE_FIRST_CONTACT }}
         run: python scripts/check_environment.py --strict

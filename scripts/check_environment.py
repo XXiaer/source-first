@@ -8,26 +8,33 @@
 只读。绝不回显任何环境变量密钥值，仅报告是否已设置。
 """
 
+from __future__ import annotations
+
 import argparse
 import concurrent.futures
 import json
 import os
-import re
 import sys
 import urllib.parse
 import urllib.request
 
+try:
+    from . import _evidence
+except ImportError:
+    import _evidence
+
 TIMEOUT = 15
-UA = "source-first-healthcheck/1.6 (read-only)"
+UA = _evidence.make_user_agent("healthcheck", "2.0.0")
 
 ENV_VARS = [
     ("GITHUB_TOKEN", "强烈建议（提升 GitHub API 额度至 5000 次/小时）"),
     ("OPENALEX_API_KEY", "可选（提升 OpenAlex 每日免费额度）"),
     ("CROSSREF_MAILTO", "可选（进入 Crossref 礼貌池）"),
     ("S2_API_KEY", "可选（激活 Semantic Scholar）"),
+    ("SOURCE_FIRST_CONTACT", "可选（附加到只读 User-Agent，便于 crates.io 等生态合规联系）"),
 ]
 
-SECRET_ENV_NAMES = ("GITHUB_TOKEN", "OPENALEX_API_KEY", "S2_API_KEY")
+SECRET_ENV_NAMES = _evidence.SECRET_ENV_NAMES
 
 ENDPOINTS = [
     ("Crossref", "https://api.crossref.org/works?query.bibliographic=RAG&rows=1", True),
@@ -36,6 +43,15 @@ ENDPOINTS = [
     ("DBLP", "https://dblp.org/search/publ/api?q=RAG&h=1&format=json", False),
     ("DOAJ", "https://doaj.org/api/search/articles/RAG?pageSize=1", False),
     ("GitHub", "https://api.github.com/search/repositories?q=RAG&per_page=1", True),
+    ("PyPI", "https://pypi.org/pypi/pip/json", False),
+    ("npm", "https://registry.npmjs.org/lodash/latest", False),
+    (
+        "Maven Central",
+        "https://search.maven.org/solrsearch/select?q=g:org.slf4j+AND+a:slf4j-api&rows=1&wt=json",
+        False,
+    ),
+    ("crates.io", "https://crates.io/api/v1/crates/serde", False),
+    ("Go Proxy", "https://proxy.golang.org/golang.org/x/mod/@latest", False),
 ]
 
 S2_ENDPOINT = (
@@ -46,13 +62,8 @@ S2_ENDPOINT = (
 
 
 def sanitize_error_detail(detail):
-    """清理异常信息中可能附带的 URL 参数或环境变量密钥值。"""
-    cleaned = re.sub(r"(api_key=)[^&\s\"']+", r"\1***", str(detail))
-    for name in SECRET_ENV_NAMES:
-        val = os.environ.get(name, "").strip()
-        if val:
-            cleaned = cleaned.replace(val, "***")
-    return cleaned
+    """复用共享脱敏函数，清理异常信息中可能附带的 URL 参数、令牌或密钥值。"""
+    return _evidence.sanitize_secret_text(detail)
 
 
 def build_probe_endpoints():
@@ -64,14 +75,18 @@ def build_probe_endpoints():
 
 
 def probe_endpoint(name, url, required):
-    """探测单个公开端点是否返回 HTTP 200，按端点透传对应环境变量。"""
-    headers = {"User-Agent": UA}
+    """探测单个公开端点是否返回 HTTP 200，按端点透传对应环境变量与合规 User-Agent。"""
+    headers = {"User-Agent": _evidence.make_user_agent("healthcheck", "2.0.0")}
     req_url = url
 
     if name == "Crossref":
-        mailto = os.environ.get("CROSSREF_MAILTO", "").strip()
-        if mailto:
-            headers["User-Agent"] = f"source-first-healthcheck/1.6 (mailto:{mailto})"
+        headers["User-Agent"] = _evidence.make_user_agent(
+            "healthcheck", "2.0.0", contact_env="CROSSREF_MAILTO"
+        )
+    elif name == "crates.io":
+        headers["User-Agent"] = _evidence.make_user_agent(
+            "healthcheck", "2.0.0", contact_env="SOURCE_FIRST_CONTACT"
+        )
     elif name == "OpenAlex":
         oa_key = os.environ.get("OPENALEX_API_KEY", "").strip()
         if oa_key:
@@ -113,8 +128,7 @@ def evaluate_overall_status(py_ok, offline, net_results):
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    _evidence.configure_utf8_stdio()
 
     p = argparse.ArgumentParser(description="检查运行环境、可选环境变量与接口连通性")
     p.add_argument("--offline", action="store_true", help="仅检查本地 Python 与环境变量，不发网络请求")
@@ -144,6 +158,7 @@ def main():
         print(
             json.dumps(
                 {
+                    "schema_version": _evidence.SCHEMA_VERSION,
                     "status": overall,
                     "python_version": sys.version.split()[0],
                     "python_ok": py_ok,

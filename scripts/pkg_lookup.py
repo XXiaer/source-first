@@ -1,0 +1,1181 @@
+"""5 大生态软件包只读核验脚本（PyPI / npm / Maven Central / crates.io / Go Proxy）。
+
+用法：
+    python scripts/pkg_lookup.py pydantic --ecosystem pypi --json
+    python scripts/pkg_lookup.py pydantic --ecosystem pypi --version 2.10.0 --json
+    python scripts/pkg_lookup.py @types/node@20.11.0 --ecosystem npm --json
+    python scripts/pkg_lookup.py org.slf4j:slf4j-api --ecosystem maven --version 2.0.12 --json
+    python scripts/pkg_lookup.py serde --ecosystem crates --json
+    python scripts/pkg_lookup.py github.com/BurntSushi/toml --ecosystem go --json
+    python scripts/pkg_lookup.py requests flask nonexistent-xyz --ecosystem pypi --batch --json
+
+仅使用 Python >= 3.8 标准库，严格只读（不写文件、不读凭据文件、不起子进程）。
+退出码：
+    0  至少一个包返回 verified
+    1  所有请求的包均由注册表正常返回 404 / 0 命中（not_found）
+    2  参数错误（包名为空、超过 10 个包、Maven 缺冒号、多包同时传 --version 等）
+    3  全部请求失败（网络异常/超时/429/5xx，或无 verified 且存在失败）
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+from datetime import datetime, timezone
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+
+try:
+    from . import _evidence
+except ImportError:
+    _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+    if _SCRIPT_DIR not in sys.path:
+        sys.path.insert(0, _SCRIPT_DIR)
+    import _evidence
+
+VALID_ECOSYSTEMS = ("pypi", "npm", "maven", "crates", "go")
+MAX_BATCH_SIZE = 10
+DEFAULT_TIMEOUT = 15
+NEW_PACKAGE_DAYS = 30
+_MAX_WORKERS = 5
+
+_PEP503_RE = re.compile(r"[-_.]+")
+_GO_UPPER_RE = re.compile(r"[A-Z]")
+_ISO_TZ_RE = re.compile(
+    r"^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$"
+)
+_REPO_URL_KEYS = (
+    "source",
+    "source code",
+    "repository",
+    "repo",
+    "github",
+    "gitlab",
+    "code",
+    "homepage",
+    "home",
+)
+_URL_SCHEME_RE = re.compile(r"^(?:git\+)?(?:https?|ssh|git)://", re.IGNORECASE)
+
+
+def normalize_pypi_name(name: str) -> str:
+    """按 PEP 503 规范化 PyPI 包名：转小写，连续 [-_.] 折叠为单个 '-'。"""
+    return _PEP503_RE.sub("-", (name or "").strip()).lower()
+
+
+def encode_npm_package(name: str) -> str:
+    """编码 npm 包名：scoped 包保留开头 '@' 并将 '/' 编码为 '%2F'。"""
+    pkg = (name or "").strip()
+    if pkg.startswith("@") and "/" in pkg:
+        scope, rest = pkg[1:].split("/", 1)
+        return f"@{urllib.parse.quote(scope, safe='')}%2F{urllib.parse.quote(rest, safe='')}"
+    return urllib.parse.quote(pkg, safe="")
+
+
+def escape_go_module(mod: str) -> str:
+    """按 Go module proxy 规范转义大写字母：A-Z -> '!' + 小写。"""
+    return _GO_UPPER_RE.sub(lambda m: f"!{m.group(0).lower()}", (mod or "").strip())
+
+
+def parse_package_spec(
+    raw: str,
+    explicit_version: str | None = None,
+    ecosystem: str | None = None,
+) -> tuple[str, str | None]:
+    """解析包名与可选版本号，兼容 name==ver / name@ver（保留 npm scoped 开头 '@'）。"""
+    spec = (raw or "").strip()
+    if not spec:
+        raise ValueError("包名不能为空")
+
+    inline_ver: str | None = None
+    name = spec
+
+    if "==" in spec:
+        parts = spec.split("==", 1)
+        name = parts[0].strip()
+        inline_ver = parts[1].strip()
+        if not name or not inline_ver:
+            raise ValueError(f"非法的包版本格式: {raw}")
+    else:
+        # 从索引 1 开始查找 '@'，避免误拆 npm scoped 包（如 @types/node）开头的 '@'
+        at_idx = spec.rfind("@", 1)
+        if at_idx > 0:
+            name = spec[:at_idx].strip()
+            inline_ver = spec[at_idx + 1 :].strip()
+            if not name or not inline_ver:
+                raise ValueError(f"非法的包版本格式: {raw}")
+
+    if ecosystem == "maven" and inline_ver is None and name.count(":") == 2:
+        g, a, v = (part.strip() for part in name.split(":"))
+        if g and a and v:
+            name = f"{g}:{a}"
+            inline_ver = v
+
+    exp_ver = explicit_version.strip() if isinstance(explicit_version, str) else None
+    if exp_ver == "":
+        exp_ver = None
+
+    if exp_ver is not None and inline_ver is not None and exp_ver != inline_ver:
+        raise ValueError(
+            f"内联版本 ({inline_ver}) 与 --version ({exp_ver}) 不一致: {raw}"
+        )
+
+    final_ver = exp_ver if exp_ver is not None else inline_ver
+    if ecosystem == "maven":
+        _split_maven_coords(name)
+    return name, final_ver
+
+
+def _split_maven_coords(name: str) -> tuple[str, str]:
+    """校验并拆分 Maven groupId:artifactId 坐标。"""
+    if ":" not in name:
+        raise ValueError(f"Maven 坐标必须为 groupId:artifactId 格式，缺少冒号: {name}")
+    parts = name.split(":")
+    if len(parts) != 2:
+        raise ValueError(f"Maven 坐标格式非法（仅支持 groupId:artifactId）: {name}")
+    group_id, artifact_id = parts[0].strip(), parts[1].strip()
+    if not group_id or not artifact_id:
+        raise ValueError(f"Maven groupId 或 artifactId 不能为空: {name}")
+    if any(ch.isspace() for ch in group_id) or any(ch.isspace() for ch in artifact_id):
+        raise ValueError(f"Maven 坐标不允许包含空白字符: {name}")
+    return group_id, artifact_id
+
+
+def _parse_iso_datetime(value: str | None) -> datetime | None:
+    """兼容 Python 3.8 解析 ISO-8601 UTC/带偏移时间戳。"""
+    if not value or not isinstance(value, str):
+        return None
+    s = value.strip()
+    m = _ISO_TZ_RE.match(s)
+    if not m:
+        return None
+    dt_part = f"{m.group(1)}T{m.group(2)}"
+    tz_part = m.group(3) or "Z"
+    try:
+        dt = datetime.strptime(dt_part, "%Y-%m-%dT%H:%M:%S")
+    except ValueError:
+        return None
+    if tz_part == "Z":
+        return dt.replace(tzinfo=timezone.utc)
+    sign = 1 if tz_part[0] == "+" else -1
+    digits = tz_part[1:].replace(":", "")
+    hours, minutes = int(digits[:2]), int(digits[2:4])
+    from datetime import timedelta
+
+    return dt.replace(tzinfo=timezone(timedelta(hours=sign * hours, minutes=sign * minutes)))
+
+
+def _ms_to_utc_iso(ts_ms) -> str:
+    """将毫秒时间戳转为 ISO-8601 UTC 字符串。"""
+    if ts_ms is None or ts_ms == "":
+        return ""
+    try:
+        seconds = float(ts_ms) / 1000.0
+        return datetime.fromtimestamp(seconds, tz=timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
+    except (ValueError, TypeError, OverflowError, OSError):
+        return ""
+
+
+def _is_new_package(first_published: datetime | None, now: datetime | None = None) -> bool:
+    """判断首次发布时间距当前是否不足 30 天。"""
+    if first_published is None:
+        return False
+    ref = now or datetime.now(timezone.utc)
+    delta_days = (ref - first_published.astimezone(timezone.utc)).total_seconds() / 86400.0
+    return 0 <= delta_days < NEW_PACKAGE_DAYS
+
+
+def _normalize_repo_url(raw) -> str:
+    """从字符串或 dict 中提取仓库/主页 URL。"""
+    if isinstance(raw, dict):
+        raw = raw.get("url") or ""
+    if not isinstance(raw, str):
+        return ""
+    text = raw.strip()
+    if not text:
+        return ""
+    if _URL_SCHEME_RE.match(text):
+        return text
+    return ""
+
+
+def _extract_pypi_repo_url(info: dict) -> str:
+    """从 PyPI info 中尽力提取公开源码仓或主页 URL。"""
+    project_urls = info.get("project_urls")
+    if isinstance(project_urls, dict):
+        # 优先源码仓关键词
+        for target_key in _REPO_URL_KEYS:
+            for k, v in project_urls.items():
+                if isinstance(k, str) and target_key in k.lower():
+                    url = _normalize_repo_url(v)
+                    if url:
+                        return url
+        for v in project_urls.values():
+            url = _normalize_repo_url(v)
+            if url:
+                return url
+    for field in ("home_page", "project_url"):
+        url = _normalize_repo_url(info.get(field))
+        if url:
+            return url
+    return ""
+
+
+def _extract_license_text(raw) -> str:
+    """统一提取字符串或 dict 形式的许可证名称。"""
+    if isinstance(raw, dict):
+        return str(raw.get("type") or raw.get("name") or "").strip()
+    if isinstance(raw, str):
+        return raw.strip()
+    return ""
+
+
+def _make_evidence_id(ecosystem: str, name: str, version: str | None = None) -> str:
+    if version:
+        return f"pkg:{ecosystem}:{name}@{version}"
+    return f"pkg:{ecosystem}:{name}"
+
+
+def _fetch_json(
+    url: str,
+    *,
+    headers: dict[str, str] | None = None,
+    timeout: int = DEFAULT_TIMEOUT,
+) -> tuple[dict | list, int, dict[str, str]]:
+    """发送只读 GET 并解析 JSON 响应。"""
+    status, resp_headers, body, _ = _evidence.http_get_bytes(
+        url,
+        headers=headers,
+        timeout=timeout,
+        max_bytes=2 * 1024 * 1024,
+        retries=1,
+        retry_delay=0.5,
+    )
+    text = body.decode("utf-8", errors="replace")
+    data = json.loads(text)
+    return data, status, resp_headers
+
+
+def _make_failed_record(
+    ecosystem: str,
+    name: str,
+    canonical_url: str,
+    req_ver: str | None,
+    status: str,
+    error_msg: str,
+    raw_ref: dict | None = None,
+) -> dict:
+    ref = dict(raw_ref or {})
+    ref.setdefault("ecosystem", ecosystem)
+    if req_ver is not None:
+        ref.setdefault("requested_version", req_ver)
+    if error_msg:
+        ref["error"] = _evidence.sanitize_secret_text(error_msg)
+    return _evidence.make_evidence_record(
+        evidence_id=_make_evidence_id(ecosystem, name, req_ver),
+        entity_type="package",
+        locator=f"{name}@{req_ver}" if req_ver else name,
+        canonical_url=canonical_url,
+        status=status,
+        source=ecosystem,
+        title=name,
+        version_or_date=req_ver or "",
+        excerpt="",
+        evidence_scope="none",
+        risk_flags=[],
+        raw_ref=ref,
+    )
+
+
+def _lookup_pypi(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str | None]:
+    norm = normalize_pypi_name(name)
+    encoded = urllib.parse.quote(norm, safe="")
+    if req_ver:
+        url = f"https://pypi.org/pypi/{encoded}/{urllib.parse.quote(req_ver, safe='')}/json"
+        canonical_fallback = f"https://pypi.org/project/{norm}/{req_ver}/"
+    else:
+        url = f"https://pypi.org/pypi/{encoded}/json"
+        canonical_fallback = f"https://pypi.org/project/{norm}/"
+
+    headers = {"User-Agent": _evidence.make_user_agent("pkg-lookup", "2.0.0")}
+    try:
+        data, _, _ = _fetch_json(url, headers=headers, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return (
+                _make_failed_record(
+                    "pypi", norm, canonical_fallback, req_ver, "not_found", "",
+                    {"normalized_name": norm, "version_exists": False},
+                ),
+                None,
+            )
+        reason = _evidence.sanitize_secret_text(f"HTTP {exc.code}: {exc.reason}")
+        return (
+            _make_failed_record(
+                "pypi", norm, canonical_fallback, req_ver, "source_failed", reason,
+                {"normalized_name": norm},
+            ),
+            reason,
+        )
+    except Exception as exc:
+        reason = _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
+        return (
+            _make_failed_record(
+                "pypi", norm, canonical_fallback, req_ver, "source_failed", reason,
+                {"normalized_name": norm},
+            ),
+            reason,
+        )
+
+    if not isinstance(data, dict):
+        reason = "PyPI 返回非 JSON 对象"
+        return (
+            _make_failed_record("pypi", norm, canonical_fallback, req_ver, "source_failed", reason),
+            reason,
+        )
+
+    info = data.get("info") if isinstance(data.get("info"), dict) else {}
+    resolved_ver = str(info.get("version") or req_ver or "").strip()
+    releases = data.get("releases") if isinstance(data.get("releases"), dict) else None
+    urls_list = data.get("urls") if isinstance(data.get("urls"), list) else []
+
+    latest_version = resolved_ver
+    # 指定版本端点通常不含 releases；轻量辅查主包 JSON 以获取版本总数与首次发布时间（失败不阻断）
+    if req_ver and releases is None:
+        try:
+            meta_data, _, _ = _fetch_json(
+                f"https://pypi.org/pypi/{encoded}/json", headers=headers, timeout=timeout
+            )
+            if isinstance(meta_data, dict):
+                if isinstance(meta_data.get("releases"), dict):
+                    releases = meta_data["releases"]
+                meta_info = meta_data.get("info")
+                if isinstance(meta_info, dict) and meta_info.get("version"):
+                    latest_version = str(meta_info["version"]).strip()
+        except Exception:
+            pass
+
+    # 检查 yanked
+    yanked = bool(info.get("yanked"))
+    if not yanked:
+        check_files = urls_list
+        if not check_files and releases and resolved_ver in releases:
+            check_files = releases.get(resolved_ver) or []
+        if check_files and all(isinstance(f, dict) and bool(f.get("yanked")) for f in check_files):
+            yanked = True
+
+    release_count: int | None = None
+    first_dt: datetime | None = None
+    first_published_at = ""
+    if releases is not None:
+        release_count = len(releases)
+        for files in releases.values():
+            if not isinstance(files, list):
+                continue
+            for item in files:
+                if not isinstance(item, dict):
+                    continue
+                dt = _parse_iso_datetime(item.get("upload_time_iso_8601") or item.get("upload_time"))
+                if dt is not None and (first_dt is None or dt < first_dt):
+                    first_dt = dt
+        if first_dt is not None:
+            first_published_at = first_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    elif urls_list:
+        for item in urls_list:
+            if not isinstance(item, dict):
+                continue
+            dt = _parse_iso_datetime(item.get("upload_time_iso_8601") or item.get("upload_time"))
+            if dt is not None and (first_dt is None or dt < first_dt):
+                first_dt = dt
+        if first_dt is not None:
+            first_published_at = first_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    repo_url = _extract_pypi_repo_url(info)
+    risk_flags: list[str] = []
+    if yanked:
+        risk_flags.append("yanked")
+    if release_count is not None and release_count <= 1:
+        risk_flags.append("single_release")
+    if release_count is not None and _is_new_package(first_dt):
+        risk_flags.append("new_package")
+    elif release_count is None and _is_new_package(first_dt):
+        # 仅当未拿到 releases 列表且没有指定旧包证据时，避免误判老包的新版本
+        pass
+    if not repo_url:
+        risk_flags.append("no_repo_url")
+
+    canonical_url = (
+        f"https://pypi.org/project/{norm}/{resolved_ver}/"
+        if resolved_ver
+        else f"https://pypi.org/project/{norm}/"
+    )
+    record = _evidence.make_evidence_record(
+        evidence_id=_make_evidence_id("pypi", norm, resolved_ver or None),
+        entity_type="package",
+        locator=f"{name}=={req_ver}" if req_ver else name,
+        canonical_url=canonical_url,
+        status="verified",
+        source="pypi",
+        title=str(info.get("name") or norm),
+        version_or_date=resolved_ver,
+        excerpt=str(info.get("summary") or ""),
+        evidence_scope="metadata",
+        risk_flags=risk_flags,
+        raw_ref={
+            "ecosystem": "pypi",
+            "normalized_name": norm,
+            "latest_version": latest_version,
+            "requested_version": req_ver,
+            "version_exists": True,
+            "license": _extract_license_text(info.get("license")),
+            "release_count": release_count,
+            "first_published_at": first_published_at,
+            "yanked": yanked,
+            "repo_url": repo_url,
+        },
+    )
+    return record, None
+
+
+def _lookup_npm(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str | None]:
+    encoded = encode_npm_package(name)
+    url = f"https://registry.npmjs.org/{encoded}"
+    canonical_base = f"https://www.npmjs.com/package/{name}"
+    headers = {"User-Agent": _evidence.make_user_agent("pkg-lookup", "2.0.0")}
+    try:
+        data, _, _ = _fetch_json(url, headers=headers, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return (
+                _make_failed_record(
+                    "npm", name, canonical_base, req_ver, "not_found", "",
+                    {"encoded_name": encoded, "version_exists": False},
+                ),
+                None,
+            )
+        reason = _evidence.sanitize_secret_text(f"HTTP {exc.code}: {exc.reason}")
+        return (
+            _make_failed_record(
+                "npm", name, canonical_base, req_ver, "source_failed", reason,
+                {"encoded_name": encoded},
+            ),
+            reason,
+        )
+    except Exception as exc:
+        reason = _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
+        return (
+            _make_failed_record(
+                "npm", name, canonical_base, req_ver, "source_failed", reason,
+                {"encoded_name": encoded},
+            ),
+            reason,
+        )
+
+    if not isinstance(data, dict):
+        reason = "npm registry 返回非 JSON 对象"
+        return (
+            _make_failed_record("npm", name, canonical_base, req_ver, "source_failed", reason),
+            reason,
+        )
+
+    dist_tags = data.get("dist-tags") if isinstance(data.get("dist-tags"), dict) else {}
+    latest_version = str(dist_tags.get("latest") or "").strip()
+    versions = data.get("versions") if isinstance(data.get("versions"), dict) else {}
+    time_map = data.get("time") if isinstance(data.get("time"), dict) else {}
+
+    if req_ver:
+        if req_ver not in versions:
+            return (
+                _make_failed_record(
+                    "npm",
+                    name,
+                    f"{canonical_base}/v/{req_ver}",
+                    req_ver,
+                    "not_found",
+                    "",
+                    {
+                        "encoded_name": encoded,
+                        "package_exists": True,
+                        "latest_version": latest_version,
+                        "version_exists": False,
+                    },
+                ),
+                None,
+            )
+        resolved_ver = req_ver
+        ver_meta = versions.get(req_ver) if isinstance(versions.get(req_ver), dict) else {}
+    else:
+        resolved_ver = latest_version
+        ver_meta = versions.get(latest_version) if isinstance(versions.get(latest_version), dict) else {}
+
+    deprecated_raw = ver_meta.get("deprecated")
+    deprecated_msg = str(deprecated_raw).strip() if deprecated_raw else ""
+    release_count = len(versions)
+
+    first_dt = _parse_iso_datetime(time_map.get("created"))
+    if first_dt is None:
+        for k, v in time_map.items():
+            if k in ("created", "modified"):
+                continue
+            dt = _parse_iso_datetime(v)
+            if dt is not None and (first_dt is None or dt < first_dt):
+                first_dt = dt
+    first_published_at = first_dt.strftime("%Y-%m-%dT%H:%M:%SZ") if first_dt else ""
+    modified_at = str(time_map.get("modified") or "").strip()
+
+    repo_url = (
+        _normalize_repo_url(ver_meta.get("repository"))
+        or _normalize_repo_url(data.get("repository"))
+        or _normalize_repo_url(ver_meta.get("homepage"))
+        or _normalize_repo_url(data.get("homepage"))
+    )
+
+    risk_flags: list[str] = []
+    if deprecated_msg:
+        risk_flags.append("deprecated")
+    if release_count <= 1:
+        risk_flags.append("single_release")
+    if _is_new_package(first_dt):
+        risk_flags.append("new_package")
+    if not repo_url:
+        risk_flags.append("no_repo_url")
+
+    canonical_url = f"{canonical_base}/v/{resolved_ver}" if resolved_ver else canonical_base
+    pkg_title = str(data.get("name") or name)
+    excerpt = str(ver_meta.get("description") or data.get("description") or "")
+    license_text = _extract_license_text(ver_meta.get("license") or data.get("license"))
+
+    record = _evidence.make_evidence_record(
+        evidence_id=_make_evidence_id("npm", pkg_title, resolved_ver or None),
+        entity_type="package",
+        locator=f"{name}@{req_ver}" if req_ver else name,
+        canonical_url=canonical_url,
+        status="verified",
+        source="npm",
+        title=pkg_title,
+        version_or_date=resolved_ver,
+        excerpt=excerpt,
+        evidence_scope="metadata",
+        risk_flags=risk_flags,
+        raw_ref={
+            "ecosystem": "npm",
+            "encoded_name": encoded,
+            "latest_version": latest_version,
+            "requested_version": req_ver,
+            "version_exists": True,
+            "license": license_text,
+            "release_count": release_count,
+            "first_published_at": first_published_at,
+            "modified_at": modified_at,
+            "deprecated": bool(deprecated_msg),
+            "deprecated_message": deprecated_msg,
+            "repo_url": repo_url,
+        },
+    )
+    return record, None
+
+
+def _lookup_maven(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str | None]:
+    group_id, artifact_id = _split_maven_coords(name)
+    q = (
+        f"g:{urllib.parse.quote(group_id, safe='.')}"
+        f"+AND+a:{urllib.parse.quote(artifact_id, safe='.-_')}"
+    )
+    if req_ver:
+        q += f"+AND+v:{urllib.parse.quote(req_ver, safe='.-_')}"
+    url = f"https://search.maven.org/solrsearch/select?q={q}&rows=5&wt=json"
+    canonical_base = f"https://central.sonatype.com/artifact/{group_id}/{artifact_id}"
+    headers = {"User-Agent": _evidence.make_user_agent("pkg-lookup", "2.0.0")}
+    try:
+        data, _, _ = _fetch_json(url, headers=headers, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return (
+                _make_failed_record(
+                    "maven", f"{group_id}:{artifact_id}", canonical_base, req_ver, "not_found", "",
+                    {"group_id": group_id, "artifact_id": artifact_id, "version_exists": False},
+                ),
+                None,
+            )
+        reason = _evidence.sanitize_secret_text(f"HTTP {exc.code}: {exc.reason}")
+        return (
+            _make_failed_record(
+                "maven", f"{group_id}:{artifact_id}", canonical_base, req_ver, "source_failed", reason,
+                {"group_id": group_id, "artifact_id": artifact_id},
+            ),
+            reason,
+        )
+    except Exception as exc:
+        reason = _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
+        return (
+            _make_failed_record(
+                "maven", f"{group_id}:{artifact_id}", canonical_base, req_ver, "source_failed", reason,
+                {"group_id": group_id, "artifact_id": artifact_id},
+            ),
+            reason,
+        )
+
+    if not isinstance(data, dict):
+        reason = "Maven Central 返回非 JSON 对象"
+        return (
+            _make_failed_record("maven", f"{group_id}:{artifact_id}", canonical_base, req_ver, "source_failed", reason),
+            reason,
+        )
+
+    response = data.get("response") if isinstance(data.get("response"), dict) else {}
+    docs = response.get("docs") if isinstance(response.get("docs"), list) else []
+    num_found = response.get("numFound", len(docs))
+    if not docs or num_found == 0:
+        return (
+            _make_failed_record(
+                "maven",
+                f"{group_id}:{artifact_id}",
+                f"{canonical_base}/{req_ver}" if req_ver else canonical_base,
+                req_ver,
+                "not_found",
+                "",
+                {"group_id": group_id, "artifact_id": artifact_id, "version_exists": False},
+            ),
+            None,
+        )
+
+    doc = docs[0] if isinstance(docs[0], dict) else {}
+    g = str(doc.get("g") or group_id).strip()
+    a = str(doc.get("a") or artifact_id).strip()
+    ver = str(doc.get("v") or doc.get("latestVersion") or req_ver or "").strip()
+    ts_ms = doc.get("timestamp")
+    ts_utc = _ms_to_utc_iso(ts_ms)
+    repo_id = str(doc.get("repositoryId") or "").strip()
+    packaging = str(doc.get("p") or "").strip()
+    version_count_raw = doc.get("versionCount")
+    version_count: int | None = None
+    if version_count_raw is not None:
+        try:
+            version_count = int(version_count_raw)
+        except (ValueError, TypeError):
+            version_count = None
+
+    risk_flags: list[str] = []
+    if version_count is not None and version_count <= 1:
+        risk_flags.append("single_release")
+        if _is_new_package(_parse_iso_datetime(ts_utc)):
+            risk_flags.append("new_package")
+
+    coord = f"{g}:{a}"
+    canonical_url = f"https://central.sonatype.com/artifact/{g}/{a}/{ver}" if ver else canonical_base
+    excerpt_parts = [f"Maven 构件 {coord}:{ver}" if ver else f"Maven 构件 {coord}"]
+    meta_bits = []
+    if packaging:
+        meta_bits.append(f"packaging={packaging}")
+    if repo_id:
+        meta_bits.append(f"repo={repo_id}")
+    if ts_utc:
+        meta_bits.append(f"published={ts_utc}")
+    if meta_bits:
+        excerpt_parts.append(f"({', '.join(meta_bits)})")
+
+    record = _evidence.make_evidence_record(
+        evidence_id=_make_evidence_id("maven", coord, ver or None),
+        entity_type="package",
+        locator=f"{coord}@{req_ver}" if req_ver else coord,
+        canonical_url=canonical_url,
+        status="verified",
+        source="maven",
+        title=coord,
+        version_or_date=ver or ts_utc,
+        excerpt=" ".join(excerpt_parts),
+        evidence_scope="metadata",
+        risk_flags=risk_flags,
+        raw_ref={
+            "ecosystem": "maven",
+            "group_id": g,
+            "artifact_id": a,
+            "latest_version": str(doc.get("latestVersion") or ver),
+            "requested_version": req_ver,
+            "version_exists": True,
+            "packaging": packaging,
+            "repository_id": repo_id,
+            "timestamp_ms": ts_ms,
+            "timestamp_utc": ts_utc,
+            "version_count": version_count,
+        },
+    )
+    return record, None
+
+
+def _lookup_crates(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str | None]:
+    encoded = urllib.parse.quote(name, safe="")
+    url = f"https://crates.io/api/v1/crates/{encoded}"
+    canonical_base = f"https://crates.io/crates/{name}"
+    # crates.io API 强制要求包含工具名及仓库/联系信息的合规 User-Agent
+    headers = {"User-Agent": _evidence.make_user_agent("pkg-lookup", "2.0.0")}
+    try:
+        data, _, _ = _fetch_json(url, headers=headers, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return (
+                _make_failed_record(
+                    "crates", name, canonical_base, req_ver, "not_found", "",
+                    {"version_exists": False},
+                ),
+                None,
+            )
+        reason = _evidence.sanitize_secret_text(f"HTTP {exc.code}: {exc.reason}")
+        return (
+            _make_failed_record("crates", name, canonical_base, req_ver, "source_failed", reason),
+            reason,
+        )
+    except Exception as exc:
+        reason = _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
+        return (
+            _make_failed_record("crates", name, canonical_base, req_ver, "source_failed", reason),
+            reason,
+        )
+
+    if not isinstance(data, dict):
+        reason = "crates.io 返回非 JSON 对象"
+        return (
+            _make_failed_record("crates", name, canonical_base, req_ver, "source_failed", reason),
+            reason,
+        )
+
+    crate = data.get("crate") if isinstance(data.get("crate"), dict) else {}
+    versions = data.get("versions") if isinstance(data.get("versions"), list) else []
+    crate_name = str(crate.get("name") or name).strip()
+    max_version = str(crate.get("max_version") or "").strip()
+    max_stable_version = str(crate.get("max_stable_version") or "").strip()
+
+    target_ver_obj: dict | None = None
+    if req_ver:
+        for item in versions:
+            if isinstance(item, dict) and str(item.get("num") or "").strip() == req_ver:
+                target_ver_obj = item
+                break
+        if target_ver_obj is None:
+            return (
+                _make_failed_record(
+                    "crates",
+                    crate_name,
+                    f"https://crates.io/crates/{crate_name}/{req_ver}",
+                    req_ver,
+                    "not_found",
+                    "",
+                    {
+                        "package_exists": True,
+                        "max_version": max_version,
+                        "max_stable_version": max_stable_version,
+                        "version_exists": False,
+                    },
+                ),
+                None,
+            )
+        resolved_ver = req_ver
+    else:
+        resolved_ver = max_stable_version or max_version
+        if not resolved_ver and versions and isinstance(versions[0], dict):
+            resolved_ver = str(versions[0].get("num") or "").strip()
+        for item in versions:
+            if isinstance(item, dict) and str(item.get("num") or "").strip() == resolved_ver:
+                target_ver_obj = item
+                break
+
+    yanked = bool(target_ver_obj.get("yanked")) if isinstance(target_ver_obj, dict) else False
+    repo_url = _normalize_repo_url(crate.get("repository")) or _normalize_repo_url(
+        crate.get("homepage")
+    )
+    created_at = str(crate.get("created_at") or "").strip()
+    updated_at = str(crate.get("updated_at") or "").strip()
+    first_dt = _parse_iso_datetime(created_at)
+
+    risk_flags: list[str] = []
+    if yanked:
+        risk_flags.append("yanked")
+    if versions and len(versions) <= 1:
+        risk_flags.append("single_release")
+    if _is_new_package(first_dt):
+        risk_flags.append("new_package")
+    if not repo_url:
+        risk_flags.append("no_repo_url")
+
+    canonical_url = (
+        f"https://crates.io/crates/{crate_name}/{resolved_ver}"
+        if resolved_ver
+        else f"https://crates.io/crates/{crate_name}"
+    )
+    record = _evidence.make_evidence_record(
+        evidence_id=_make_evidence_id("crates", crate_name, resolved_ver or None),
+        entity_type="package",
+        locator=f"{name}@{req_ver}" if req_ver else name,
+        canonical_url=canonical_url,
+        status="verified",
+        source="crates",
+        title=crate_name,
+        version_or_date=resolved_ver,
+        excerpt=str(crate.get("description") or ""),
+        evidence_scope="metadata",
+        risk_flags=risk_flags,
+        raw_ref={
+            "ecosystem": "crates",
+            "max_version": max_version,
+            "max_stable_version": max_stable_version,
+            "requested_version": req_ver,
+            "version_exists": True,
+            "downloads": crate.get("downloads"),
+            "release_count": len(versions),
+            "created_at": created_at,
+            "updated_at": updated_at,
+            "yanked": yanked,
+            "repo_url": repo_url,
+            "license": _extract_license_text(
+                target_ver_obj.get("license") if isinstance(target_ver_obj, dict) else ""
+            ),
+        },
+    )
+    return record, None
+
+
+def _lookup_go(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str | None]:
+    escaped = escape_go_module(name)
+    if req_ver:
+        url = f"https://proxy.golang.org/{escaped}/@v/{urllib.parse.quote(req_ver, safe='.+_-')}.info"
+        canonical_fallback = f"https://pkg.go.dev/{name}@{req_ver}"
+    else:
+        url = f"https://proxy.golang.org/{escaped}/@latest"
+        canonical_fallback = f"https://pkg.go.dev/{name}"
+
+    headers = {"User-Agent": _evidence.make_user_agent("pkg-lookup", "2.0.0")}
+    try:
+        data, _, _ = _fetch_json(url, headers=headers, timeout=timeout)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (404, 410):
+            return (
+                _make_failed_record(
+                    "go", name, canonical_fallback, req_ver, "not_found", "",
+                    {"escaped_module": escaped, "version_exists": False},
+                ),
+                None,
+            )
+        reason = _evidence.sanitize_secret_text(f"HTTP {exc.code}: {exc.reason}")
+        return (
+            _make_failed_record(
+                "go", name, canonical_fallback, req_ver, "source_failed", reason,
+                {"escaped_module": escaped},
+            ),
+            reason,
+        )
+    except Exception as exc:
+        reason = _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
+        return (
+            _make_failed_record(
+                "go", name, canonical_fallback, req_ver, "source_failed", reason,
+                {"escaped_module": escaped},
+            ),
+            reason,
+        )
+
+    if not isinstance(data, dict):
+        reason = "Go Proxy 返回非 JSON 对象"
+        return (
+            _make_failed_record("go", name, canonical_fallback, req_ver, "source_failed", reason),
+            reason,
+        )
+
+    resolved_ver = str(data.get("Version") or req_ver or "").strip()
+    published_at = str(data.get("Time") or "").strip()
+
+    # 无版本时辅查 /@v/list 获取版本总数，辅查失败绝不影响主结果
+    release_count: int | None = None
+    if not req_ver:
+        try:
+            list_url = f"https://proxy.golang.org/{escaped}/@v/list"
+            _, _, body, _ = _evidence.http_get_bytes(
+                list_url,
+                headers=headers,
+                timeout=timeout,
+                max_bytes=512 * 1024,
+                retries=0,
+            )
+            lines = [ln.strip() for ln in body.decode("utf-8", errors="replace").splitlines() if ln.strip()]
+            release_count = len(lines)
+        except Exception:
+            release_count = None
+
+    risk_flags: list[str] = []
+    if release_count is not None and release_count <= 1:
+        risk_flags.append("single_release")
+        if _is_new_package(_parse_iso_datetime(published_at)):
+            risk_flags.append("new_package")
+
+    canonical_url = f"https://pkg.go.dev/{name}@{resolved_ver}" if resolved_ver else f"https://pkg.go.dev/{name}"
+    excerpt = f"Go module {name}@{resolved_ver}" if resolved_ver else f"Go module {name}"
+    if published_at:
+        excerpt += f" (published={published_at})"
+
+    record = _evidence.make_evidence_record(
+        evidence_id=_make_evidence_id("go", name, resolved_ver or None),
+        entity_type="package",
+        locator=f"{name}@{req_ver}" if req_ver else name,
+        canonical_url=canonical_url,
+        status="verified",
+        source="go",
+        title=name,
+        version_or_date=resolved_ver or published_at,
+        excerpt=excerpt,
+        evidence_scope="metadata",
+        risk_flags=risk_flags,
+        raw_ref={
+            "ecosystem": "go",
+            "escaped_module": escaped,
+            "latest_version": resolved_ver if not req_ver else "",
+            "requested_version": req_ver,
+            "version_exists": True,
+            "published_at": published_at,
+            "release_count": release_count,
+        },
+    )
+    return record, None
+
+
+_DISPATCH = {
+    "pypi": _lookup_pypi,
+    "npm": _lookup_npm,
+    "maven": _lookup_maven,
+    "crates": _lookup_crates,
+    "go": _lookup_go,
+}
+
+
+def lookup_packages(
+    packages: list[str],
+    ecosystem: str,
+    version: str | None = None,
+    timeout: int = DEFAULT_TIMEOUT,
+) -> tuple[list[dict], list[str], list[list[str]], int]:
+    """核验 1–10 个指定生态的软件包。
+
+    返回 (evidence_records, ok_sources, failed_sources, exit_code)。
+    供 audit_output.py --live-check 直接导入调用，避免起子进程。
+    """
+    eco = (ecosystem or "").strip().lower()
+    if eco not in VALID_ECOSYSTEMS:
+        return (
+            [],
+            [],
+            [["args", f"不支持的生态: {ecosystem}（可选: {', '.join(VALID_ECOSYSTEMS)}）"]],
+            _evidence.EXIT_ARG_ERROR,
+        )
+
+    if not isinstance(timeout, (int, float)) or timeout <= 0:
+        return ([], [], [["args", "timeout 必须为正数"]], _evidence.EXIT_ARG_ERROR)
+
+    raw_list = list(packages or [])
+    if not raw_list:
+        return ([], [], [["args", "至少需要提供一个包名"]], _evidence.EXIT_ARG_ERROR)
+
+    if len(raw_list) > MAX_BATCH_SIZE:
+        return (
+            [],
+            [],
+            [["args", f"单次最多核验 {MAX_BATCH_SIZE} 个包，当前传入 {len(raw_list)} 个"]],
+            _evidence.EXIT_ARG_ERROR,
+        )
+
+    exp_ver = version.strip() if isinstance(version, str) and version.strip() else None
+    if exp_ver is not None and len(raw_list) > 1:
+        return (
+            [],
+            [],
+            [["args", "--version 仅支持单包核验，批量模式请改用 name==ver / name@ver"]],
+            _evidence.EXIT_ARG_ERROR,
+        )
+
+    specs: list[tuple[str, str | None, str]] = []
+    for raw in raw_list:
+        try:
+            name, parsed_ver = parse_package_spec(raw, explicit_version=exp_ver, ecosystem=eco)
+        except ValueError as exc:
+            return ([], [], [["args", str(exc)]], _evidence.EXIT_ARG_ERROR)
+        specs.append((name, parsed_ver, raw.strip()))
+
+    handler = _DISPATCH[eco]
+    results: list[tuple[dict, str | None]] = [None] * len(specs)  # type: ignore[list-item]
+
+    if len(specs) == 1:
+        name, ver, _ = specs[0]
+        results[0] = handler(name, ver, int(timeout))
+    else:
+        workers = min(_MAX_WORKERS, len(specs))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            future_map = {
+                pool.submit(handler, name, ver, int(timeout)): idx
+                for idx, (name, ver, _) in enumerate(specs)
+            }
+            for future in concurrent.futures.as_completed(future_map):
+                idx = future_map[future]
+                try:
+                    results[idx] = future.result()
+                except Exception as exc:
+                    name, ver, _ = specs[idx]
+                    reason = _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
+                    results[idx] = (
+                        _make_failed_record(eco, name, "", ver, "source_failed", reason),
+                        reason,
+                    )
+
+    evidence_records: list[dict] = []
+    failed_sources: list[list[str]] = []
+    has_ok_response = False
+
+    for (name, ver, raw_spec), (record, err_reason) in zip(specs, results):
+        evidence_records.append(record)
+        status = record.get("status")
+        if status in ("verified", "not_found"):
+            has_ok_response = True
+        if err_reason:
+            failed_sources.append([f"{eco}:{raw_spec}", err_reason])
+
+    ok_sources = [eco] if has_ok_response else []
+    statuses = [rec.get("status") for rec in evidence_records]
+
+    if any(s == "verified" for s in statuses):
+        exit_code = _evidence.EXIT_OK
+    elif statuses and all(s == "not_found" for s in statuses):
+        exit_code = _evidence.EXIT_NOT_FOUND
+    else:
+        exit_code = _evidence.EXIT_SOURCE_FAILED
+
+    return evidence_records, ok_sources, failed_sources, exit_code
+
+
+def _format_text_report(
+    evidence_records: list[dict],
+    ecosystem: str,
+    exit_code: int,
+    failed_sources: list[list[str]],
+) -> str:
+    """将核验结果格式化为清晰的中文文本输出。"""
+    status_labels = {
+        "verified": "[已核实]",
+        "not_found": "[未找到]",
+        "source_failed": "[请求失败]",
+    }
+    lines = [f"软件包核验结果（生态：{ecosystem}，共 {len(evidence_records)} 项）"]
+    lines.append("-" * 60)
+    for rec in evidence_records:
+        label = status_labels.get(rec["status"], f"[{rec['status']}]")
+        ver = f" {rec['version_or_date']}" if rec.get("version_or_date") else ""
+        lines.append(f"{label} {rec['title']}{ver}")
+        if rec.get("canonical_url"):
+            lines.append(f"  链接: {rec['canonical_url']}")
+        if rec.get("excerpt"):
+            lines.append(f"  摘要: {rec['excerpt']}")
+        if rec.get("risk_flags"):
+            lines.append(f"  风险标记: {', '.join(rec['risk_flags'])}")
+        err = (rec.get("raw_ref") or {}).get("error")
+        if err:
+            lines.append(f"  错误: {err}")
+    if exit_code == _evidence.EXIT_NOT_FOUND:
+        lines.append("说明: 所查注册表均正常返回未命中，但仍不可仅凭单一源断言全网绝对不存在。")
+    elif exit_code == _evidence.EXIT_SOURCE_FAILED:
+        lines.append("说明: 注册表请求失败（网络/超时/限流/5xx），不可将本次结果当作“包不存在”。")
+    if failed_sources and exit_code == _evidence.EXIT_OK:
+        lines.append(f"部分请求失败: {len(failed_sources)} 项未完成核验。")
+    return "\n".join(lines)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="只读核验 PyPI / npm / Maven Central / crates.io / Go Proxy 软件包与版本。"
+    )
+    parser.add_argument(
+        "packages",
+        nargs="+",
+        help="待核验的包名（支持 name==ver / name@ver；npm scoped 包如 @types/node 或 @types/node@20.11.0）",
+    )
+    parser.add_argument(
+        "--ecosystem",
+        required=True,
+        choices=VALID_ECOSYSTEMS,
+        help="目标包生态（必填）",
+    )
+    parser.add_argument(
+        "--version",
+        default=None,
+        help="单包模式核验指定版本是否存在",
+    )
+    parser.add_argument(
+        "--batch",
+        action="store_true",
+        help=f"允许一次传入多个包并发核验（最多 {MAX_BATCH_SIZE} 个）",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=DEFAULT_TIMEOUT,
+        help=f"单请求超时时间（秒，默认 {DEFAULT_TIMEOUT}）",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="输出 schema_version 2.0 统一 Evidence JSON",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    _evidence.configure_utf8_stdio()
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    eco = args.ecosystem
+    evidence_records, ok_sources, failed_sources, exit_code = lookup_packages(
+        args.packages,
+        eco,
+        version=args.version,
+        timeout=args.timeout,
+    )
+
+    warnings: list[str] = []
+    if exit_code == _evidence.EXIT_ARG_ERROR:
+        msg = failed_sources[0][1] if failed_sources else "参数错误"
+        warnings.append(msg)
+        if args.json:
+            envelope = _evidence.build_envelope(
+                tool="pkg_lookup",
+                exit_code=exit_code,
+                evidence=[],
+                wanted_sources=[eco],
+                ok_sources=[],
+                failed_sources=failed_sources,
+                warnings=warnings,
+            )
+            print(json.dumps(envelope, ensure_ascii=False, indent=2))
+        else:
+            print(f"参数错误: {msg}", file=sys.stderr)
+        return exit_code
+
+    if args.json:
+        envelope = _evidence.build_envelope(
+            tool="pkg_lookup",
+            exit_code=exit_code,
+            evidence=evidence_records,
+            wanted_sources=[eco],
+            ok_sources=ok_sources,
+            failed_sources=failed_sources,
+            warnings=warnings,
+        )
+        print(json.dumps(envelope, ensure_ascii=False, indent=2))
+    else:
+        print(_format_text_report(evidence_records, eco, exit_code, failed_sources))
+
+    return exit_code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

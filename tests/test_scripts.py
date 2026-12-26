@@ -934,8 +934,247 @@ class TestGitHubLookup(unittest.TestCase):
         self.assertEqual([x["full_name"] for x in upd_items], ["u/empty", "u/nolicense", "u/best"])
 
 
+class TestV2EvidenceContract(unittest.TestCase):
+    """回归校验 lookup.py 与 github_lookup.py 的 v2.0 Evidence JSON 增量契约。"""
+
+    REQUIRED_EVIDENCE_FIELDS = {
+        "evidence_id",
+        "entity_type",
+        "locator",
+        "canonical_url",
+        "status",
+        "source",
+        "checked_at",
+        "title",
+        "version_or_date",
+        "excerpt",
+        "evidence_scope",
+        "risk_flags",
+        "raw_ref",
+    }
+
+    def _assert_envelope(self, data, expected_tool, expected_exit_code):
+        self.assertEqual(data["schema_version"], "2.0")
+        self.assertEqual(data["tool"], expected_tool)
+        self.assertEqual(data["exit_code"], expected_exit_code)
+        self.assertIsInstance(data["generated_at"], str)
+        self.assertIn("evidence", data)
+        self.assertIsInstance(data["evidence"], list)
+        self.assertIn("source_status", data)
+        for key in ("wanted", "ok", "failed"):
+            self.assertIn(key, data["source_status"])
+        self.assertIn("warnings", data)
+        for rec in data["evidence"]:
+            self.assertTrue(
+                self.REQUIRED_EVIDENCE_FIELDS.issubset(rec.keys()),
+                f"evidence 记录缺少必填字段: {self.REQUIRED_EVIDENCE_FIELDS - set(rec.keys())}",
+            )
+
+    def test_lookup_json_v2_envelope_found_not_found_and_source_failed(self):
+        cr_ok = json.dumps(
+            {
+                "message": {
+                    "items": [
+                        {
+                            "title": ["Evidence Paper"],
+                            "author": [{"family": "Li", "given": "Wei"}],
+                            "issued": {"date-parts": [[2025]]},
+                            "DOI": "10.1000/ev2",
+                            "container-title": ["J. Test"],
+                            "type": "journal-article",
+                        }
+                    ]
+                }
+            }
+        ).encode("utf-8")
+
+        buf_ok = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["lookup.py", "evidence", "--sources", "crossref", "--json"]),
+            mock.patch.object(lookup, "fetch", return_value=cr_ok),
+            redirect_stdout(buf_ok),
+        ):
+            rc_ok = lookup.main()
+        self.assertEqual(rc_ok, 0)
+        data_ok = json.loads(buf_ok.getvalue())
+        self._assert_envelope(data_ok, "lookup", 0)
+        self.assertIn("results", data_ok)
+        self.assertIn("errors", data_ok)
+        self.assertIn("summary", data_ok)
+        self.assertEqual(data_ok["source_status"]["ok"], ["crossref"])
+        self.assertTrue(any(e["status"] == "verified" and e["entity_type"] == "paper" for e in data_ok["evidence"]))
+
+        # DOI 404 -> exit_code 1, evidence 标记 not_found
+        err_404 = urllib.error.HTTPError("https://api.crossref.org/works/x", 404, "Not Found", {}, io.BytesIO(b""))
+        buf_404 = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["lookup.py", "--doi", "10.9999/missing", "--json"]),
+            mock.patch.object(lookup, "fetch", side_effect=err_404),
+            redirect_stdout(buf_404),
+        ):
+            rc_404 = lookup.main()
+        self.assertEqual(rc_404, 1)
+        data_404 = json.loads(buf_404.getvalue())
+        self._assert_envelope(data_404, "lookup", 1)
+        self.assertIn("doi_checks", data_404)
+        self.assertTrue(any(e["status"] == "not_found" for e in data_404["evidence"]))
+
+        # 全源失败 -> exit_code 3, evidence 标记 source_failed
+        buf_fail = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["lookup.py", "evidence", "--sources", "crossref", "--json"]),
+            mock.patch.object(lookup, "fetch", side_effect=OSError("network down")),
+            redirect_stdout(buf_fail),
+        ):
+            rc_fail = lookup.main()
+        self.assertEqual(rc_fail, 3)
+        data_fail = json.loads(buf_fail.getvalue())
+        self._assert_envelope(data_fail, "lookup", 3)
+        self.assertEqual(data_fail["source_status"]["ok"], [])
+        self.assertTrue(data_fail["source_status"]["failed"])
+        self.assertTrue(any(e["status"] == "source_failed" for e in data_fail["evidence"]))
+
+    def test_github_lookup_json_v2_envelope_found_not_found_and_source_failed(self):
+        repo_payload = {
+            "full_name": "owner/ev-repo",
+            "default_branch": "main",
+            "html_url": "https://github.com/owner/ev-repo",
+            "description": "v2 test repo",
+            "language": "Python",
+            "stargazers_count": 5,
+            "pushed_at": "2026-10-01T00:00:00Z",
+            "size": 1024,
+            "archived": False,
+            "fork": False,
+            "license": {"spdx_id": "MIT"},
+        }
+        buf_ok = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["github_lookup.py", "--repo", "owner/ev-repo", "--json"]),
+            mock.patch.object(github_lookup, "fetch_json", return_value=repo_payload),
+            mock.patch.object(github_lookup, "fetch_text", return_value="# EV Repo\nQuick Start"),
+            redirect_stdout(buf_ok),
+        ):
+            rc_ok = github_lookup.main()
+        self.assertEqual(rc_ok, 0)
+        data_ok = json.loads(buf_ok.getvalue())
+        self._assert_envelope(data_ok, "github_lookup", 0)
+        self.assertEqual(data_ok["total_count"], 1)
+        self.assertEqual(len(data_ok["items"]), 1)
+        self.assertEqual(data_ok["source_status"]["ok"], ["github"])
+        self.assertTrue(any(e["status"] == "verified" and e["entity_type"] == "repo" for e in data_ok["evidence"]))
+
+        # 单仓 404 -> exit_code 1
+        err_404 = urllib.error.HTTPError("https://api.github.com/repos/owner/ghost", 404, "Not Found", {}, io.BytesIO(b""))
+        buf_404 = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["github_lookup.py", "--repo", "owner/ghost", "--json"]),
+            mock.patch.object(github_lookup, "fetch_json", side_effect=err_404),
+            redirect_stdout(buf_404),
+        ):
+            rc_404 = github_lookup.main()
+        self.assertEqual(rc_404, 1)
+        data_404 = json.loads(buf_404.getvalue())
+        self._assert_envelope(data_404, "github_lookup", 1)
+        self.assertTrue(any(e["status"] == "not_found" for e in data_404["evidence"]))
+
+        # 限流 -> exit_code 3
+        err_429 = urllib.error.HTTPError(
+            "https://api.github.com/search/repositories",
+            429,
+            "Too Many Requests",
+            {},
+            io.BytesIO(b"rate limit"),
+        )
+        buf_fail = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["github_lookup.py", "rag", "--json"]),
+            mock.patch.object(github_lookup, "fetch_json", side_effect=err_429),
+            redirect_stdout(buf_fail),
+        ):
+            rc_fail = github_lookup.main()
+        self.assertEqual(rc_fail, 3)
+        data_fail = json.loads(buf_fail.getvalue())
+        self._assert_envelope(data_fail, "github_lookup", 3)
+        self.assertEqual(data_fail["source_status"]["ok"], [])
+        self.assertTrue(data_fail["source_status"]["failed"])
+        self.assertTrue(any(e["status"] == "source_failed" for e in data_fail["evidence"]))
+
+
 class TestCheckEnvironment(unittest.TestCase):
-    """测试 check_environment.py 的密钥透传、脱敏、状态判定与 --strict 退出码。"""
+    """测试 check_environment.py 的密钥透传、脱敏、状态判定、包注册表探活与 --strict 退出码。"""
+
+    def test_package_registry_endpoints_optional_and_crates_ua(self):
+        expected_registries = {
+            "PyPI": "https://pypi.org/pypi/pip/json",
+            "npm": "https://registry.npmjs.org/lodash/latest",
+            "Maven Central": "https://search.maven.org/solrsearch/select?q=g:org.slf4j+AND+a:slf4j-api&rows=1&wt=json",
+            "crates.io": "https://crates.io/api/v1/crates/serde",
+            "Go Proxy": "https://proxy.golang.org/golang.org/x/mod/@latest",
+        }
+        endpoints = {name: (url, req) for name, url, req in check_environment.build_probe_endpoints()}
+        for name, url in expected_registries.items():
+            self.assertIn(name, endpoints)
+            self.assertEqual(endpoints[name][0], url)
+            self.assertFalse(endpoints[name][1], f"{name} 必须为可选端点 required=False")
+        for req_name in ("Crossref", "arXiv", "GitHub"):
+            self.assertTrue(endpoints[req_name][1], f"{req_name} 必须保持 required=True")
+
+        env_names = [name for name, _ in check_environment.ENV_VARS]
+        self.assertIn("SOURCE_FIRST_CONTACT", env_names)
+
+        captured_headers = {}
+
+        class DummyResp:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def fake_urlopen(req, timeout=15):
+            captured_headers[req.full_url] = {k.lower(): v for k, v in req.header_items()}
+            return DummyResp()
+
+        with (
+            mock.patch.dict(os.environ, {"SOURCE_FIRST_CONTACT": "ci@example.org"}, clear=False),
+            mock.patch.object(check_environment.urllib.request, "urlopen", side_effect=fake_urlopen),
+        ):
+            _, req_flag, ok, detail = check_environment.probe_endpoint(
+                "crates.io", expected_registries["crates.io"], False
+            )
+        self.assertFalse(req_flag)
+        self.assertTrue(ok)
+        self.assertEqual(detail, "HTTP 200")
+        crates_ua = captured_headers[expected_registries["crates.io"]]["user-agent"]
+        self.assertIn("source-first-healthcheck/2.0.0", crates_ua)
+        self.assertIn("ci@example.org", crates_ua)
+
+        # --offline --json 保留旧字段并新增 schema_version: "2.0"
+        buf = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["check_environment.py", "--offline", "--json"]),
+            redirect_stdout(buf),
+        ):
+            rc = check_environment.main()
+        self.assertEqual(rc, 0)
+        offline_data = json.loads(buf.getvalue())
+        self.assertEqual(offline_data["schema_version"], "2.0")
+        self.assertEqual(offline_data["status"], "partial")
+        for key in ("python_version", "python_ok", "env_vars", "endpoints"):
+            self.assertIn(key, offline_data)
+        self.assertIn("SOURCE_FIRST_CONTACT", offline_data["env_vars"])
+
+    def test_sanitize_error_detail_delegates_to_evidence(self):
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "tok_env_secret_999"}, clear=False):
+            raw = "err https://x?api_key=abc&token=def ghp_12345678901234567890123 tok_env_secret_999"
+            cleaned = check_environment.sanitize_error_detail(raw)
+        self.assertNotIn("abc", cleaned)
+        self.assertNotIn("def", cleaned)
+        self.assertNotIn("ghp_12345678901234567890123", cleaned)
+        self.assertNotIn("tok_env_secret_999", cleaned)
 
     def test_probe_uses_env_vars_and_redacts_secrets_on_error(self):
         captured = []
@@ -1052,23 +1291,30 @@ class TestCheckEnvironment(unittest.TestCase):
 
 
 class TestSkillMetadataAndEvals(unittest.TestCase):
-    """校验 skill-dependencies.json 与 evals/evals.json 结构完整性。"""
+    """校验 skill-dependencies.json 与 evals/evals.json v2.0.0 结构完整性。"""
 
     def test_dependencies_and_evals_files(self):
         deps = json.loads((ROOT_DIR / "skill-dependencies.json").read_text(encoding="utf-8"))
-        self.assertEqual(deps["version"], "1.6.1")
-        oa = next(e for e in deps["network_endpoints"] if e["name"] == "OpenAlex")
-        self.assertFalse(oa["required"])
+        self.assertEqual(deps["version"], "2.0.0")
+        self.assertEqual(deps["runtime"]["third_party_packages"], [])
+        endpoint_map = {e["name"]: e for e in deps["network_endpoints"]}
+        self.assertFalse(endpoint_map["OpenAlex"]["required"])
+        for reg_name in ("PyPI", "npm", "Maven Central", "crates.io", "Go Proxy"):
+            self.assertIn(reg_name, endpoint_map)
+            self.assertFalse(endpoint_map[reg_name]["required"])
+            self.assertEqual(endpoint_map[reg_name]["auth"], "none")
+        for req_name in ("Crossref", "arXiv", "GitHub API"):
+            self.assertTrue(endpoint_map[req_name]["required"])
 
         evals = json.loads((ROOT_DIR / "evals" / "evals.json").read_text(encoding="utf-8"))
         self.assertEqual(evals["skill_name"], "source-first")
-        self.assertEqual(evals["version"], "1.6.1")
+        self.assertEqual(evals["version"], "2.0.0")
         trigs = evals["trigger_evals"]
-        self.assertEqual(len(trigs), 22)
-        self.assertEqual(sum(1 for t in trigs if t["should_trigger"]), 11)
-        self.assertEqual(sum(1 for t in trigs if not t["should_trigger"]), 11)
+        self.assertEqual(len(trigs), 30)
+        self.assertEqual(sum(1 for t in trigs if t["should_trigger"]), 15)
+        self.assertEqual(sum(1 for t in trigs if not t["should_trigger"]), 15)
         behs = evals["behavioral_evals"]
-        self.assertEqual(len(behs), 6)
+        self.assertEqual(len(behs), 30)
         for b in behs:
             self.assertTrue(b["id"] and b["prompt"] and b["assertions"])
 

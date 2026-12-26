@@ -15,6 +15,8 @@
     3  请求失败（如触发 403/429 限流或网络异常）
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import os
@@ -24,7 +26,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-UA = "source-first-github-lookup/1.6.1 (read-only)"
+try:
+    from . import _evidence
+except ImportError:
+    import _evidence
+
+UA = "source-first-github-lookup/2.0 (read-only)"
 TIMEOUT = 20
 REPO_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
@@ -330,7 +337,7 @@ def enrich_repo_items(items, check_files, fetch_readme, check_limit):
                 else:
                     row["key_files_error"] = f"HTTP {exc.code}"
             except Exception as exc:
-                row["key_files_error"] = f"{type(exc).__name__}: {exc}"
+                row["key_files_error"] = f"{type(exc).__name__}: {_evidence.sanitize_secret_text(str(exc))}"
         if rate_limited:
             break
 
@@ -344,7 +351,7 @@ def enrich_repo_items(items, check_files, fetch_readme, check_limit):
                 else:
                     row["readme_error"] = f"HTTP {exc.code}"
             except Exception as exc:
-                row["readme_error"] = f"{type(exc).__name__}: {exc}"
+                row["readme_error"] = f"{type(exc).__name__}: {_evidence.sanitize_secret_text(str(exc))}"
         if rate_limited:
             break
 
@@ -416,7 +423,7 @@ def inspect_single_repo(full_name, check_files=True, fetch_readme=True):
         try:
             row.update(fetch_repo_readme(full_name, row["default_branch"], prefer_raw=True))
         except Exception as exc:
-            row["readme_error"] = f"{type(exc).__name__}: {exc}"
+            row["readme_error"] = f"{type(exc).__name__}: {_evidence.sanitize_secret_text(str(exc))}"
     return 1, [row]
 
 
@@ -473,30 +480,147 @@ def search_repos(
     return total, items
 
 
-def emit_error(error_msg, args, fallback=""):
-    """按 JSON/文本模式输出错误信息，保证 --json 时 stdout 合法。"""
-    if args.json:
-        print(
-            json.dumps(
-                {
-                    "error": error_msg,
-                    "fallback": fallback,
-                    "total_count": 0,
-                    "items": [],
-                },
-                ensure_ascii=False,
-                indent=2,
-            )
-        )
+def _build_repo_risk_flags(item):
+    """将仓库规范化字段映射为 v2.0 统一 risk_flags 列表。"""
+    flags = []
+    if item.get("archived"):
+        flags.append("archived")
+    if item.get("oversize"):
+        flags.append("oversize")
+    if item.get("too_small"):
+        flags.append("too_small")
+    license_risk = item.get("license_risk")
+    if license_risk == "none_prohibited":
+        flags.append("no_license")
+    elif license_risk == "copyleft":
+        flags.append("copyleft")
+    elif license_risk == "manual_check":
+        flags.append("manual_license")
+    return flags
+
+
+def _repo_item_to_evidence(item):
+    """将单个规范化仓库条目转换为 schema_version 2.0 Evidence 记录。"""
+    full_name = (item.get("full_name") or "").strip()
+    readme_excerpt = item.get("readme_excerpt") or ""
+    description = item.get("description") or ""
+    excerpt = readme_excerpt or description
+    evidence_scope = "excerpt" if readme_excerpt else "metadata"
+
+    raw_ref = {}
+    for key in (
+        "language",
+        "size_kb",
+        "size_mb",
+        "stars",
+        "fork",
+        "archived",
+        "license",
+        "license_risk",
+        "suitability_score",
+        "default_branch",
+        "key_files",
+        "has_run_guide",
+        "middleware_hints",
+        "degraded_from_rate_limit",
+        "key_files_error",
+        "readme_error",
+    ):
+        if key in item:
+            raw_ref[key] = item[key]
+
+    return _evidence.make_evidence_record(
+        evidence_id=f"repo:github:{full_name.lower()}",
+        entity_type="repo",
+        locator=full_name,
+        canonical_url=item.get("url") or "",
+        status="verified",
+        source="github",
+        title=full_name,
+        version_or_date=item.get("pushed_at") or "",
+        excerpt=excerpt,
+        evidence_scope=evidence_scope,
+        risk_flags=_build_repo_risk_flags(item),
+        raw_ref=raw_ref,
+    )
+
+
+def _make_failed_evidence(locator, error_msg, fallback="", is_repo_target=False, rate_limited=False):
+    """构造限流或请求异常（exit_code == 3）时的 source_failed Evidence 记录。"""
+    clean_locator = (locator or "").strip()
+    if is_repo_target and clean_locator:
+        evidence_id = f"repo:github:{clean_locator.lower()}"
+        canonical_url = f"https://github.com/{clean_locator}"
     else:
-        print(error_msg)
-        if fallback:
-            print(f"替代路径：{fallback}")
+        evidence_id = f"repo:github:query:{_evidence.sha1_short(clean_locator, 8)}"
+        canonical_url = ""
+    raw_ref = {
+        "error": _evidence.sanitize_secret_text(error_msg),
+        "rate_limited": bool(rate_limited),
+    }
+    if fallback:
+        raw_ref["fallback"] = _evidence.sanitize_secret_text(fallback)
+    return _evidence.make_evidence_record(
+        evidence_id=evidence_id,
+        entity_type="repo",
+        locator=clean_locator,
+        canonical_url=canonical_url,
+        status="source_failed",
+        source="github",
+        title=clean_locator,
+        version_or_date="",
+        excerpt="",
+        evidence_scope="none",
+        risk_flags=[],
+        raw_ref=raw_ref,
+    )
+
+
+def emit_error(
+    error_msg,
+    args,
+    fallback="",
+    *,
+    exit_code=_evidence.EXIT_SOURCE_FAILED,
+    evidence=None,
+    ok_sources=None,
+    failed_sources=None,
+    warnings=None,
+):
+    """按 JSON/文本模式输出错误信息，保证 --json 时输出合法 v2.0 封装。"""
+    safe_error = _evidence.sanitize_secret_text(error_msg)
+    safe_fallback = _evidence.sanitize_secret_text(fallback)
+    if args.json:
+        if failed_sources is None:
+            resolved_failed = (
+                [["github", safe_error]] if exit_code == _evidence.EXIT_SOURCE_FAILED else []
+            )
+        else:
+            resolved_failed = failed_sources
+        payload = _evidence.build_envelope(
+            tool="github_lookup",
+            exit_code=exit_code,
+            evidence=list(evidence or []),
+            wanted_sources=["github"],
+            ok_sources=list(ok_sources or []),
+            failed_sources=resolved_failed,
+            warnings=list(warnings or []),
+            extra={
+                "error": safe_error,
+                "fallback": safe_fallback,
+                "total_count": 0,
+                "items": [],
+            },
+        )
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(safe_error)
+        if safe_fallback:
+            print(f"替代路径：{safe_fallback}")
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    _evidence.configure_utf8_stdio()
 
     p = argparse.ArgumentParser(description="查询 GitHub 仓库并输出课设适配信息")
     p.add_argument("keywords", nargs="?", default="", help="检索词，如 '图书管理 springboot'（--repo 模式下可省略）")
@@ -525,16 +649,20 @@ def main():
 
     repo_mode = bool(args.repo.strip())
     if not repo_mode and not args.keywords.strip():
-        emit_error("检索词为空。请给一个具体题目、技术关键词或使用 --repo <owner/repo>。", args)
-        return 2
+        emit_error(
+            "检索词为空。请给一个具体题目、技术关键词或使用 --repo <owner/repo>。",
+            args,
+            exit_code=_evidence.EXIT_ARG_ERROR,
+        )
+        return _evidence.EXIT_ARG_ERROR
 
     target_repo = ""
     if repo_mode:
         try:
             target_repo = parse_repo_identifier(args.repo)
         except ValueError as exc:
-            emit_error(str(exc), args)
-            return 2
+            emit_error(str(exc), args, exit_code=_evidence.EXIT_ARG_ERROR)
+            return _evidence.EXIT_ARG_ERROR
 
     limit = max(1, min(args.limit, 10))
     try:
@@ -556,30 +684,105 @@ def main():
             )
     except urllib.error.HTTPError as exc:
         body = read_http_error_body(exc)
+        kw_q = target_repo if repo_mode else args.keywords.strip()
         if is_rate_limit_error(exc, body):
-            kw_q = target_repo if repo_mode else args.keywords.strip()
+            err_msg = f"GitHub API 触发限流（HTTP {exc.code} rate limit exceeded），请停止重试。"
+            fb_msg = f"用网页搜索 `site:github.com {kw_q}` 或打开 Gitee 网页检索。"
             emit_error(
-                f"GitHub API 触发限流（HTTP {exc.code} rate limit exceeded），请停止重试。",
+                err_msg,
                 args,
-                fallback=f"用网页搜索 `site:github.com {kw_q}` 或打开 Gitee 网页检索。",
+                fallback=fb_msg,
+                exit_code=_evidence.EXIT_SOURCE_FAILED,
+                evidence=[
+                    _make_failed_evidence(
+                        kw_q,
+                        err_msg,
+                        fallback=fb_msg,
+                        is_repo_target=repo_mode,
+                        rate_limited=True,
+                    )
+                ],
             )
         else:
-            emit_error(f"GitHub API 请求失败：HTTP {exc.code} {body[:200]}", args)
-        return 3
+            err_msg = f"GitHub API 请求失败：HTTP {exc.code} {body[:200]}"
+            emit_error(
+                err_msg,
+                args,
+                exit_code=_evidence.EXIT_SOURCE_FAILED,
+                evidence=[
+                    _make_failed_evidence(
+                        kw_q,
+                        err_msg,
+                        is_repo_target=repo_mode,
+                        rate_limited=False,
+                    )
+                ],
+            )
+        return _evidence.EXIT_SOURCE_FAILED
     except Exception as exc:
-        emit_error(f"请求失败：{type(exc).__name__}: {exc}", args)
-        return 3
+        kw_q = target_repo if repo_mode else args.keywords.strip()
+        err_msg = f"请求失败：{type(exc).__name__}: {exc}"
+        emit_error(
+            err_msg,
+            args,
+            exit_code=_evidence.EXIT_SOURCE_FAILED,
+            evidence=[
+                _make_failed_evidence(
+                    kw_q,
+                    err_msg,
+                    is_repo_target=repo_mode,
+                    rate_limited=False,
+                )
+            ],
+        )
+        return _evidence.EXIT_SOURCE_FAILED
 
     not_found_msg = (
         "未找到目标 GitHub 仓库（HTTP 404），请核对链接真伪或是否为私有仓库。"
         if repo_mode and not items
         else ""
     )
+    exit_code = _evidence.EXIT_OK if items else _evidence.EXIT_NOT_FOUND
+    warnings = []
+    if total > 10000:
+        warnings.append("提示：关键词过宽（命中超 1 万条），建议补充技术栈或核心业务词缩小范围。")
 
     if args.json:
-        payload = {"total_count": total, "items": items}
+        if items:
+            evidence = [_repo_item_to_evidence(it) for it in items]
+        elif repo_mode:
+            evidence = [
+                _evidence.make_evidence_record(
+                    evidence_id=f"repo:github:{target_repo.lower()}",
+                    entity_type="repo",
+                    locator=target_repo,
+                    canonical_url=f"https://github.com/{target_repo}",
+                    status="not_found",
+                    source="github",
+                    title=target_repo,
+                    version_or_date="",
+                    excerpt="",
+                    evidence_scope="none",
+                    risk_flags=[],
+                    raw_ref={"http_status": 404},
+                )
+            ]
+        else:
+            evidence = []
+
+        extra = {"total_count": total, "items": items}
         if not_found_msg:
-            payload["message"] = not_found_msg
+            extra["message"] = not_found_msg
+        payload = _evidence.build_envelope(
+            tool="github_lookup",
+            exit_code=exit_code,
+            evidence=evidence,
+            wanted_sources=["github"],
+            ok_sources=["github"],
+            failed_sources=[],
+            warnings=warnings,
+            extra=extra,
+        )
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         if not_found_msg:

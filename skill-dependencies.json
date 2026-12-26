@@ -1,12 +1,54 @@
 {
   "skill": "source-first",
-  "version": "1.6.1",
+  "version": "2.0.0",
   "runtime": {
     "python": ">=3.8",
     "third_party_packages": [],
     "required": false,
-    "fallback": "无 Python 环境时，Agent 可按 references/sources.md 与 references/repos.md 直接通过 HTTP/浏览器请求接口。"
+    "fallback": "无 Python 环境时，Agent 可按 references/adapters/academic.md、references/adapters/oss-repo.md 与 references/adapters/packages-and-code.md 直接通过 HTTP/浏览器请求接口。"
   },
+  "scripts": [
+    {
+      "path": "scripts/_evidence.py",
+      "kind": "internal_library",
+      "description": "共享 Evidence v2.0 协议、密钥脱敏、UTF-8 控制台与只读 HTTP 重试辅助模块"
+    },
+    {
+      "path": "scripts/lookup.py",
+      "kind": "cli",
+      "description": "学术文献、DOI 与 arXiv 并发核验及 GB/T 7714 / APA / BibTeX 引文导出"
+    },
+    {
+      "path": "scripts/github_lookup.py",
+      "kind": "cli",
+      "description": "GitHub 仓库检索与单仓体检（许可证、活跃度、Trees、README 探测）"
+    },
+    {
+      "path": "scripts/pkg_lookup.py",
+      "kind": "cli",
+      "description": "PyPI / npm / Maven Central / crates.io / Go Proxy 软件包与版本存在性核验"
+    },
+    {
+      "path": "scripts/url_verify.py",
+      "kind": "cli",
+      "description": "SSRF 安全网页与官方文档 URL 核验、标题/摘要摘录、Soft-404 与反爬挑战识别"
+    },
+    {
+      "path": "scripts/local_verify.py",
+      "kind": "cli",
+      "description": "工作区本地文件路径、行号范围与代码符号只读实证核验"
+    },
+    {
+      "path": "scripts/audit_output.py",
+      "kind": "cli",
+      "description": "后置确定性审计引擎（R01-R08 规则、可选 --live-check 偷渡实体复核与熔断）"
+    },
+    {
+      "path": "scripts/check_environment.py",
+      "kind": "cli",
+      "description": "运行环境、可选环境变量配置状态与公开接口连通性只读自检"
+    }
+  ],
   "network_endpoints": [
     {
       "name": "Crossref",
@@ -60,6 +102,42 @@
       "auth": "optional_token",
       "env_var": "GITHUB_TOKEN",
       "fallback": "未认证限流 10 次/分（搜索）与 60 次/时（目录），限流时改用 site:github.com 通用搜索与 Gitee 网页"
+    },
+    {
+      "name": "PyPI",
+      "url": "https://pypi.org/pypi/pip/json",
+      "required": false,
+      "auth": "none",
+      "fallback": "仅影响 Python 包核验，降级提示人工访问 pypi.org"
+    },
+    {
+      "name": "npm",
+      "url": "https://registry.npmjs.org/lodash/latest",
+      "required": false,
+      "auth": "none",
+      "fallback": "仅影响 npm 包核验，降级提示人工访问 npmjs.com"
+    },
+    {
+      "name": "Maven Central",
+      "url": "https://search.maven.org/solrsearch/select",
+      "required": false,
+      "auth": "none",
+      "fallback": "偶发超时，失败时仅降级 Maven 核验，不影响 CI --strict"
+    },
+    {
+      "name": "crates.io",
+      "url": "https://crates.io/api/v1/crates/serde",
+      "required": false,
+      "auth": "none",
+      "env_var": "SOURCE_FIRST_CONTACT",
+      "fallback": "必带合规 User-Agent；失败仅降级 Rust 包核验，提示人工访问 crates.io"
+    },
+    {
+      "name": "Go Proxy",
+      "url": "https://proxy.golang.org/golang.org/x/mod/@latest",
+      "required": false,
+      "auth": "none",
+      "fallback": "失败仅降级 Go 模块核验，提示人工访问 pkg.go.dev"
     }
   ]
 }

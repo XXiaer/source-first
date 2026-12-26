@@ -16,7 +16,6 @@
 """
 
 import argparse
-import base64
 import json
 import os
 import re
@@ -25,7 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-UA = "source-first-github-lookup/1.6 (read-only)"
+UA = "source-first-github-lookup/1.6.1 (read-only)"
 TIMEOUT = 20
 REPO_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
@@ -98,6 +97,20 @@ def fetch_json(url):
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
         return json.loads(r.read())
+
+
+def fetch_text(url, accept="application/vnd.github.raw+json"):
+    """发送只读 GitHub API GET 请求并直接返回 UTF-8 纯文本（免 base64 解码）。"""
+    headers = {
+        "User-Agent": UA,
+        "Accept": accept,
+    }
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return r.read().decode("utf-8", errors="replace")
 
 
 def read_http_error_body(exc):
@@ -228,19 +241,13 @@ def fetch_repo_readme(full_name, default_branch="main", prefer_raw=False):
         return fetch_raw_readme(full_name, default_branch)
     readme_url = f"https://api.github.com/repos/{full_name}/readme"
     try:
-        data = fetch_json(readme_url)
+        text = fetch_text(readme_url, accept="application/vnd.github.raw+json")
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return {"readme_excerpt": "", "has_run_guide": False, "middleware_hints": []}
         if is_rate_limit_error(exc):
             return fetch_raw_readme(full_name, default_branch)
         raise
-
-    raw_content = data.get("content") or ""
-    if (data.get("encoding") or "").lower() == "base64" and raw_content:
-        text = base64.b64decode(raw_content).decode("utf-8", errors="replace")
-    else:
-        text = raw_content
 
     return _parse_readme_text(text)
 

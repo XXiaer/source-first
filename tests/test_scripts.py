@@ -1,6 +1,5 @@
 """零网络依赖的单元测试（Mock HTTP 响应），覆盖核心解析、去重、边界条件、环境自检与退出码契约。"""
 
-import base64
 import io
 import json
 import os
@@ -737,11 +736,11 @@ class TestGitHubLookup(unittest.TestCase):
 
     def test_readme_detection(self):
         readme_md = "# Book System\n## 快速开始\n请先启动 Redis 和 Docker。"
-        encoded = base64.b64encode(readme_md.encode("utf-8")).decode("ascii")
         with mock.patch.object(
-            github_lookup, "fetch_json", return_value={"encoding": "base64", "content": encoded}
-        ):
+            github_lookup, "fetch_text", return_value=readme_md
+        ) as m_text:
             info = github_lookup.fetch_repo_readme("u/repo")
+        self.assertEqual(m_text.call_args.kwargs.get("accept"), "application/vnd.github.raw+json")
         self.assertTrue(info["has_run_guide"])
         self.assertEqual(info["middleware_hints"], ["redis", "docker"])
         self.assertIn("Book System", info["readme_excerpt"])
@@ -809,15 +808,13 @@ class TestGitHubLookup(unittest.TestCase):
             "license": {"spdx_id": "MIT"},
         }
         tree_payload = {"tree": [{"type": "blob", "path": "pom.xml"}, {"type": "tree", "path": "src"}]}
-        readme_encoded = base64.b64encode("# Demo\n## 快速开始\nRedis".encode("utf-8")).decode("ascii")
+        readme_md = "# Demo\n## 快速开始\nRedis"
 
         def fake_fetch(url):
             if url.endswith("/repos/owner/dorm-repair"):
                 return repo_payload
             if "/git/trees/" in url:
                 return tree_payload
-            if url.endswith("/readme"):
-                return {"encoding": "base64", "content": readme_encoded}
             raise AssertionError(f"Unexpected url: {url}")
 
         buf = io.StringIO()
@@ -828,6 +825,7 @@ class TestGitHubLookup(unittest.TestCase):
                 ["github_lookup.py", "--repo", "https://github.com/owner/dorm-repair", "--json"],
             ),
             mock.patch.object(github_lookup, "fetch_json", side_effect=fake_fetch),
+            mock.patch.object(github_lookup, "fetch_text", return_value=readme_md),
             redirect_stdout(buf),
         ):
             rc = github_lookup.main()
@@ -1058,13 +1056,13 @@ class TestSkillMetadataAndEvals(unittest.TestCase):
 
     def test_dependencies_and_evals_files(self):
         deps = json.loads((ROOT_DIR / "skill-dependencies.json").read_text(encoding="utf-8"))
-        self.assertEqual(deps["version"], "1.6.0")
+        self.assertEqual(deps["version"], "1.6.1")
         oa = next(e for e in deps["network_endpoints"] if e["name"] == "OpenAlex")
         self.assertFalse(oa["required"])
 
         evals = json.loads((ROOT_DIR / "evals" / "evals.json").read_text(encoding="utf-8"))
         self.assertEqual(evals["skill_name"], "source-first")
-        self.assertEqual(evals["version"], "1.6.0")
+        self.assertEqual(evals["version"], "1.6.1")
         trigs = evals["trigger_evals"]
         self.assertEqual(len(trigs), 22)
         self.assertEqual(sum(1 for t in trigs if t["should_trigger"]), 11)

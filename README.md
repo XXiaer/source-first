@@ -95,12 +95,30 @@ python scripts/check_environment.py
 
 ## 安装与使用
 
+### 方式一：通过 `skills.sh` 一键安装（推荐）
+
+支持 Claude Code、Antigravity、Cursor、Codex、GitHub Copilot 等主流 AI Agent：
+
+```bash
+# 全局安装（推荐，所有项目通用）
+npx skills add XXiaer/source-first -g
+
+# 或仅安装到当前项目目录
+npx skills add XXiaer/source-first
+```
+
+### 方式二：手动安装发行包
+
 1. 从 [Releases](https://github.com/XXiaer/source-first/releases) 下载最新发行包（或直接克隆本仓库）。
 2. 将 `source-first/` 文件夹放入你的 AI Agent 技能目录：
    - `~/.gemini/antigravity/skills/`
    - `~/.workbuddy/skills/`
    - 或项目级 `.agents/skills/`
 3. 直接向 Agent 提出文献整理、参考文献核验、综述框架或课设/毕设查重需求即可触发。
+
+### 网页端伴侣版（脚本猫 / 油猴 UserScript）
+
+如果你平时主要在浏览器中使用网页版 DeepSeek、Kimi、豆包、ChatGPT 或知网，可安装同源浏览器用户脚本（`source-first.user.js`），无需命令行即可在网页端一键抓假 DOI、生成国标引文并筛选 GitHub 毕设仓库。
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: source-first
-description: "先有出处：动手前先查真实依据。用于：(1) 文献综述、研究现状、开题文献调研；(2) 上传 PDF/课件/论文提炼与课程笔记整理；(3) 参考文献与 DOI 真伪核验；(4) 课设/毕设/竞赛选题查重与 GitHub 开源骨架复用评估（literature review, related work, citation verification, capstone/open-source repo lookup）。不用于观点文、成稿润色、代写论文正文或整套代码。"
+description: "先有出处：动手前先查真实依据，禁止凭记忆编造。触发场景：(1) 写文献综述、研究现状、开题报告、related work；(2) 整理上传的 PDF/课件/论文、做课程笔记、提炼观点；(3) 核验参考文献与 DOI 真伪、查文献是不是假的、生成 GB/T 7714 或 APA 引文；(4) 课设/毕设/竞赛选题查重，问『有没有现成的』『能不能直接用』『是不是被人做烂了』，评估 GitHub/Gitee 开源骨架能否复用、要改多少。英文触发：literature review, related work, citation verification, fake DOI check, capstone project, open-source repo lookup, avoid reinventing the wheel。不用于：观点文、心得体会、公众号推文、成稿润色、代写论文正文、直接代写整套代码。"
 ---
 
 # 先有出处

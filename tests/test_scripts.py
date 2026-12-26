@@ -1058,19 +1058,19 @@ class TestSkillMetadataAndEvals(unittest.TestCase):
 
     def test_dependencies_and_evals_files(self):
         deps = json.loads((ROOT_DIR / "skill-dependencies.json").read_text(encoding="utf-8"))
-        self.assertEqual(deps["version"], "1.6.0")
+        self.assertEqual(deps["version"], "1.7.0")
         oa = next(e for e in deps["network_endpoints"] if e["name"] == "OpenAlex")
         self.assertFalse(oa["required"])
 
         evals = json.loads((ROOT_DIR / "evals" / "evals.json").read_text(encoding="utf-8"))
         self.assertEqual(evals["skill_name"], "source-first")
-        self.assertEqual(evals["version"], "1.6.0")
+        self.assertEqual(evals["version"], deps["version"])
         trigs = evals["trigger_evals"]
-        self.assertEqual(len(trigs), 22)
-        self.assertEqual(sum(1 for t in trigs if t["should_trigger"]), 11)
+        self.assertEqual(len(trigs), 25)
+        self.assertEqual(sum(1 for t in trigs if t["should_trigger"]), 14)
         self.assertEqual(sum(1 for t in trigs if not t["should_trigger"]), 11)
         behs = evals["behavioral_evals"]
-        self.assertEqual(len(behs), 6)
+        self.assertEqual(len(behs), 9)
         for b in behs:
             self.assertTrue(b["id"] and b["prompt"] and b["assertions"])
 

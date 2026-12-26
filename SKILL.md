@@ -1,6 +1,6 @@
 ---
 name: source-first
-description: "先有出处：动手前先查真实依据。用于：(1) 文献综述、研究现状、开题文献调研；(2) 上传 PDF/课件/论文提炼与课程笔记整理；(3) 参考文献与 DOI 真伪核验；(4) 课设/毕设/竞赛选题查重与 GitHub 开源骨架复用评估（literature review, related work, citation verification, capstone/open-source repo lookup）。不用于观点文、成稿润色、代写论文正文或整套代码。"
+description: "先有出处：论文选题推荐 3～5 篇核验文献、给已有或正在撰写的段落插入文内引用并同步文末参考文献（in-text citations, bibliography）；文献综述、研究现状、开题调研、上传 PDF/课件/论文提炼、课程笔记整理、参考文献与 DOI 真伪核验；课设/毕设/竞赛选题查重与 GitHub 开源骨架复用评估（literature review, related work, citation verification, capstone/open-source repo lookup）。不用于观点文、纯润色、代写论文正文或整套代码。"
 ---
 
 # 先有出处
@@ -13,6 +13,7 @@ description: "先有出处：动手前先查真实依据。用于：(1) 文献�
 
 | 用户在做什么 | 走哪条 | 加载 |
 |---|---|---|
+| 给出论文题目找参考文献，或边写边引、为草稿补引用、同步文末文献表 | 文献线 | `references/study.md` + `references/paper.md` |
 | 写综述、整理笔记、核验参考文献、整理上传 PDF/课件、开题研究现状 | 文献线 | `references/study.md` |
 | 课设、毕设、竞赛选题，问有没有现成项目、能不能复用、要改多少 | 项目线 | `references/project.md` |
 
@@ -24,6 +25,7 @@ description: "先有出处：动手前先查真实依据。用于：(1) 文献�
 
 **文献线**命中任一条：
 
+- 只给论文选题要推荐文献，或希望写作时直接在自己的句段中引用真实来源、续编参考文献表
 - 要写文献综述、研究现状、开题报告的文献部分
 - 要整理课程笔记、读书笔记、专题资料汇总
 - 上传了 PDF、课件、论文，让你“整理一下”“提炼观点”或“核对参考文献真伪”
@@ -44,7 +46,7 @@ description: "先有出处：动手前先查真实依据。用于：(1) 文献�
 - 让 AI 直接写完一段代码，或者代写论文正文核心章节
 - 明确说了不用管出处，只要个大概
 
-**退出话术边界**：仅当本技能已被加载、随后发现用户核心诉求明确落入**代写论文正文**或**直接代写整套毕设/课设代码**时，用一句话说明不走本技能，然后按普通任务处理（只说一句，不讲道理）。日常混合对话中顺手写段代码、润色一句话或完全无关的任务，静默退回普通模式，不要生硬打断。
+**写作边界**：只给作者已有或刚写出的内容补引，不根据提纲代写正文。若混合请求包含代写和找文献，仍完成独立的选题检索或已有段落补引。仅要求代写论文正文或整套代码时，用一句话说明不走本技能，再按普通任务处理。纯润色等无关任务静默退出。
 
 判断不清时进入，走最轻的那一档。查一遍的成本，远低于写出一堆假东西。
 
@@ -60,6 +62,7 @@ description: "先有出处：动手前先查真实依据。用于：(1) 文献�
 以下路径均相对于本技能目录（下称 `<skill_dir>`，即本 `SKILL.md` 所在目录；执行脚本时请务必使用 `python <skill_dir>/scripts/...`，不要假定当前工作目录就是技能目录）：
 
 - `references/study.md` — 文献线：引用闸门、三档流程、文献特有的硬规则
+- `references/paper.md` — 论文选题推荐、逐句核对证据、跨段落维护引用
 - `references/project.md` — 项目线：排序逻辑、适配判断、创意查重、项目特有的硬规则
 - `references/sources.md` — 文献接口地址、参数、实测状态、不可用源
 - `references/repos.md` — 代码仓库检索方法，含 Gitee 检索策略
@@ -69,8 +72,10 @@ description: "先有出处：动手前先查真实依据。用于：(1) 文献�
 - `scripts/lookup.py` — 文献线只读并发检索脚本（支持多 `--doi` 批量反查、`--year-from`、`--abstract`、`--format gbt7714|apa|bibtex`、双索引去重）
 - `scripts/github_lookup.py` — 项目线只读检索脚本（支持关键词搜索与 `--repo` 单仓体检、Trees API `src/` 探测、`--readme` 摘要与许可证风险标记）
 - `scripts/check_environment.py` — 只读环境与接口连通性自检脚本
+- `scripts/paper.py` — 论文候选检索与题录复核（`topic`）、本地引文排版（`cite`）
 
 **按阶段按需加载**（减少读取轮次，降低等待时间；多轮检索时及时用简短中文状态同步当前进度）：
+- 论文选题或补引优先读 `study.md` + `paper.md`，用论文专用交付格式。题录核验后还要读摘要或全文，逐句确认支持范围。需要细查格式再读 `citation-formats.md`。
 - 文献线：有 Python 环境时，**一次并行读取 `study.md` + `output-templates.md`** 后即可直接运行 `python <skill_dir>/scripts/lookup.py`（已内置接口参数与 `gbt7714`/`apa`/`bibtex` 格式化）；仅在无 Python 环境、接口异常需查备用源或需手拼专著/学位论文格式时，再按需补读 `sources.md` 或 `citation-formats.md`。
 - 项目线：有 Python 环境时，**一次并行读取 `project.md` + `output-templates.md`** 后即可直接运行 `python <skill_dir>/scripts/github_lookup.py`（已内置 `capstone` 适配排序与 `--repo` 免配额降级）；仅在无 Python 环境或需查 Gitee 细节时补读 `repos.md`。
 
@@ -82,3 +87,4 @@ description: "先有出处：动手前先查真实依据。用于：(1) 文献�
 - [ ] 核对过标题、作者、年份（或仓库名、语言、更新时间、许可证风险）
 - [ ] 覆盖情况写清楚了：查了什么、没查什么、哪里是空白
 - [ ] 用户自己的判断和查到的结论分开标注了
+- [ ] 若为论文补引，每条新引文都支持相邻论断，正文和文末一一对应，旧引用与原稿得到保留

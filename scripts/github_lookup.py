@@ -25,7 +25,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-UA = "source-first-github-lookup/1.6 (read-only)"
+UA = "source-first-github-lookup/1.7 (read-only)"
 TIMEOUT = 20
 REPO_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 

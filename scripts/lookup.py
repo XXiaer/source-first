@@ -58,8 +58,8 @@ def build_user_agent():
     """构造请求头 User-Agent，如设置了 CROSSREF_MAILTO 则附加礼貌池信息。"""
     mailto = os.environ.get("CROSSREF_MAILTO", "").strip()
     if mailto:
-        return f"source-first-lookup/1.6 (academic citation lookup; mailto:{mailto})"
-    return "source-first-lookup/1.6 (academic citation lookup; read-only)"
+        return f"source-first-lookup/1.7 (academic citation lookup; mailto:{mailto})"
+    return "source-first-lookup/1.7 (academic citation lookup; read-only)"
 
 
 def fetch(url, extra_headers=None):
@@ -177,7 +177,7 @@ def parse_crossref_item(it, include_abstract=False):
         "page": it.get("page") or "",
         "id": doi,
         "url": f"https://doi.org/{doi}" if doi else "",
-        "type": it.get("type", ""),
+        "type": "preprint" if it.get("subtype") == "preprint" else it.get("type", ""),
     }
     if include_abstract:
         row["abstract"] = clean_text(it.get("abstract"))
@@ -910,8 +910,13 @@ def format_apa_entry(r):
     link = f"https://doi.org/{doi}" if doi.startswith("10.") else (r.get("url") or "")
 
     if _is_preprint_row(r):
-        venue = journal or "arXiv"
-        out = f"{authors_part}{year_part} {title} [Preprint]. {venue}."
+        venue = journal
+        if not venue and (r.get("source") == "arxiv" or "arxiv.org/abs/" in link.lower()
+                          or doi.lower().startswith("10.48550/arxiv.")):
+            venue = "arXiv"
+        out = f"{authors_part}{year_part} {title} [Preprint]."
+        if venue:
+            out += f" {venue}."
         if link:
             out += f" {link}"
         return out

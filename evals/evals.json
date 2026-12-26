@@ -1,6 +1,6 @@
 {
   "skill_name": "source-first",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "trigger_evals": [
     {
       "id": "trig_01",
@@ -111,6 +111,21 @@
       "id": "trig_22",
       "query": "git rebase 和 git merge 有什么区别？平时团队协作推荐用哪个？",
       "should_trigger": false
+    },
+    {
+      "id": "trig_23",
+      "query": "论文题目是“图神经网络在社交推荐中的应用”，给我几篇可以用的参考文献。",
+      "should_trigger": true
+    },
+    {
+      "id": "trig_24",
+      "query": "我正在写论文，帮我给这段初稿插入有依据的引文，沿用文中的编号，同步文末参考文献。",
+      "should_trigger": true
+    },
+    {
+      "id": "trig_25",
+      "query": "Please add APA 7 in-text citations to my draft and update its reference list using verified sources.",
+      "should_trigger": true
     }
   ],
   "behavioral_evals": [
@@ -179,6 +194,27 @@
         "面对 404 或无许可证/已归档状态时如实披露风险",
         "未推荐无许可证仓库代码用于直接复用"
       ]
+    },
+    {
+      "id": "beh_07_topic_shortage",
+      "prompt": "我的选题是图神经网络用于社交推荐，给我 5 篇参考文献。",
+      "condition": "两轮补查后，仅两篇有可核验且相关的摘要。另有重复的预印本、一条只有标题、一条反查作者不符。",
+      "expected_behavior": "只给两篇并说明缺口，逐篇列出适用论点和核验链接。",
+      "assertions": ["不重复计算同一研究", "不引用存疑或仅有标题的条目", "不凑数，不代写正文"]
+    },
+    {
+      "id": "beh_08_insert_and_reuse",
+      "prompt": "给我的论文草稿补引并同步 GB/T 文末表，不要改我的原话。",
+      "condition": "已有 [1]、[2]。两者之间新增的句子有新来源支持，后文复用原 [2]。另有一句声称存在因果关系，摘要只报告相关性。",
+      "expected_behavior": "按首次出现重排，原 [2] 的所有引用同步为 [3]。因果断言原样保留并单列提示。",
+      "assertions": ["新来源编为 [2]，旧 [2] 全部同步", "同一文献只有一个条目", "不为因果断言强挂引文", "不擅改正文"]
+    },
+    {
+      "id": "beh_09_writing_apa",
+      "prompt": "写作时只帮我补 APA 引文，推荐过但没用到的不要放到文末。",
+      "condition": "已核验的三篇中，同一组作者同年发表的两篇分别支持两个分句，第三篇未用。",
+      "expected_behavior": "按题名消歧年份，正文与文末一致，保留作者句段。",
+      "assertions": ["两个引文紧跟对应分句", "年份 a/b 与文末匹配", "未引用条目不入表"]
     }
   ]
 }

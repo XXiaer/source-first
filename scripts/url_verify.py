@@ -101,6 +101,16 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         return None
 
 
+_TUN_FAKE_IP_NET = ipaddress.ip_network("198.18.0.0/15")
+
+
+def _is_tun_fake_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    """判断是否为常见本地 TUN 代理使用的 RFC 2544 Fake-IP 地址段（198.18.0.0/15）。"""
+    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+        return ip_obj.ipv4_mapped in _TUN_FAKE_IP_NET
+    return isinstance(ip_obj, ipaddress.IPv4Address) and ip_obj in _TUN_FAKE_IP_NET
+
+
 def _is_blocked_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     """判断单个 IPv4/IPv6 地址是否属于禁止访问的内部或保留地址段。"""
     if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
@@ -181,6 +191,7 @@ def validate_url_ssrf(url: str, resolver=socket.getaddrinfo) -> list[str]:
         raise socket.gaierror(f"DNS 未返回任何地址: {host_norm}")
 
     resolved_ips: list[str] = []
+    allow_tun_fake_ip = "." in host_norm
     for info in addr_infos:
         sockaddr = info[4]
         raw_ip = _strip_ipv6_scope(str(sockaddr[0]))
@@ -189,6 +200,11 @@ def validate_url_ssrf(url: str, resolver=socket.getaddrinfo) -> list[str]:
         except ValueError as exc:
             raise SSRFError(f"DNS 返回非法 IP 地址: {raw_ip}") from exc
         if _is_blocked_ip(candidate_ip):
+            if allow_tun_fake_ip and _is_tun_fake_ip(candidate_ip):
+                ip_str = str(candidate_ip)
+                if ip_str not in resolved_ips:
+                    resolved_ips.append(ip_str)
+                continue
             raise SSRFError(
                 f"域名 {host_norm} 解析到非公网 IP 地址: {candidate_ip}"
             )
@@ -663,11 +679,19 @@ def verify_single_url(
 
     current_url = original_url
     redirect_chain: list[str] = []
+    via_tun_fake_ip = False
     opener = (opener_factory or _default_opener_factory)()
 
     for hop in range(MAX_REDIRECTS + 1):
         try:
-            validate_url_ssrf(current_url, resolver=resolver)
+            resolved_ips = validate_url_ssrf(current_url, resolver=resolver)
+            for ip_text in resolved_ips:
+                try:
+                    if _is_tun_fake_ip(ipaddress.ip_address(ip_text)):
+                        via_tun_fake_ip = True
+                        break
+                except ValueError:
+                    pass
         except SSRFError as exc:
             reason = ev.sanitize_secret_text(str(exc))
             is_initial = hop == 0
@@ -729,6 +753,8 @@ def verify_single_url(
                     redirect_chain=redirect_chain,
                     excerpt_chars=clamped_excerpt,
                 )
+                if via_tun_fake_ip:
+                    rec["raw_ref"]["via_tun_fake_ip"] = True
                 err_msg = ""
                 if rec["status"] in ("blocked", "source_failed"):
                     err_msg = f"HTTP {status_code}"
@@ -808,6 +834,8 @@ def verify_single_url(
                 redirect_chain=redirect_chain,
                 excerpt_chars=clamped_excerpt,
             )
+            if via_tun_fake_ip:
+                rec["raw_ref"]["via_tun_fake_ip"] = True
             err_msg = ""
             if rec["status"] in ("blocked", "source_failed"):
                 err_msg = f"HTTP {status_code}"

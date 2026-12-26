@@ -544,6 +544,44 @@ class TestExitCodesAndSchema(unittest.TestCase):
         self.assertEqual(payload["schema_version"], "2.0")
         self.assertEqual(payload["exit_code"], 2)
 
+    def test_tun_fake_ip_allowed_only_for_public_domain_and_flagged(self):
+        # 1) 直接 IP 字面量访问 198.18.0.97 仍必须拦截
+        with self.assertRaises(url_verify.SSRFError):
+            url_verify.validate_url_ssrf("http://198.18.0.97/", resolver=_public_resolver)
+
+        # 2) 无点号主机名或解析出真实内网 IP 时仍必须拦截
+        def mixed_private_resolver(host, port, type=0):
+            return _make_addrinfo("198.18.0.97", port) + _make_addrinfo("10.0.0.5", port)
+
+        with self.assertRaises(url_verify.SSRFError):
+            url_verify.validate_url_ssrf(
+                "https://docs.python.org/3/library/ast.html",
+                resolver=mixed_private_resolver,
+            )
+
+        # 3) 公网域名仅解析到 198.18.0.0/15（TUN Fake-IP）时放行并标记 via_tun_fake_ip
+        def tun_resolver(host, port, type=0):
+            return _make_addrinfo("198.18.0.97", port)
+
+        opener = _FakeOpener(
+            lambda url, timeout: _FakeResponse(
+                b"<html><head><title>ast</title></head><body><p>Abstract Syntax Trees module documentation.</p></body></html>",
+                status=200,
+                headers={"Content-Type": "text/html; charset=utf-8"},
+                url=url,
+            )
+        )
+        evidence, ok_sources, failed, rc = url_verify.verify_urls(
+            ["https://docs.python.org/3/library/ast.html"],
+            resolver=tun_resolver,
+            opener_factory=lambda: opener,
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(ok_sources, ["http"])
+        self.assertEqual(failed, [])
+        self.assertEqual(evidence[0]["status"], "verified")
+        self.assertTrue(evidence[0]["raw_ref"].get("via_tun_fake_ip"))
+
 
 if __name__ == "__main__":
     unittest.main()

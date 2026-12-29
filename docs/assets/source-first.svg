@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">先有出处 (source-first) 应用与头像图标</title>
+  <desc id="desc">512x512 圆角图标，适合抖音/小红书头像、脚本猫扩展图标与 GitHub 仓库主图。</desc>
+  <rect width="512" height="512" rx="112" fill="#0F172A"/>
+  <rect x="10" y="10" width="492" height="492" rx="102" fill="none" stroke="#1E293B" stroke-width="4"/>
+  <g transform="translate(80 80) scale(2.75)">
+    <path fill="#F8FAFC" d="M12 16H42V34H30V94H42V112H12V16ZM86 16H116V112H86V94H98V34H86V16Z"/>
+    <path fill="#10B981" d="M42 48L60 30H75V98H57V57L54 60L42 48Z"/>
+  </g>
+</svg>

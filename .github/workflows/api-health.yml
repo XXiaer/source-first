@@ -10,6 +10,9 @@ on:
     - cron: '0 1 * * 1'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   offline:
     # Python 3.8 has a setup-python build for Ubuntu 24.04 but not 26.04.
@@ -18,24 +21,34 @@ jobs:
       fail-fast: false
       matrix:
         python: ['3.8', '3.10', '3.12']
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
 
       - name: Run zero-network unit tests
-        run: python -m unittest discover -s tests -v
+        run: python -B -m unittest discover -s tests -v
+
+      - name: Check the public evaluation fixtures
+        if: matrix.python == '3.12'
+        run: python -B evals/bank4.py evals/v4 --check
 
   probe:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Probe public API endpoints

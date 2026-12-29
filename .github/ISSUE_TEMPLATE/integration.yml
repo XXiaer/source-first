@@ -1,0 +1,39 @@
+name: 安装或宿主兼容性
+description: 技能无法加载、事件没有触发、配置或回退异常
+title: "[接入] "
+body:
+  - type: markdown
+    attributes:
+      value: 请勿粘贴完整配置文件或日志。示例中请替换用户名、绝对路径、密钥和会话编号。
+  - type: input
+    id: environment
+    attributes:
+      label: 操作系统、客户端与版本、Python 版本
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: source-first 版本和安装方式
+      placeholder: v4.0.0-rc.1 核心包及增强包
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: 出现问题的阶段
+      options:
+        - 核心技能发现或显式调用
+        - 脚本运行
+        - 增强组件配置
+        - 事件提醒或复核
+        - 升级与撤销
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 操作步骤、期望结果与实际表现
+      description: 注明使用的是真实客户端、固定响应端点还是事件回放。
+    validations:
+      required: true

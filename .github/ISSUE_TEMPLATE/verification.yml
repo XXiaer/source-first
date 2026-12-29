@@ -1,0 +1,40 @@
+name: 核验误判或回答错误
+description: 提交错误放行、合理回答被拦截、错误记忆或漏答的最小示例
+title: "[核验] "
+body:
+  - type: markdown
+    attributes:
+      value: 这是公开仓库。请使用虚构数据，删去密钥、个人路径、私有材料和完整会话。
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: 观察到什么
+      options:
+        - 错误断言被放行
+        - 正确内容被拦截
+        - 错误前提、记忆或操作状态
+        - 漏答、过度拒答或重复追问
+        - 其他行为
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 技能版本或提交号
+      placeholder: v4.0.0-rc.1
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: 问题与可公开的最小材料
+      description: 请注明宿主、模型、使用的命令或检查级别。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际表现与期望表现
+      description: 如有规则编号、退出码或可通过的对照稿，请一并提供。
+    validations:
+      required: true

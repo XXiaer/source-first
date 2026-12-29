@@ -2,3 +2,11 @@ __pycache__/
 *.py[cod]
 .DS_Store
 
+# Local configuration and development tools
+.env
+.env.*
+!.env.example
+.venv/
+.pytest_cache/
+.coverage
+*.gguf

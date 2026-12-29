@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安装和排查
+    url: https://github.com/XXiaer/source-first/blob/main/docs/quickstart.md
+    about: 检查目录、离线示例和退出码
+  - name: 客户端接入与已知限制
+    url: https://github.com/XXiaer/source-first/blob/main/integrations/README.md
+    about: 核对事件支持、实测环境和卸载步骤

@@ -112,7 +112,10 @@ def normalize_url_key(url: str) -> str:
         return raw.rstrip("/")
     scheme = parts.scheme.lower()
     host = (parts.hostname or "").lower()
-    port = parts.port
+    try:
+        port = parts.port
+    except ValueError:
+        return ""
     if (scheme == "http" and port == 80) or (scheme == "https" and port == 443):
         port = None
     netloc = f"{host}:{port}" if port else host
@@ -244,6 +247,7 @@ def http_get_bytes(
     headers: dict[str, str] | None = None,
     timeout: int = 20,
     max_bytes: int = 512 * 1024,
+    reject_oversize: bool = False,
     retries: int = 1,
     retry_delay: float = 1.0,
 ) -> tuple[int, dict[str, str], bytes, str]:
@@ -262,6 +266,9 @@ def http_get_bytes(
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 status = getattr(resp, "status", None) or resp.getcode() or 200
                 lower_headers = {k.lower(): v for k, v in resp.headers.items()}
+                length = lower_headers.get("content-length")
+                if reject_oversize and length and length.isdecimal() and int(length) > max_bytes:
+                    raise OverflowError("Content-Length exceeds read budget")
                 body, _ = read_limited_bytes(resp, max_bytes=max_bytes)
                 final_url = resp.geturl() or url
                 return int(status), lower_headers, body, final_url

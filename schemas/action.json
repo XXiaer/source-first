@@ -1,0 +1,41 @@
+{
+  "schema_version": "4.0",
+  "run_id": "demo",
+  "turn_id": "t1",
+  "phase": "act",
+  "project": "demo",
+  "nodes": [
+    {
+      "id": "version",
+      "kind": "requirement",
+      "state": "confirmed"
+    },
+    {
+      "project": "demo",
+      "target": "test",
+      "verb": "deploy",
+      "version": "v2",
+      "id": "deploy",
+      "kind": "action",
+      "operation_id": "build2",
+      "goal": "verified",
+      "depends_on": [
+        "version"
+      ]
+    }
+  ],
+  "required": [
+    "deploy"
+  ],
+  "authorizations": [
+    {
+      "project": "demo",
+      "target": "test",
+      "verb": "deploy",
+      "version": "v2",
+      "status": "granted",
+      "source": "user:4"
+    }
+  ],
+  "events": []
+}

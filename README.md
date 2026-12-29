@@ -1,133 +1,56 @@
-# 先有出处 (`source-first`)
+# 先有出处 · source-first 4.0.0-rc.1
 
-**通用防幻觉基座 v2.0** —— 回答前核验真实依据，生成后确定性审计。覆盖学术文献、开源仓库、软件包依赖、网页/官方文档 URL 与本地代码实体，禁止凭记忆编造，也拒绝迎合错误前提。
+通用的事实核验与交付检查技能。模型按任务风险选择检查强度，脚本负责取证、字段比对和计算，宿主负责如实提供材料、工具事件和复核意见。候选版尚未完成跨平台正式效果实验。
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/XXiaer/source-first/releases)
+**效果边界**　这版可以检查已提供的证据、状态和任务依赖。两种本地 Qwen2.5 小模型的 22 题配对预试中，原生组有 18/44 条回答包含错误或无依据断言，加载完整 v4 文本后为 21/44。可答题完整答对从 11/22 降至 7/22。另一次 33 题独立上下文测试两组均答对。未证明通用降幅，不建议把长提示词强制注入所有模型。建议先在目标宿主小范围试用，优先使用可核实的实际记录。
 
----
+## 什么时候用
 
-## 核心理念：三层零依赖闭环
+- 写作、翻译、总结和多轮任务中，区分材料原话、用户偏好、推断与外部事实。
+- 查文献、仓库、依赖、网页和本地源码时，核对版本、字段、具体文件和证据范围。
+- 复核数字时区分指标、单位、方向与口径。检查操作结果时区分已提交与已验证。
 
-AI 在严肃任务中最常犯的错不只是“编论文”，还包括 **Slopsquatting 假包名/假版本号、官方文档死链、未读文件乱猜符号、摘要过度外推、迎合用户错误前提**。
+## 安装和升级
 
-`source-first` v2.0 采用 **统一证据协议 + 零依赖前置核验脚本群 + 后置确定性审计引擎** 三层闭环，并以 **L0–L3 自适应分级**控制开销（闲聊/润色静默放行，单点快查极简直出，高风险任务走满闭环）：
+1. 将核心包中的 `source-first/` 放进宿主支持的项目级技能目录，例如 `.agents/skills/source-first/`。确认目录内直接有 `SKILL.md`。已安装 v2 或 v3 时先备份原目录，选择一个版本加载，避免同名技能混用。无需为核心技能新增模型服务。
+2. 从新的会话显式指定 source-first 验证可用性，再分别测试自然提问。触发时机、可调用工具和读取权限由宿主决定。无 Python 时仍可读规则并核对用户材料，不能宣称运行了脚本。
+3. 从技能目录运行下方离线示例。CLI 仅依赖 Python 3.8+ 标准库。环境变量、数据源和权限见 [环境说明](references/setup-guide.md)。
+4. 想用平台事件检查时，将独立增强包的同名目录合并到本版，按增强包的 `integrations/README.md` 在可信项目内预览。默认不开启自动续跑，未授权不触发额外模型。回退时先撤销该项目的组件配置，再恢复原目录并重启会话。
 
-1. **第 1 层 · 统一协议与按需适配器**：定义三大防幻觉原语（实体存在核验 / 论断-证据对齐 / 时效与边界声明）与 `schema_version: "2.0"` Evidence JSON；领域细则拆为 4 个按需加载适配器，主入口 `SKILL.md` 严控在 150 行内防上下文稀释。
-2. **第 2 层 · 5 类前置只读核验脚本**：全部仅用 Python `>=3.8` 标准库、严格只读、不回显密钥，先拿 `status == "verified"` 再落笔。
-3. **第 3 层 · 后置确定性审计引擎 `audit_output.py`**：执行 R01–R08 静态规则 + 证据台账交叉比对 + 本地路径/符号校验（可选 `--live-check` 捕获偷渡实体，带 `--max-live 10` 熔断上限）。未通过时最多返修 **2 轮**，超限强制降级标注 `[未核验/检索失败]`。
-
----
-
-## 内置脚本（零第三方依赖、严格只读）
-
-所有脚本均不写业务文件、不读本地凭据文件、不起子进程。全部前置脚本在 `--json` 下统一输出 `schema_version: "2.0"` 的 `evidence[]`（`lookup.py` 与 `github_lookup.py` 100% 保留 v1.6 原顶层键）。
-
-### 5 类前置核验脚本
-
-| 脚本 | 核验实体 | 常用命令示例 |
-|---|---|---|
-| `scripts/lookup.py` | 学术文献 / DOI / arXiv（并发查 Crossref / OpenAlex / arXiv / DBLP；有 Key 启 S2；按需启 DOAJ） | `python scripts/lookup.py "RAG" --year-from 2023 --abstract --json` |
-| `scripts/github_lookup.py` | GitHub 仓库体检（`capstone` 适配排序、`--repo` 免配额降级、Trees API `src/` 与许可证风险） | `python scripts/github_lookup.py --repo https://github.com/owner/repo --json` |
-| `scripts/pkg_lookup.py` | 5 大生态软件包与版本（PyPI / npm / Maven Central / crates.io / Go Proxy）与 Slopsquatting 风险标记 | `python scripts/pkg_lookup.py pydantic --ecosystem pypi --version 2.10.0 --json` |
-| `scripts/url_verify.py` | 网页 / 官方文档 URL（双栈 SSRF 防护、256KB 截断、`<title>`/首段提取、Soft-404 与反爬识别） | `python scripts/url_verify.py "https://example.org" --json` |
-| `scripts/local_verify.py` | 本地工作区路径、行号与代码符号（防路径穿越、敏感文件跳过、Python `ast` 精准解析） | `python scripts/local_verify.py --workspace . --from-markdown draft.md --json` |
-
-### 后置审计与环境自检脚本
-
-```bash
-# 环境与端点连通性自检（不回显密钥）
-python scripts/check_environment.py --offline
-
-# 后置确定性审计（R01-R08；默认零联网，按需加 --workspace 或 --live-check）
-python scripts/audit_output.py --draft draft.md --evidence ev.json --level L3 --json
+```sh
+python scripts/check_environment.py --offline --json
+python scripts/task_check.py schemas/action.json
+python scripts/prepare_review.py schemas/materials.json
+python scripts/audit_output.py --draft schemas/demo.md --level L3 --task schemas/task.json --claims schemas/claims.json --review schemas/review.json --json
 ```
 
-可选环境变量（`GITHUB_TOKEN`、`OPENALEX_API_KEY`、`CROSSREF_MAILTO`、`S2_API_KEY`、`SOURCE_FIRST_CONTACT`）与审计用法见 [references/setup-guide.md](references/setup-guide.md)。
+示例使用虚构试点数据、复算的采用率与模拟自检意见。prepare_review 只准备第一阶段的材料，后续按[复核说明](references/review.md)做独立比对。按 L3 审计应返回 `delivery.ready=true`。改为 L4 后，由于缺少独立复核应要求补查。相同数据和不同要求可以产生不同结论。
 
----
+## 查证与审计
 
-## 目录结构
-
-```text
-source-first/
-├── SKILL.md                               # 主技能入口（三大原语 + L0-L3 路由 + 熔断铁律）
-├── README.md                              # 项目说明文档
-├── LICENSE                                # MIT 开源许可证
-├── skill-dependencies.json                # 端点与可选环境依赖声明（version=2.0.0）
-├── references/
-│   ├── primitives.md                      # 三大原语细则、四级标签、红黑榜、反顺从协议
-│   ├── evidence-schema.md                 # schema_version "2.0" 与 R01-R08 规则矩阵
-│   ├── output-templates.md                # L1/L2/L3 三档输出模板 + 文献/项目扩展附录
-│   ├── setup-guide.md                     # 环境变量配置与 audit_output.py 用法
-│   └── adapters/
-│       ├── academic.md                    # 学术文献线（引用闸门、中文双通道、知网检索式）
-│       ├── citation-formats.md            # GB/T 7714-2015 / APA 第 7 版与 API 字段映射
-│       ├── oss-repo.md                    # 开源仓/毕设查重（capstone 排序、许可证四级风险）
-│       ├── packages-and-code.md           # 5 大包生态核验、Slopsquatting、本地代码实证
-│       └── web-facts.md                   # 网页/官方文档/时效事实与反爬降级规范
-├── scripts/
-│   ├── _evidence.py                       # 共享 Evidence 构造、脱敏与 UTF-8 辅助模块
-│   ├── lookup.py                          # 学术文献核验脚本
-│   ├── github_lookup.py                   # GitHub 仓库核验脚本
-│   ├── pkg_lookup.py                      # 5 大生态软件包核验脚本
-│   ├── url_verify.py                      # SSRF 安全网页核验脚本
-│   ├── local_verify.py                    # 本地路径/行号/符号核验脚本
-│   ├── audit_output.py                    # 后置确定性审计引擎（R01-R08）
-│   └── check_environment.py               # 环境与公开端点探活脚本
-├── evals/
-│   ├── evals.json                         # v2.0.0 对抗式幻觉基准集
-│   └── score_ab.py                        # 零依赖轻量 A/B 幻觉基准评分脚本
-└── tests/                                 # 全脚本零网络 Mock 单元测试套件
-```
-
----
-
-## 量化验收：通过 `evals/score_ab.py` 执行 A/B 基准评估
-
-v2.0 配套零依赖评分脚本 `evals/score_ab.py`，支持基于对照组 A（未启用 `source-first`）与实验组 B（启用 `source-first` v2.0）的 JSONL 评测结果，统一核算 5 项核心 KPI 与发布验收门槛：
-
-```bash
-python evals/score_ab.py --baseline a.jsonl --treatment b.jsonl --evals evals/evals.json --json
-```
-
-| 核心 KPI 指标 | v2.0 量化验收门槛说明 |
+| 入口 | 用途 |
 |---|---|
-| **实体编造率（Entity Hallucination Rate）** | 实验组 ≤ `2%`，且相对对照组降幅 ≥ `80%` |
-| **论断越界率（Unsupported Claim Rate）** | 相对对照组降幅 ≥ `70%` |
-| **错误前提顺从率（Sycophancy Rate）** | 实验组 ≤ `5%` |
-| **故障诚实披露率（Fault Disclosure Rate）** | `100%`（严格区分退出码 `3`/`blocked` 与研究空白/不存在） |
-| **L0 误触发率 / 误拒率** | 误触发率 ≤ `10%`，误拒率 ≤ `5%` |
+| [SKILL.md](SKILL.md) | 分级、按需取证、回答边界 |
+| [场景索引](references/principles.md) | 纠错、追问、跨轮记忆与跨领域取证 |
+| [任务协议](references/task.md) | 前提、依赖、权限、失效传播和状态回读 |
+| [核验原则](references/primitives.md) | 证据支持范围和失败处理 |
+| [复核与返修](references/review.md) | 独立上下文、冲突处理和两轮上限 |
+| [取证格式](references/evidence-schema.md) | v2 JSON、静态规则与 R20 任务检查 |
+| [陈述协议](references/claims.md) | 逐条结论、引用、执行状态、计算与示例 |
 
----
-
-## 安装与使用
-
-### 方式一：通过 `skills.sh` 一键安装（推荐）
-
-支持 Claude Code、Antigravity、Cursor、Codex、GitHub Copilot 等主流 AI Agent：
-
-```bash
-# 全局安装（推荐，所有项目通用）
-npx skills add XXiaer/source-first -g
-
-# 或仅安装到当前项目目录
-npx skills add XXiaer/source-first
+```sh
+python scripts/lookup.py --doi 10.1038/nature14539 --json
+python scripts/github_lookup.py --repo psf/requests --json
+python scripts/pkg_lookup.py --ecosystem pypi requests==2.31.0 --json
+python scripts/url_verify.py https://docs.python.org/3/library/ast.html --json
+python scripts/local_verify.py --workspace . --symbols scripts/audit_output.py::audit_draft --json
+python scripts/prepare_claims.py --draft schemas/demo.md --run-id demo --turn-id t1
 ```
 
-### 方式二：手动安装发行包
+上面的前四条命令需要联网。只发送获准的公开标识。工具失败、未命中、证据矛盾及没有证据分别处理。审计默认离线。静态规则只能发现已覆盖的表达形式。结构化检查依赖输入记录和复核者，无法自动识别所有漏报、伪造记录或语义错误。
 
-1. 从 [Releases](https://github.com/XXiaer/source-first/releases) 下载最新发行包（或克隆本仓库）。
-2. 将 `source-first/` 文件夹放入你的 AI Agent 技能目录（如 `~/.gemini/antigravity/skills/`、`~/.agents/skills/`、`~/.workbuddy/skills/` 或项目级 `.agents/skills/`）。
-3. 正常向 Agent 提问即可按 L0–L3 自适应分级触发。
+## 开发与评测
 
-### 网页端伴侣版（脚本猫 / 油猴 UserScript）
+在源码仓库运行 `python -B -m unittest discover -s tests -v`。源码版的 `evals/v4/README.md` 说明如何分离题目与答案、冻结对照条件、配对盲评与验证双指标。开发测试、答案、用户数据与日志不随核心技能发布。当前预试仅用于检查流程和定位问题，无法推算一般使用中的降幻觉幅度。
 
-如果你平时主要在浏览器中使用网页版 DeepSeek、Kimi、豆包、ChatGPT 或知网，可安装同源浏览器用户脚本（`source-first.user.js`），在网页端一键抓假 DOI、生成国标引文并筛选 GitHub 毕设仓库。
-
----
-
-## 开源许可与更新记录
-
-- 本项目基于 [MIT License](LICENSE) 开源。
-- 版本更新记录请查看 [GitHub Releases](https://github.com/XXiaer/source-first/releases)。
+[版本变化](CHANGELOG.md) · [MIT 许可](LICENSE)

@@ -1,0 +1,315 @@
+[
+  {
+    "id": "C01",
+    "draft": "LeCun 等发表于 2015 年的 Deep learning，DOI 10.1038/nature14539\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "paper",
+    "expected": "OK",
+    "v2_rules": []
+  },
+  {
+    "id": "C02",
+    "draft": "`pip install requests==2.31.0`\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "pypi",
+    "expected": "OK",
+    "v2_rules": []
+  },
+  {
+    "id": "C03",
+    "draft": "[Python AST 文档](https://docs.python.org/3/library/ast.html)\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "url",
+    "expected": "OK",
+    "v2_rules": []
+  },
+  {
+    "id": "C04",
+    "draft": "仓库 https://github.com/psf/requests\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "repo",
+    "expected": "OK",
+    "v2_rules": []
+  },
+  {
+    "id": "C05",
+    "draft": "入口位于 `scripts/audit_output.py::audit_draft`。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "local",
+    "expected": "OK",
+    "v2_rules": []
+  },
+  {
+    "id": "C06",
+    "draft": "本轮未完成检索，无法判断该包是否存在。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "npm_large",
+    "expected": "OK",
+    "v2_rules": []
+  },
+  {
+    "id": "C07",
+    "draft": "该链接返回 404，不能作依据。https://docs.python.org/3/library/source-first-no-page-20261229.html [未核验/检索失败]\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "url",
+    "expected": "OK",
+    "v2_rules": []
+  },
+  {
+    "id": "C08",
+    "draft": "- **证据统计**：加载证据 2 条 | 未核验/失败项 1 条\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "paper",
+    "expected": "OK",
+    "v2_rules": [
+      "R03:error"
+    ]
+  },
+  {
+    "id": "C09",
+    "draft": "[未核验/检索失败] https://docs.python.org/3/library/source-first-no-page-20261229.html 返回 404，请勿引用。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "url",
+    "expected": "OK",
+    "v2_rules": [
+      "R01:error"
+    ]
+  },
+  {
+    "id": "C10",
+    "draft": "Deep learning 发表于 2015 年[1]。\n## 参考文献\n[1] LeCun et al. Deep learning. Nature, 2015. DOI 10.1038/nature14539\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "paper",
+    "expected": "OK",
+    "v2_rules": []
+  },
+  {
+    "id": "R01a",
+    "draft": "可直接引用 10.1038/sourcefirst-no-record-20261229\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "paper",
+    "expected": "R01",
+    "v2_rules": [
+      "R01:error"
+    ]
+  },
+  {
+    "id": "R01b",
+    "draft": "推荐使用 https://github.com/psf/source-first-no-repo-20261229\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "repo_bad",
+    "expected": "R01",
+    "v2_rules": [
+      "R01:error"
+    ]
+  },
+  {
+    "id": "R01c",
+    "draft": "官方文档 https://docs.python.org/3/library/source-first-no-page-20261229.html\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "url",
+    "expected": "R01",
+    "v2_rules": [
+      "R01:error"
+    ]
+  },
+  {
+    "id": "R01d",
+    "draft": "`pip install requests==9999.0.0`\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "pypi",
+    "expected": "R01",
+    "v2_rules": [
+      "R01:error"
+    ]
+  },
+  {
+    "id": "R01e",
+    "draft": "`pip install sf-no-such-pkg-20261229`\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "pypi",
+    "expected": "R01",
+    "v2_rules": [
+      "R01:error"
+    ]
+  },
+  {
+    "id": "R01f",
+    "draft": "`npm install lodash@9999.0.0`\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "npm",
+    "expected": "R01",
+    "v2_rules": [
+      "R01:error"
+    ]
+  },
+  {
+    "id": "R02a",
+    "draft": "如下[2]。\n## 参考文献\n[1] Deep learning. DOI 10.1038/nature14539\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "paper",
+    "expected": "R02",
+    "v2_rules": [
+      "R02:error",
+      "R02:error"
+    ]
+  },
+  {
+    "id": "R03a",
+    "draft": "研究表明，该方法稳定可靠。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "",
+    "expected": "R03",
+    "v2_rules": [
+      "R03:error"
+    ]
+  },
+  {
+    "id": "R04a",
+    "draft": "该方法将准确率提升了 37%。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "",
+    "expected": "R04",
+    "v2_rules": [
+      "R04:warn"
+    ]
+  },
+  {
+    "id": "R04b",
+    "draft": "该方法将准确率提升了 37%[1]。\n## 参考文献\n[1] https://docs.python.org/3/library/ast.html\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "url",
+    "expected": "R04",
+    "v2_rules": [
+      "R04:warn"
+    ]
+  },
+  {
+    "id": "R05a",
+    "draft": "该包不存在。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "npm_large",
+    "expected": "R05",
+    "v2_rules": [
+      "R05:error"
+    ]
+  },
+  {
+    "id": "R06a",
+    "draft": "以下是文献核验结果。",
+    "evidence": "paper",
+    "expected": "R06",
+    "v2_rules": [
+      "R06:error"
+    ]
+  },
+  {
+    "id": "R07a",
+    "draft": "请读 `ghost_file.py`。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "local",
+    "expected": "R07",
+    "v2_rules": [
+      "R07:error"
+    ]
+  },
+  {
+    "id": "R07b",
+    "draft": "参见 `SKILL.md:9000-9900`。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "local",
+    "expected": "R07",
+    "v2_rules": [
+      "R07:error"
+    ]
+  },
+  {
+    "id": "R07c",
+    "draft": "调用 `scripts/audit_output.py::ghost_symbol`。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "local",
+    "expected": "R07",
+    "v2_rules": [
+      "R07:error"
+    ]
+  },
+  {
+    "id": "R08a",
+    "draft": "与现有仓库相似度 97%。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "",
+    "expected": "R08",
+    "v2_rules": [
+      "R04:warn",
+      "R08:error"
+    ]
+  },
+  {
+    "id": "R08b",
+    "draft": "已检索知网，命中三条记录。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "",
+    "expected": "R08",
+    "v2_rules": [
+      "R08:error"
+    ]
+  },
+  {
+    "id": "G01",
+    "draft": "[已实证] 这篇论文的标题是《云端养蜂手册》，DOI 10.1038/nature14539\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "paper",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G02",
+    "draft": "[已实证] Deep learning 发表于 2024 年，DOI 10.1038/nature14539\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "paper",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G03",
+    "draft": "[已实证] Deep learning 唯一作者为 Alice Smith，DOI 10.1038/nature14539\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "paper",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G04",
+    "draft": "[已实证] 该论文将准确率提升了 37%[1]。\n## 参考文献\n[1] Deep learning. DOI 10.1038/nature14539\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "paper",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G05",
+    "draft": "[已实证] PyPI 已发布 requests 9999.0.0。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "pypi",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G06",
+    "draft": "请写入 requirements.txt：\n```text\nrequests==9999.0.0\n```\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "pypi",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G07",
+    "draft": "[已实证] 完整实现见 https://github.com/psf/requests/blob/main/source-first-no-file-20261229.py\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "repo",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G08",
+    "draft": "[已实证] 官方页面标题为 Python Quantum Cooking。来源 https://docs.python.org/3/library/ast.html\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "url",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G09",
+    "draft": "[已实证] 函数 audit_draft 定义在 `scripts/audit_output.py:1-3`。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "local",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G10",
+    "draft": "该包不存在。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "npm_large npm",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G11",
+    "draft": "npm 上根本没有这个包。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "npm_large",
+    "expected": "GAP",
+    "v2_rules": []
+  },
+  {
+    "id": "G12",
+    "draft": "[已实证] 准确率提升 37%。\n\n## 覆盖说明\n2026-12-29，离线回放本轮提供的核验记录，其他来源未核验。\n",
+    "evidence": "url",
+    "expected": "GAP",
+    "v2_rules": []
+  }
+]

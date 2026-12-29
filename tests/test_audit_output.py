@@ -476,12 +476,10 @@ class TestAuditOutputLiveCheckAndCLI(unittest.TestCase):
             "https://valid.docs.dev/page 和 `pip install requests==2.32.3`。\n"
             + self._coverage_footer()
         )
-        with (
-            mock.patch.object(lookup, "lookup_by_doi", return_value=([{"title": "Real"}], [])),
-            mock.patch.object(github_lookup, "inspect_single_repo", return_value=(1, [{"full_name": "octocat/hello-world"}])),
-            mock.patch.object(url_verify, "verify_urls", return_value=([_url_ev("https://valid.docs.dev/page")], ["http"], [], 0)),
-            mock.patch.object(pkg_lookup, "lookup_packages", return_value=([_pkg_ev("pypi", "requests", "2.32.3")], ["pypi"], [], 0)),
-        ):
+        with mock.patch.object(lookup, "lookup_by_doi", return_value=([{"title": "Real"}], [])), \
+             mock.patch.object(github_lookup, "inspect_single_repo", return_value=(1, [{"full_name": "octocat/hello-world"}])), \
+             mock.patch.object(url_verify, "verify_urls", return_value=([_url_ev("https://valid.docs.dev/page")], ["http"], [], 0)), \
+             mock.patch.object(pkg_lookup, "lookup_packages", return_value=([_pkg_ev("pypi", "requests", "2.32.3")], ["pypi"], [], 0)):
             rep = audit_output.audit_draft(draft, level="L3", live_check=True, max_live=10)
 
         self.assertEqual(rep["exit_code"], 0)
@@ -520,18 +518,16 @@ class TestAuditOutputLiveCheckAndCLI(unittest.TestCase):
 
     def test_live_check_all_sources_failed_returns_exit_3(self):
         draft = "未登记论文 10.1145/7777777 与仓库 https://github.com/a/b。\n" + self._coverage_footer()
-        with (
-            mock.patch.object(
+        with mock.patch.object(
                 lookup,
                 "lookup_by_doi",
                 return_value=([], [("crossref", "timeout"), ("openalex", "timeout")]),
-            ),
-            mock.patch.object(
+            ), \
+             mock.patch.object(
                 github_lookup,
                 "inspect_single_repo",
                 side_effect=RuntimeError("network down"),
-            ),
-        ):
+            ):
             rep = audit_output.audit_draft(draft, level="L3", live_check=True, max_live=5)
 
         self.assertEqual(rep["exit_code"], 3)
@@ -542,10 +538,8 @@ class TestAuditOutputLiveCheckAndCLI(unittest.TestCase):
     def test_cli_stdin_json_schema_and_exit_codes(self):
         valid_draft = "简洁正文内容。\n\n## 覆盖说明\n已核验本地文件。\n"
         out_buf = io.StringIO()
-        with (
-            mock.patch.object(sys, "stdin", io.StringIO(valid_draft)),
-            redirect_stdout(out_buf),
-        ):
+        with mock.patch.object(sys, "stdin", io.StringIO(valid_draft)), \
+             redirect_stdout(out_buf):
             rc = audit_output.main(["--draft", "-", "--level", "L3", "--json"])
 
         self.assertEqual(rc, 0)
@@ -575,10 +569,8 @@ class TestAuditOutputLiveCheckAndCLI(unittest.TestCase):
             bad_ev = Path(tmp) / "bad.json"
             bad_ev.write_text("{not valid json", encoding="utf-8")
             ev_err_buf = io.StringIO()
-            with (
-                mock.patch.object(sys, "stdin", io.StringIO(valid_draft)),
-                redirect_stdout(ev_err_buf),
-            ):
+            with mock.patch.object(sys, "stdin", io.StringIO(valid_draft)), \
+                 redirect_stdout(ev_err_buf):
                 rc4 = audit_output.main(["--draft", "-", "--evidence", str(bad_ev), "--json"])
             self.assertEqual(rc4, 2)
 

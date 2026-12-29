@@ -22,12 +22,15 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 from datetime import datetime, timezone
+from http.client import IncompleteRead
 import json
 import os
 import re
+import socket
 import sys
 import urllib.error
 import urllib.parse
+import xml.etree.ElementTree as ET
 
 try:
     from . import _evidence
@@ -42,6 +45,7 @@ MAX_BATCH_SIZE = 10
 DEFAULT_TIMEOUT = 15
 NEW_PACKAGE_DAYS = 30
 _MAX_WORKERS = 5
+_MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
 _PEP503_RE = re.compile(r"[-_.]+")
 _GO_UPPER_RE = re.compile(r"[A-Z]")
@@ -126,7 +130,15 @@ def parse_package_spec(
 
     final_ver = exp_ver if exp_ver is not None else inline_ver
     if ecosystem == "maven":
-        _split_maven_coords(name)
+        group, artifact = _split_maven_coords(name)
+        if any(not re.fullmatch(r"[a-zA-Z0-9_-]+", part) for part in group.split(".")):
+            raise ValueError("Maven groupId 格式非法")
+        if not re.fullmatch(r"[a-zA-Z0-9_-][a-zA-Z0-9_.-]*", artifact):
+            raise ValueError("Maven artifactId 格式非法")
+    if ecosystem == "npm" and not re.fullmatch(r"(?:@[\w~-][\w.~-]*/)?[\w~-][\w.~-]*", name):
+        raise ValueError("npm 包名格式非法")
+    if ecosystem in ("maven", "npm") and final_ver and not re.fullmatch(r"[\w][\w.+~-]*", final_ver):
+        raise ValueError("请提供确切版本号")
     return name, final_ver
 
 
@@ -164,6 +176,8 @@ def _parse_iso_datetime(value: str | None) -> datetime | None:
     sign = 1 if tz_part[0] == "+" else -1
     digits = tz_part[1:].replace(":", "")
     hours, minutes = int(digits[:2]), int(digits[2:4])
+    if hours > 23 or minutes > 59:
+        return None
     from datetime import timedelta
 
     return dt.replace(tzinfo=timezone(timedelta(hours=sign * hours, minutes=sign * minutes)))
@@ -242,6 +256,31 @@ def _make_evidence_id(ecosystem: str, name: str, version: str | None = None) -> 
     return f"pkg:{ecosystem}:{name}"
 
 
+class _TruncatedResponse(ValueError):
+    """响应超出本地读取预算或短于服务器声明的长度。"""
+
+
+def _fetch_bytes(
+    url: str, headers: dict[str, str] | None, timeout: int
+) -> tuple[bytes, int, dict[str, str]]:
+    # 共享 HTTP 函数未返回截断标记，多取一个探测字节，不把它交给解析器。
+    try:
+        status, resp_headers, body, _ = _evidence.http_get_bytes(
+            url, headers=headers, timeout=timeout, max_bytes=_MAX_RESPONSE_BYTES + 1, reject_oversize=True,
+            retries=1, retry_delay=0.5,
+        )
+    except OverflowError as exc:
+        raise _TruncatedResponse("truncated: oversized Content-Length") from exc
+    except IncompleteRead as exc:
+        raise _TruncatedResponse("truncated: incomplete HTTP transfer") from exc
+    if len(body) > _MAX_RESPONSE_BYTES:
+        raise _TruncatedResponse(f"truncated: exceeded {_MAX_RESPONSE_BYTES} bytes")
+    length = resp_headers.get("content-length")
+    if status == 206 or (length and int(length) > len(body)):
+        raise _TruncatedResponse("truncated: incomplete HTTP response")
+    return body, status, resp_headers
+
+
 def _fetch_json(
     url: str,
     *,
@@ -249,16 +288,11 @@ def _fetch_json(
     timeout: int = DEFAULT_TIMEOUT,
 ) -> tuple[dict | list, int, dict[str, str]]:
     """发送只读 GET 并解析 JSON 响应。"""
-    status, resp_headers, body, _ = _evidence.http_get_bytes(
-        url,
-        headers=headers,
-        timeout=timeout,
-        max_bytes=2 * 1024 * 1024,
-        retries=1,
-        retry_delay=0.5,
-    )
-    text = body.decode("utf-8", errors="replace")
-    data = json.loads(text)
+    body, status, resp_headers = _fetch_bytes(url, headers, timeout)
+    try:
+        data = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"invalid JSON: {exc}") from exc
     return data, status, resp_headers
 
 
@@ -448,75 +482,64 @@ def _lookup_npm(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str
     url = f"https://registry.npmjs.org/{encoded}"
     canonical_base = f"https://www.npmjs.com/package/{name}"
     headers = {"User-Agent": _evidence.make_user_agent("pkg-lookup", "2.0.0")}
+    ref = {"encoded_name": encoded, "source_url": url}
+    canonical_request = f"{canonical_base}/v/{req_ver}" if req_ver else canonical_base
+    exact = req_ver if req_ver != "latest" else None
+    compact = False
     try:
-        data, _, _ = _fetch_json(url, headers=headers, timeout=timeout)
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return (
-                _make_failed_record(
-                    "npm", name, canonical_base, req_ver, "not_found", "",
-                    {"encoded_name": encoded, "version_exists": False},
-                ),
-                None,
+        try:
+            data, _, _ = _fetch_json(url, headers=headers, timeout=timeout)
+        except (_TruncatedResponse, TimeoutError, socket.timeout) as exc:
+            compact = True
+            target = urllib.parse.quote(exact or "latest", safe="")
+            reason = str(exc) if isinstance(exc, _TruncatedResponse) else _evidence.sanitize_secret_text(
+                f"{type(exc).__name__}: {exc}"
             )
-        reason = _evidence.sanitize_secret_text(f"HTTP {exc.code}: {exc.reason}")
-        return (
-            _make_failed_record(
-                "npm", name, canonical_base, req_ver, "source_failed", reason,
-                {"encoded_name": encoded},
-            ),
-            reason,
-        )
+            ref.update(primary_url=url, fallback_reason=reason, source_url=f"{url}/{target}")
+            data, _, _ = _fetch_json(ref["source_url"], headers=headers, timeout=timeout)
+
+        if not isinstance(data, dict) or data.get("name") != name:
+            raise ValueError("invalid npm package identity")
+        if compact:
+            resolved_ver = data.get("version")
+            latest_version = None if exact else resolved_ver
+            ver_meta = data
+            release_count = None
+            time_map = {}
+        else:
+            versions = data.get("versions")
+            if not isinstance(versions, dict) or not versions:
+                raise ValueError("invalid npm versions")
+            dist_tags = data.get("dist-tags")
+            latest_version = dist_tags.get("latest") if isinstance(dist_tags, dict) else None
+            if exact and exact not in versions:
+                return _make_failed_record(
+                    "npm", name, canonical_request, req_ver, "not_found", "",
+                    {**ref, "package_exists": True, "latest_version": latest_version, "version_exists": False},
+                ), None
+            resolved_ver = exact or latest_version
+            ver_meta = versions.get(resolved_ver) if isinstance(resolved_ver, str) else None
+            release_count = len(versions)
+            time_map = data.get("time") if isinstance(data.get("time"), dict) else {}
+
+        if (not isinstance(resolved_ver, str) or not resolved_ver.strip()
+                or (exact and resolved_ver != exact) or not isinstance(ver_meta, dict)
+                or ver_meta.get("version", resolved_ver) != resolved_ver
+                or ver_meta.get("name", name) != name):
+            raise ValueError("invalid npm version or mismatched package")
     except Exception as exc:
+        # latest 标签缺失不能证明包不存在。
+        if isinstance(exc, urllib.error.HTTPError) and exc.code == 404 and (exact or not compact):
+            return _make_failed_record(
+                "npm", name, canonical_request, req_ver, "not_found", "", {**ref, "version_exists": False},
+            ), None
         reason = _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
-        return (
-            _make_failed_record(
-                "npm", name, canonical_base, req_ver, "source_failed", reason,
-                {"encoded_name": encoded},
-            ),
-            reason,
-        )
-
-    if not isinstance(data, dict):
-        reason = "npm registry 返回非 JSON 对象"
-        return (
-            _make_failed_record("npm", name, canonical_base, req_ver, "source_failed", reason),
-            reason,
-        )
-
-    dist_tags = data.get("dist-tags") if isinstance(data.get("dist-tags"), dict) else {}
-    latest_version = str(dist_tags.get("latest") or "").strip()
-    versions = data.get("versions") if isinstance(data.get("versions"), dict) else {}
-    time_map = data.get("time") if isinstance(data.get("time"), dict) else {}
-
-    if req_ver:
-        if req_ver not in versions:
-            return (
-                _make_failed_record(
-                    "npm",
-                    name,
-                    f"{canonical_base}/v/{req_ver}",
-                    req_ver,
-                    "not_found",
-                    "",
-                    {
-                        "encoded_name": encoded,
-                        "package_exists": True,
-                        "latest_version": latest_version,
-                        "version_exists": False,
-                    },
-                ),
-                None,
-            )
-        resolved_ver = req_ver
-        ver_meta = versions.get(req_ver) if isinstance(versions.get(req_ver), dict) else {}
-    else:
-        resolved_ver = latest_version
-        ver_meta = versions.get(latest_version) if isinstance(versions.get(latest_version), dict) else {}
+        return _make_failed_record(
+            "npm", name, canonical_request, req_ver, "source_failed", reason, ref,
+        ), reason
 
     deprecated_raw = ver_meta.get("deprecated")
     deprecated_msg = str(deprecated_raw).strip() if deprecated_raw else ""
-    release_count = len(versions)
 
     first_dt = _parse_iso_datetime(time_map.get("created"))
     if first_dt is None:
@@ -539,12 +562,19 @@ def _lookup_npm(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str
     risk_flags: list[str] = []
     if deprecated_msg:
         risk_flags.append("deprecated")
-    if release_count <= 1:
+    if release_count is not None and release_count <= 1:
         risk_flags.append("single_release")
     if _is_new_package(first_dt):
         risk_flags.append("new_package")
+    unknown = []
+    if release_count is None:
+        unknown.append("single_release")
+    if first_dt is None:
+        unknown.append("new_package")
     if not repo_url:
-        risk_flags.append("no_repo_url")
+        (unknown if compact else risk_flags).append("no_repo_url")
+    if compact and deprecated_raw is None:
+        unknown.append("deprecated")
 
     canonical_url = f"{canonical_base}/v/{resolved_ver}" if resolved_ver else canonical_base
     pkg_title = str(data.get("name") or name)
@@ -565,111 +595,158 @@ def _lookup_npm(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str
         risk_flags=risk_flags,
         raw_ref={
             "ecosystem": "npm",
-            "encoded_name": encoded,
+            **ref,
+            "unknown_risk_flags": unknown,
             "latest_version": latest_version,
             "requested_version": req_ver,
             "version_exists": True,
             "license": license_text,
             "release_count": release_count,
-            "first_published_at": first_published_at,
-            "modified_at": modified_at,
-            "deprecated": bool(deprecated_msg),
+            "first_published_at": first_published_at or None,
+            "modified_at": modified_at or None,
+            "deprecated": None if "deprecated" in unknown else bool(deprecated_msg),
             "deprecated_message": deprecated_msg,
-            "repo_url": repo_url,
+            "repo_url": repo_url or None,
         },
     )
     return record, None
 
 
+def _maven_prerelease(version: str) -> bool | None:
+    """只识别常见限定符，未知后缀不能作为稳定版依据。"""
+    if re.fullmatch(r"[0-9]+(?:\.[0-9]+)*(?:[-.](?:final|ga|release))?", version, re.I):
+        return False
+    if re.search(r"(?:^|[._-])(?:alpha|beta|rc|cr|milestone|m|snapshot|preview|ea|dev|pre)(?:\d|[._-]|$)", version, re.I):
+        return True
+    return None
+
+
+def _maven_versions(body: bytes, group_id: str, artifact_id: str) -> tuple[set[str], str | None, str | None]:
+    """读取源站的版本列表。Maven 的 release 也可能是 alpha 或 RC。"""
+    text = body.decode("utf-8")
+    if "<!DOCTYPE" in text or "<!ENTITY" in text or "\x00" in text:
+        raise ValueError("invalid Maven XML: DTD or unsupported encoding")
+    root = ET.fromstring(text)
+    if (root.tag != "metadata" or root.findtext("groupId") != group_id
+            or root.findtext("artifactId") != artifact_id):
+        raise ValueError("invalid Maven metadata identity")
+    versions = {(node.text or "").strip() for node in root.findall("versioning/versions/version")}
+    if not versions or any(not v or len(v) > 256 for v in versions):
+        raise ValueError("invalid Maven versions")
+    latest = root.findtext("versioning/latest") or root.findtext("versioning/release")
+    if latest and latest not in versions:
+        raise ValueError("inconsistent Maven version list")
+    stable = max(
+        (v for v in versions if _maven_prerelease(v) is False),
+        key=lambda v: (tuple(map(int, re.findall(r"[0-9]+", v))), v), default=None,
+    )
+    return versions, latest, stable
+
+
 def _lookup_maven(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str | None]:
-    group_id, artifact_id = _split_maven_coords(name)
+    g, a = _split_maven_coords(name)
     q = (
-        f"g:{urllib.parse.quote(group_id, safe='.')}"
-        f"+AND+a:{urllib.parse.quote(artifact_id, safe='.-_')}"
+        f"g:{urllib.parse.quote(g, safe='.')}"
+        f"+AND+a:{urllib.parse.quote(a, safe='.-_')}"
     )
     if req_ver:
         q += f"+AND+v:{urllib.parse.quote(req_ver, safe='.-_')}"
     url = f"https://search.maven.org/solrsearch/select?q={q}&rows=5&wt=json"
-    canonical_base = f"https://central.sonatype.com/artifact/{group_id}/{artifact_id}"
+    canonical_base = f"https://central.sonatype.com/artifact/{g}/{a}"
+    canonical_request = f"{canonical_base}/{req_ver}" if req_ver else canonical_base
     headers = {"User-Agent": _evidence.make_user_agent("pkg-lookup", "2.0.0")}
+    ref = {"group_id": g, "artifact_id": a, "source_url": url}
+    origin = f"https://repo.maven.apache.org/maven2/{g.replace('.', '/')}/{a}/maven-metadata.xml"
+    doc = None
     try:
-        data, _, _ = _fetch_json(url, headers=headers, timeout=timeout)
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return (
-                _make_failed_record(
-                    "maven", f"{group_id}:{artifact_id}", canonical_base, req_ver, "not_found", "",
-                    {"group_id": group_id, "artifact_id": artifact_id, "version_exists": False},
-                ),
-                None,
-            )
-        reason = _evidence.sanitize_secret_text(f"HTTP {exc.code}: {exc.reason}")
-        return (
-            _make_failed_record(
-                "maven", f"{group_id}:{artifact_id}", canonical_base, req_ver, "source_failed", reason,
-                {"group_id": group_id, "artifact_id": artifact_id},
-            ),
-            reason,
-        )
+        try:
+            data, _, _ = _fetch_json(url, headers=headers, timeout=timeout)
+        except (TimeoutError, socket.timeout, urllib.error.URLError) as exc:
+            fallback = _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
+        else:
+            response = data.get("response") if isinstance(data, dict) else None
+            if not isinstance(response, dict) or not isinstance(response.get("docs"), list):
+                raise ValueError("invalid Maven search response")
+            docs = response["docs"]
+            count = response.get("numFound")
+            if type(count) is not int or count < len(docs):
+                raise ValueError("invalid Maven search count")
+            if not docs and count == 0:
+                return _make_failed_record(
+                    "maven", name, canonical_request, req_ver, "not_found", "",
+                    {**ref, "version_exists": False},
+                ), None
+            if not docs:
+                raise ValueError("inconsistent Maven search results")
+            doc = docs[0]
+            if not isinstance(doc, dict) or doc.get("g") != g or doc.get("a") != a:
+                raise ValueError("invalid Maven search identity")
+            ver = doc.get("v") if req_ver else doc.get("latestVersion") or doc.get("v")
+            if not isinstance(ver, str) or not ver.strip() or (req_ver and ver != req_ver):
+                raise ValueError("invalid Maven version or mismatched request")
+            latest = doc.get("latestVersion")
+            stable = latest if latest and _maven_prerelease(latest) is False else None
+            ref.update(latest_version=latest, latest_stable_version=stable)
+            fallback = "search result not confirmed stable"
+
+        if doc is None or (not req_ver and _maven_prerelease(ver) is not False):
+            ref.update(primary_url=url, source_url=origin, fallback_reason=fallback)
+            try:
+                body, _, _ = _fetch_bytes(origin, headers, timeout)
+                versions, latest, stable = _maven_versions(body, g, a)
+                selected = req_ver or stable or latest
+                if not selected:
+                    raise ValueError("no resolvable Maven version")
+            except Exception as exc:
+                if doc is None:
+                    raise
+                # 已核验搜索结果仍有效，但无法从源站补充稳定版信息。
+                ref.update(source_url=url, metadata_url=origin,
+                           metadata_error=_evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}"))
+            else:
+                ref.update(latest_version=latest, latest_stable_version=stable)
+                if selected not in versions:
+                    return _make_failed_record(
+                        "maven", name, canonical_request, req_ver, "not_found", "",
+                        {**ref, "version_exists": False},
+                    ), None
+                ver = selected
+                doc = {"versionCount": len(versions), "repositoryId": "central"}
     except Exception as exc:
         reason = _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
-        return (
-            _make_failed_record(
-                "maven", f"{group_id}:{artifact_id}", canonical_base, req_ver, "source_failed", reason,
-                {"group_id": group_id, "artifact_id": artifact_id},
-            ),
-            reason,
-        )
-
-    if not isinstance(data, dict):
-        reason = "Maven Central 返回非 JSON 对象"
-        return (
-            _make_failed_record("maven", f"{group_id}:{artifact_id}", canonical_base, req_ver, "source_failed", reason),
-            reason,
-        )
-
-    response = data.get("response") if isinstance(data.get("response"), dict) else {}
-    docs = response.get("docs") if isinstance(response.get("docs"), list) else []
-    num_found = response.get("numFound", len(docs))
-    if not docs or num_found == 0:
-        return (
-            _make_failed_record(
-                "maven",
-                f"{group_id}:{artifact_id}",
-                f"{canonical_base}/{req_ver}" if req_ver else canonical_base,
-                req_ver,
-                "not_found",
-                "",
-                {"group_id": group_id, "artifact_id": artifact_id, "version_exists": False},
-            ),
-            None,
-        )
-
-    doc = docs[0] if isinstance(docs[0], dict) else {}
-    g = str(doc.get("g") or group_id).strip()
-    a = str(doc.get("a") or artifact_id).strip()
-    ver = str(doc.get("v") or doc.get("latestVersion") or req_ver or "").strip()
+        return _make_failed_record(
+            "maven", name, canonical_request, req_ver, "source_failed", reason, ref,
+        ), reason
     ts_ms = doc.get("timestamp")
     ts_utc = _ms_to_utc_iso(ts_ms)
     repo_id = str(doc.get("repositoryId") or "").strip()
     packaging = str(doc.get("p") or "").strip()
-    version_count_raw = doc.get("versionCount")
-    version_count: int | None = None
-    if version_count_raw is not None:
-        try:
-            version_count = int(version_count_raw)
-        except (ValueError, TypeError):
-            version_count = None
+    version_count = doc.get("versionCount")
+    if isinstance(version_count, str) and re.fullmatch(r"[0-9]{1,10}", version_count):
+        version_count = int(version_count)
+    if type(version_count) is not int or version_count < 1:
+        version_count = None
 
     risk_flags: list[str] = []
-    if version_count is not None and version_count <= 1:
+    unknown = []
+    if version_count is None:
+        unknown.append("single_release")
+    if version_count != 1 or not ts_utc:
+        unknown.append("new_package")
+    if version_count == 1:
         risk_flags.append("single_release")
         if _is_new_package(_parse_iso_datetime(ts_utc)):
             risk_flags.append("new_package")
 
     coord = f"{g}:{a}"
-    canonical_url = f"https://central.sonatype.com/artifact/{g}/{a}/{ver}" if ver else canonical_base
-    excerpt_parts = [f"Maven 构件 {coord}:{ver}" if ver else f"Maven 构件 {coord}"]
+    canonical_url = f"{canonical_base}/{ver}"
+    prerelease = _maven_prerelease(ver)
+    latest = ref["latest_version"]
+    latest_prerelease = _maven_prerelease(latest) if latest else None
+    label = {True: "预发布版", False: "稳定版", None: "稳定性未知"}[prerelease]
+    excerpt_parts = [f"Maven 构件 {coord}:{ver}（{label}）"]
+    if latest_prerelease and latest != ver:
+        excerpt_parts.append(f"源站 latest={latest}（预发布版）")
     meta_bits = []
     if packaging:
         meta_bits.append(f"packaging={packaging}")
@@ -681,28 +758,29 @@ def _lookup_maven(name: str, req_ver: str | None, timeout: int) -> tuple[dict, s
         excerpt_parts.append(f"({', '.join(meta_bits)})")
 
     record = _evidence.make_evidence_record(
-        evidence_id=_make_evidence_id("maven", coord, ver or None),
+        evidence_id=_make_evidence_id("maven", coord, ver),
         entity_type="package",
         locator=f"{coord}@{req_ver}" if req_ver else coord,
         canonical_url=canonical_url,
         status="verified",
         source="maven",
         title=coord,
-        version_or_date=ver or ts_utc,
+        version_or_date=ver,
         excerpt=" ".join(excerpt_parts),
         evidence_scope="metadata",
         risk_flags=risk_flags,
         raw_ref={
             "ecosystem": "maven",
-            "group_id": g,
-            "artifact_id": a,
-            "latest_version": str(doc.get("latestVersion") or ver),
+            **ref,
+            "is_prerelease": prerelease,
+            "latest_is_prerelease": latest_prerelease,
+            "unknown_risk_flags": unknown,
             "requested_version": req_ver,
             "version_exists": True,
             "packaging": packaging,
             "repository_id": repo_id,
             "timestamp_ms": ts_ms,
-            "timestamp_utc": ts_utc,
+            "timestamp_utc": ts_utc or None,
             "version_count": version_count,
         },
     )
@@ -1077,7 +1155,16 @@ def _format_text_report(
             lines.append(f"  摘要: {rec['excerpt']}")
         if rec.get("risk_flags"):
             lines.append(f"  风险标记: {', '.join(rec['risk_flags'])}")
-        err = (rec.get("raw_ref") or {}).get("error")
+        ref = rec.get("raw_ref") or {}
+        if ref.get("unknown_risk_flags"):
+            lines.append(f"  风险未知: {', '.join(ref['unknown_risk_flags'])}")
+        if ref.get("source_url"):
+            lines.append(f"  来源: {ref['source_url']}")
+        if ref.get("fallback_reason"):
+            lines.append(f"  回退原因: {ref['fallback_reason']}")
+        if ref.get("metadata_error"):
+            lines.append(f"  版本列表查询失败: {ref['metadata_error']}")
+        err = ref.get("error")
         if err:
             lines.append(f"  错误: {err}")
     if exit_code == _evidence.EXIT_NOT_FOUND:

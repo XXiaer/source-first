@@ -234,6 +234,199 @@ class TestEcosystemLookups(unittest.TestCase):
         self.assertIn("new_package", flags)
         self.assertIn("no_repo_url", flags)
 
+    def test_npm_oversize_falls_back_to_requested_version_or_latest(self):
+        for requested, target in ((None, "latest"), ("3.23.8", "3.23.8")):
+            version = requested or "4.6.7"
+            url = "https://registry.npmjs.org/zod/" + target
+            responses = [
+                (200, {}, b"x" * (2 * 1024 * 1024 + 1), ""),
+                _json_response({"name": "zod", "version": version}, url=url),
+            ]
+            with self.subTest(requested=requested), mock.patch.object(
+                _evidence, "http_get_bytes", side_effect=responses
+            ) as get:
+                records, ok, failed, code = pkg_lookup.lookup_packages(["zod"], "npm", requested)
+                self.assertEqual((ok, failed, code), (["npm"], [], 0))
+                self.assertEqual(get.call_args.args[0], url)
+                self.assertEqual(records[0]["version_or_date"], version)
+                self.assertEqual(records[0]["risk_flags"], [])
+                ref = records[0]["raw_ref"]
+                self.assertEqual(ref["source_url"], url)
+                self.assertIn("truncated", ref["fallback_reason"])
+                self.assertIsNone(ref["release_count"])
+                self.assertIsNone(ref["first_published_at"])
+                self.assertIn("single_release", ref["unknown_risk_flags"])
+                self.assertIn("new_package", ref["unknown_risk_flags"])
+                self.assertEqual(ref["latest_version"], None if requested else version)
+
+    def test_npm_invalid_and_mismatched_data_never_prove_absence_or_presence(self):
+        short = (200, {"content-length": "100"}, b"{}", "")
+        for responses in (
+            [(200, {}, b"{", "")], [_json_response({})],
+            [_json_response({"name": "zod", "versions": {"3.0.0": None}})],
+            [short, _json_response({"name": "zod", "version": "4.6.7"})],
+            [short, _json_response({"name": "other", "version": "3.0.0"})],
+            [short, short], [short, TimeoutError()],
+        ):
+            with self.subTest(reply=responses[-1]), mock.patch.object(
+                _evidence, "http_get_bytes", side_effect=responses
+            ):
+                records, _, failed, code = pkg_lookup.lookup_packages(["zod@3.0.0"], "npm")
+                self.assertEqual((code, records[0]["status"]), (3, "source_failed"))
+                self.assertTrue(failed)
+                ref = records[0]["raw_ref"]
+                if len(responses) == 2:
+                    self.assertIn("truncated", ref["fallback_reason"])
+                else:
+                    self.assertNotIn("fallback_reason", ref)
+                    self.assertIn("invalid", ref["error"])
+
+    def test_npm_version_404_after_truncation_is_scoped_to_that_version(self):
+        with mock.patch.object(_evidence, "http_get_bytes", side_effect=[
+            (206, {}, b"{}", ""), _http_error(404)
+        ]):
+            records, _, _, code = pkg_lookup.lookup_packages(["@types/node@0.0.9"], "npm")
+        self.assertEqual(code, 1)
+        self.assertEqual(records[0]["canonical_url"], "https://www.npmjs.com/package/@types/node/v/0.0.9")
+        self.assertEqual(records[0]["raw_ref"]["source_url"], "https://registry.npmjs.org/@types%2Fnode/0.0.9")
+
+    def test_maven_origin_separates_stable_and_prerelease_and_checks_exact_membership(self):
+        xml = b"""<metadata><groupId>org.slf4j</groupId><artifactId>slf4j-api</artifactId>
+          <versioning><latest>2.1.0-alpha1</latest><release>2.1.0-alpha1</release><versions>
+          <version>2.0.12</version><version>2.0.9</version><version>2.1.0-alpha1</version>
+          </versions></versioning></metadata>"""
+        origin = "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/maven-metadata.xml"
+        for requested, expected, code, prerelease in (
+            (None, "2.0.12", 0, False), ("2.0.9", "2.0.9", 0, False),
+            ("2.1.0-alpha1", "2.1.0-alpha1", 0, True), ("2.1.0", "2.1.0", 1, None),
+        ):
+            with self.subTest(requested=requested), mock.patch.object(
+                _evidence, "http_get_bytes",
+                side_effect=[TimeoutError("read timed out"), (200, {}, xml, origin)],
+            ) as get:
+                records, ok, failed, rc = pkg_lookup.lookup_packages(["org.slf4j:slf4j-api"], "maven", requested)
+                self.assertEqual((rc, ok, failed), (code, ["maven"], []))
+                self.assertEqual(get.call_args.args[0], origin)
+                self.assertEqual(records[0]["version_or_date"], expected)
+                ref = records[0]["raw_ref"]
+                self.assertEqual(ref["latest_version"], "2.1.0-alpha1")
+                self.assertEqual(ref["latest_stable_version"], "2.0.12")
+                self.assertEqual(ref["source_url"], origin)
+                self.assertIn("TimeoutError", ref["fallback_reason"])
+                self.assertEqual(ref["version_exists"], code == 0)
+                if code == 0:
+                    self.assertIs(ref["is_prerelease"], prerelease)
+                    self.assertIn("new_package", ref["unknown_risk_flags"])
+                    self.assertEqual(ref["version_count"], 3)
+                    self.assertIsNone(ref["timestamp_ms"])
+
+    def test_maven_search_prerelease_triggers_stable_lookup_without_fabricating_metadata(self):
+        url = "https://repo.maven.apache.org/maven2/test/pkg/maven-metadata.xml"
+        search = _json_response({"response": {"numFound": 1, "docs": [
+            {"g": "test", "a": "pkg", "latestVersion": "3.0-RC1", "timestamp": 1710000000000},
+        ]}})
+        xml = b"""<metadata><groupId>test</groupId><artifactId>pkg</artifactId>
+        <versioning><latest>3.0-RC1</latest><versions><version>3.0-RC1</version>
+        <version>2.2.Final</version><version>3.0-M2</version></versions></versioning></metadata>"""
+        for origin, expected in (((200, {}, xml, url), "2.2.Final"), (TimeoutError(), "3.0-RC1")):
+            with self.subTest(expected=expected), mock.patch.object(
+                _evidence, "http_get_bytes", side_effect=[search, origin],
+            ):
+                records, _, _, code = pkg_lookup.lookup_packages(["test:pkg"], "maven")
+                self.assertEqual(code, 0)
+                self.assertEqual(records[0]["version_or_date"], expected)
+                ref = records[0]["raw_ref"]
+                if expected == "2.2.Final":
+                    self.assertIsNone(ref["timestamp_ms"])
+                    self.assertEqual(ref["source_url"], url)
+                    self.assertIn("稳定版", records[0]["excerpt"])
+                else:
+                    self.assertIsNone(ref["latest_stable_version"])
+                    self.assertIn("TimeoutError", ref["metadata_error"])
+                    self.assertIn("预发布", records[0]["excerpt"])
+
+    def test_maven_invalid_search_and_incomplete_origin_never_prove_absence(self):
+        for replies in (
+            [_json_response({"response": {"numFound": 1, "docs": []}})],
+            [_json_response({"response": {"docs": [{"g": "g", "a": "a", "v": "2"}]}})],
+            [_json_response({"response": {"docs": [{"g": "g", "a": "bad", "v": "1"}]}})],
+            [TimeoutError(), (200, {}, b"<!DOCTYPE metadata><metadata/>", "")],
+            [TimeoutError(), (200, {}, b"<metadata></metadata>", "")],
+            [TimeoutError(), (206, {}, b"<metadata>", "")],
+            [TimeoutError(), TimeoutError()],
+        ):
+            with self.subTest(reply=replies[-1]), mock.patch.object(
+                _evidence, "http_get_bytes", side_effect=replies,
+            ):
+                records, _, failed, code = pkg_lookup.lookup_packages(["g:a:1"], "maven")
+                self.assertEqual((code, records[0]["status"]), (3, "source_failed"))
+                self.assertTrue(failed)
+                self.assertNotIn("version_exists", records[0]["raw_ref"])
+                if len(replies) == 2:
+                    self.assertIn("TimeoutError", records[0]["raw_ref"]["fallback_reason"])
+
+    def test_registry_path_and_query_inputs_are_rejected_before_fetch(self):
+        for eco, package in (("maven", "x:../x"), ("maven", "x:y:1*"),
+                             ("npm", "zod@.."), ("npm", "../other")):
+            with self.subTest(package=package), mock.patch.object(_evidence, "http_get_bytes") as get:
+                self.assertEqual(pkg_lookup.lookup_packages([package], eco)[3], 2)
+                get.assert_not_called()
+
+    def test_npm_partial_transfer_and_missing_risk_fields(self):
+        from http.client import IncompleteRead
+
+        for error in (IncompleteRead(b"broken"), TimeoutError("read timeout")):
+            with self.subTest(error=error), mock.patch.object(
+                _evidence, "http_get_bytes",
+                side_effect=[error, _json_response({"name": "zod", "version": "4.0.0"})],
+            ):
+                records, _, _, code = pkg_lookup.lookup_packages(["zod"], "npm")
+                self.assertEqual(code, 0)
+                ref = records[0]["raw_ref"]
+                self.assertIsNone(ref["deprecated"])
+                self.assertIsNone(ref["repo_url"])
+                self.assertIn("deprecated", ref["unknown_risk_flags"])
+                self.assertIn("no_repo_url", ref["unknown_risk_flags"])
+
+    def test_maven_text_output_shows_origin_and_unavailable_risk(self):
+        xml = b"""<metadata><groupId>g</groupId><artifactId>a</artifactId>
+        <versioning><latest>2-beta</latest><versions><version>1</version>
+        <version>2-beta</version></versions></versioning></metadata>"""
+        buf = io.StringIO()
+        with redirect_stdout(buf), mock.patch.object(
+            _evidence, "http_get_bytes", side_effect=[TimeoutError("timeout"), (200, {}, xml, "")],
+        ):
+            self.assertEqual(pkg_lookup.main(["g:a", "--ecosystem", "maven"]), 0)
+        for detail in ("稳定版", "2-beta", "预发布", "repo.maven.apache.org", "TimeoutError", "new_package"):
+            self.assertIn(detail, buf.getvalue())
+
+    def test_npm_exact_limit_is_not_truncation_and_bad_dates_are_unknown(self):
+        raw = _json_response({
+            "name": "pkg", "dist-tags": {"latest": "1.0.0"}, "versions": {"1.0.0": {}},
+            "time": {"created": "2026-01-02T03:00:00+99:00"},
+        })[2].ljust(2 * 1024 * 1024)
+        with mock.patch.object(_evidence, "http_get_bytes", return_value=(200, {}, raw, "")):
+            records, _, _, code = pkg_lookup.lookup_packages(["pkg"], "npm")
+            self.assertEqual(code, 0)
+            self.assertNotIn("fallback_reason", records[0]["raw_ref"])
+            self.assertIn("new_package", records[0]["raw_ref"]["unknown_risk_flags"])
+
+    def test_maven_search_zero_hits_and_mismatched_versions(self):
+        for count, docs, expected in (
+            (0, [], 1),
+            (1, [{"g": "g", "a": "a", "v": "2"}], 3),
+            (1, [{"g": "g", "a": "bad", "v": "1"}], 3),
+            (1, [{"g": "g", "a": "a", "latestVersion": "1"}], 3),
+            (1, [{"g": "g", "a": "a", "v": "1", "versionCount": -2}], 0),
+        ):
+            reply = _json_response({"response": {"numFound": count, "docs": docs}})
+            with self.subTest(docs=docs), mock.patch.object(_evidence, "http_get_bytes", return_value=reply):
+                records, _, _, code = pkg_lookup.lookup_packages(["g:a:1"], "maven")
+                self.assertEqual(code, expected)
+                if code == 0:
+                    self.assertIsNone(records[0]["raw_ref"]["version_count"])
+                    self.assertIn("single_release", records[0]["raw_ref"]["unknown_risk_flags"])
+
     def test_maven_missing_colon_returns_exit_2(self):
         buf_err = io.StringIO()
         with redirect_stderr(buf_err):

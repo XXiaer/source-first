@@ -1,0 +1,7 @@
+{
+  "hook_event_name": "Stop",
+  "session_id": "isolated",
+  "turn_id": "task-1",
+  "stop_hook_active": false,
+  "last_assistant_message": "Done."
+}

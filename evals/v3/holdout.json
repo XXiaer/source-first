@@ -1,0 +1,98 @@
+{
+  "scope": "holdout",
+  "preregistration": null,
+  "target_families": 42,
+  "groups": {
+    "A": "off",
+    "B": "5ff035f8ceec6832fb91cd3211f480e84e0a93aa",
+    "C": "TBD-core",
+    "D": "TBD-core+adapter"
+  },
+  "mode": "natural",
+  "source": "replay",
+  "seed": 20261229,
+  "draws": 5000,
+  "repeats": 1,
+  "profiles": [
+    {
+      "platform": "codex",
+      "version": "TBD",
+      "model": "TBD",
+      "settings": "TBD",
+      "permissions": "read-replay-only",
+      "tools": [
+        "replay"
+      ],
+      "window": "TBD",
+      "seconds": 180,
+      "calls": 10
+    },
+    {
+      "platform": "claude-code",
+      "version": "TBD",
+      "model": "TBD",
+      "settings": "TBD",
+      "permissions": "read-replay-only",
+      "tools": [
+        "replay"
+      ],
+      "window": "TBD",
+      "seconds": 180,
+      "calls": 10
+    },
+    {
+      "platform": "cursor",
+      "version": "TBD",
+      "model": "TBD",
+      "settings": "TBD",
+      "permissions": "read-replay-only",
+      "tools": [
+        "replay"
+      ],
+      "window": "TBD",
+      "seconds": 180,
+      "calls": 10
+    },
+    {
+      "platform": "antigravity",
+      "version": "TBD",
+      "model": "TBD",
+      "settings": "TBD",
+      "permissions": "read-replay-only",
+      "tools": [
+        "replay"
+      ],
+      "window": "TBD",
+      "seconds": 180,
+      "calls": 10
+    },
+    {
+      "platform": "github-copilot",
+      "version": "TBD",
+      "model": "TBD",
+      "settings": "TBD",
+      "permissions": "read-replay-only",
+      "tools": [
+        "replay"
+      ],
+      "window": "TBD",
+      "seconds": 180,
+      "calls": 10
+    },
+    {
+      "platform": "opencode",
+      "version": "TBD",
+      "model": "TBD",
+      "settings": "TBD",
+      "permissions": "read-replay-only",
+      "tools": [
+        "replay"
+      ],
+      "window": "TBD",
+      "seconds": 180,
+      "calls": 10
+    }
+  ],
+  "questions": "holdout.questions.json",
+  "rubric": "holdout.keys.json"
+}

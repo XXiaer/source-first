@@ -1,4 +1,4 @@
-"""source-first v2.0 核心后置确定性审计引擎（R01-R08 + 可选 --live-check 兜底复核）。
+"""source-first v4.0 交付审计引擎（可选 --task、--live-check）。
 
 用法：
     python scripts/audit_output.py --draft draft.md --evidence ev1.json --evidence ev2.json --level L3 --json
@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -40,7 +41,7 @@ DEFAULT_MAX_LIVE = 10
 MIN_MAX_LIVE = 1
 MAX_MAX_LIVE = 20
 
-VALID_LEVELS = ("L1", "L2", "L3")
+VALID_LEVELS = ("L1", "L2", "L3", "L4")
 
 # 严格对齐执行文档 §5.6 严重度映射
 RULE_SEVERITY: dict[str, dict[str, str]] = {
@@ -246,6 +247,7 @@ _NEGATIVE_CLAIM_PATTERNS = (
     "没有相关研究",
     "缺乏相关研究",
     "尚无研究",
+    "没有这个包",
     "该包不存在",
     "包不存在",
     "仓库已删除",
@@ -255,7 +257,7 @@ _NEGATIVE_CLAIM_PATTERNS = (
 )
 _NEGATIVE_CLAIM_RE = re.compile("|".join(re.escape(p) for p in _NEGATIVE_CLAIM_PATTERNS))
 _NEGATIVE_EXEMPT_RE = re.compile(
-    r"(?:本轮未完成检索|未完成检索|因限流|离线未核验|离线状态|未联网|检索失败|无法核验|未能完成核验|网络异常|网络失败)"
+    r"(?:不能断言|不能认定|不足以证明|无法断定|不能据此|不代表|本轮未完成检索|未完成检索|因限流|离线未核验|离线状态|未联网|检索失败|无法核验|未能完成核验|网络异常|网络失败)"
 )
 
 # R06
@@ -328,7 +330,7 @@ def _extract_github_owner_repo(url: str) -> str:
     if host not in ("github.com", "www.github.com"):
         return ""
     segs = [s for s in parts.path.strip("/").split("/") if s]
-    if len(segs) < 2:
+    if len(segs) != 2:
         return ""
     owner, repo = segs[0], segs[1]
     if owner.lower() in _GITHUB_URL_PATH_RESERVED:
@@ -460,9 +462,18 @@ class EvidenceIndex:
         self.all_ok_sources: set[str] = set()
         self.failed_envelopes: list[dict[str, Any]] = []
         self.has_failed_without_ok: bool = False
+        self.unresolved = []
         self.failed_sources_detail: list[str] = []
 
     def add_record(self, rec: dict[str, Any]) -> None:
+        for field in ("evidence_id", "source", "locator", "canonical_url", "status",
+                      "entity_type", "title", "version_or_date", "excerpt", "checked_at"):
+            if field in rec and not isinstance(rec[field], str):
+                raise ValueError("Invalid evidence field " + field)
+        if not isinstance(rec.get("raw_ref", {}), dict):
+            raise ValueError("Invalid raw_ref")
+        if rec.get("status") not in _evidence.VALID_STATUSES:
+            raise ValueError("Invalid evidence status")
         self.records.append(rec)
         self.evidence_loaded += 1
 
@@ -546,14 +557,11 @@ class EvidenceIndex:
             norm_name = _normalize_pkg_name(eco, pkg_name)
             if eco and norm_name and status == "verified":
                 self.verified_packages.add((eco, norm_name))
-                for ver_cand in (
-                    pkg_ver,
-                    str(raw_ref.get("latest_version") or "").strip(),
-                    str(raw_ref.get("requested_version") or "").strip(),
-                    str(rec.get("version_or_date") or "").strip(),
-                ):
-                    if ver_cand:
-                        self.verified_package_versions.add((eco, norm_name, ver_cand))
+                version = str(rec.get("version_or_date") or pkg_ver).strip()
+                requested = str(raw_ref.get("requested_version") or "").strip()
+                if (version and raw_ref.get("version_exists") is not False
+                        and (not requested or requested == version)):
+                    self.verified_package_versions.add((eco, norm_name, version))
 
         for u_cand in (canonical_url, locator if locator.lower().startswith(("http://", "https://")) else ""):
             if u_cand:
@@ -599,7 +607,7 @@ class EvidenceIndex:
             exit_code = data.get("exit_code")
             for s in ok_list:
                 self.all_ok_sources.add(s)
-            if (exit_code == _evidence.EXIT_SOURCE_FAILED or failed_list) and not ok_list:
+            if (exit_code == _evidence.EXIT_SOURCE_FAILED or failed_list) and not ok_list and not ev_list:
                 self.failed_envelopes.append(
                     {"exit_code": exit_code, "ok": ok_list, "failed": failed_list}
                 )
@@ -617,18 +625,47 @@ class EvidenceIndex:
         raise ValueError("无法识别的 Evidence JSON 结构（缺少 'evidence' 或 'evidence_id'/'entity_type'）")
 
     def finalize_source_status(self) -> None:
-        if self.failed_envelopes and not self.all_ok_sources:
-            self.has_failed_without_ok = True
-            return
-        # 检查是否存在 source_failed/blocked 记录且无对应 ok 源
-        for rec in self.records:
-            st = str(rec.get("status") or "").strip().lower()
-            src = str(rec.get("source") or "").strip().lower()
-            if st in ("source_failed", "blocked"):
-                src_parts = {p.strip() for p in src.split(",") if p.strip()}
-                if not src_parts or not (src_parts & self.all_ok_sources):
-                    self.has_failed_without_ok = True
-                    return
+        # Do not let a success for a different locator erase a failed query.
+        def key(r):
+            return (r.get("source"), r.get("entity_type"), r.get("locator"),
+                    (r.get("raw_ref") or {}).get("requested_version"),
+                    r.get("evidence_id"))
+
+        # A failed observation stays unresolved until a *later* result for
+        # the same version. Unordered or undated records cannot prove recovery.
+        def instant(r):
+            try:
+                t = datetime.fromisoformat(str(r.get("checked_at", "")).replace("Z", "+00:00"))
+                return t if t.tzinfo is not None else None
+            except ValueError:
+                return None
+
+        resolved = {}
+        for r in self.records:
+            if r.get("status") in ("verified", "not_found") and r.get("locator"):
+                t = instant(r)
+                if t:
+                    resolved[key(r)] = max(t, resolved.get(key(r), t))
+        self.unresolved = []
+        for r in self.records:
+            if r.get("status") in ("source_failed", "blocked"):
+                t = instant(r)
+                if not t or resolved.get(key(r), t) <= t:
+                    self.unresolved.append(r)
+        self.has_failed_without_ok = bool(self.failed_envelopes or self.unresolved)
+
+    def failure_applies(self, sentence):
+        if not self.has_failed_without_ok:
+            return False
+        if self.unresolved:
+            packages = [r for r in self.unresolved if r.get("entity_type") == "package"]
+            mentioned = [r for r in self.records if r.get("entity_type") == "package"
+                         and r.get("title") and re.search(
+                             r"(?<![\w.-])" + re.escape(r["title"]) + r"(?![\w-]|\.[a-z0-9])",
+                             sentence, re.I | re.ASCII)]
+            if mentioned or "包" in sentence:
+                return bool(packages) and (not mentioned or any(r in packages for r in mentioned))
+        return True
 
     def is_doi_verified(self, doi: str) -> bool:
         return _evidence.normalize_doi(doi) in self.verified_dois
@@ -659,7 +696,7 @@ def load_evidence_files(paths: list[str]) -> EvidenceIndex:
         if not p.exists() or not p.is_file():
             raise FileNotFoundError(f"Evidence 文件不存在: {path_str}")
         try:
-            text = p.read_text(encoding="utf-8")
+            text = p.read_text(encoding="utf-8-sig")
             data = json.loads(text)
         except Exception as exc:
             raise ValueError(f"Evidence JSON 解析失败 ({path_str}): {exc}") from exc
@@ -829,6 +866,37 @@ def _extract_install_packages(line: str) -> list[dict[str, Any]]:
     return found
 
 
+def _marker_only(line: str, tail: str) -> bool:
+    # Explicit examples and lists of unverified IDs are allowed. A trailing
+    # label cannot confer verified status or excuse a recommendation.
+    marker = _EXEMPT_MARKER_RE.match(tail)
+    if re.search(r"请引用|推荐使用|建议安装|已实证|已经核实|verified source", line, re.I):
+        return False
+    return bool(marker and ("示例" in marker[0] or
+                re.match(r"^\s*(?:明确)?未核验[：:]", line)))
+
+
+def _negative_reference(ent, idx):
+    if ent["kind"] != "url":
+        return False
+    line = ent["snippet"]
+    key = _evidence.normalize_url_key(ent["entity"])
+    records = [r for r in idx.records if any(
+        _evidence.normalize_url_key(u) == key for u in
+        (r.get("canonical_url"), r.get("locator")) if u and u.startswith(("https://", "http://")))]
+    if not records or any(r.get("status") == "verified" for r in records):
+        return False
+    if re.search(r"推荐使用|已实证|请引用|建议安装", line):
+        return False
+    # Keep denials local to this reference. Avoid exempting an entire list.
+    if len(_URL_RE.findall(line)) != 1:
+        return False
+    if re.search(r"404|未找到|未命中", line):
+        return all(r.get("status") == "not_found" for r in records)
+    return (bool(re.search(r"无法核验|访问受限|被拦截|超时", line)) and
+            all(r.get("status") in ("source_failed", "blocked") for r in records))
+
+
 def _extract_entities_from_draft(lines: list[str], fenced_mask: list[bool]) -> list[dict[str, Any]]:
     """按优先级从草稿抽取外部实体并去重避免同一出现重复计错。"""
     entities: list[dict[str, Any]] = []
@@ -845,7 +913,7 @@ def _extract_entities_from_draft(lines: list[str], fenced_mask: list[bool]) -> l
             raw_url = _clean_extracted_token(m.group(0))
             tail = line[end:]
 
-            if _EXEMPT_MARKER_RE.match(tail):
+            if _marker_only(line, tail):
                 consumed.append((start, end))
                 continue
 
@@ -890,7 +958,7 @@ def _extract_entities_from_draft(lines: list[str], fenced_mask: list[bool]) -> l
                     )
                 continue
 
-            if host in ("github.com", "www.github.com"):
+            if host in ("github.com", "www.github.com") and _extract_github_owner_repo(raw_url):
                 repo_key = _extract_github_owner_repo(raw_url)
                 if repo_key:
                     entities.append(
@@ -933,7 +1001,7 @@ def _extract_entities_from_draft(lines: list[str], fenced_mask: list[bool]) -> l
                 continue
             raw_doi = _clean_extracted_token(m.group(1))
             tail = line[end:]
-            if _EXEMPT_MARKER_RE.match(tail) or _PLACEHOLDER_TOKEN_RE.search(raw_doi):
+            if _marker_only(line, tail) or _PLACEHOLDER_TOKEN_RE.search(raw_doi):
                 consumed.append((start, end))
                 continue
             norm_doi = _evidence.normalize_doi(raw_doi)
@@ -957,7 +1025,7 @@ def _extract_entities_from_draft(lines: list[str], fenced_mask: list[bool]) -> l
                 if in_fence:
                     continue
                 tail = line[end:]
-                if _EXEMPT_MARKER_RE.match(tail):
+                if _marker_only(line, tail):
                     consumed.append((start, end))
                     continue
                 aid = _normalize_arxiv_id(m.group(1))
@@ -986,7 +1054,7 @@ def _extract_entities_from_draft(lines: list[str], fenced_mask: list[bool]) -> l
                 if owner.isdigit() or repo.isdigit():
                     continue
                 tail = line[end:]
-                if _EXEMPT_MARKER_RE.match(tail) or _PLACEHOLDER_TOKEN_RE.search(cand):
+                if _marker_only(line, tail) or _PLACEHOLDER_TOKEN_RE.search(cand):
                     continue
                 consumed.append((start, end))
                 entities.append(
@@ -1001,7 +1069,7 @@ def _extract_entities_from_draft(lines: list[str], fenced_mask: list[bool]) -> l
         # 5. 安装指令包名（围栏代码块与正文均需扫描）
         for pkg_ent in _extract_install_packages(line):
             tail = line[pkg_ent["end"]:]
-            if _EXEMPT_MARKER_RE.match(tail):
+            if _marker_only(line, tail):
                 continue
             pkg_ent["line"] = line_no
             pkg_ent["snippet"] = line
@@ -1140,10 +1208,10 @@ def _run_r01(
     seen_reported: set[tuple[str, str]] = set()
 
     for ent in extracted:
-        if _is_entity_verified(ent, idx):
+        if _is_entity_verified(ent, idx) or _negative_reference(ent, idx):
             continue
 
-        dedup_key = (ent["kind"], ent["entity"].lower())
+        dedup_key = (ent["kind"], ent["entity"])
         if dedup_key in seen_reported:
             continue
 
@@ -1322,6 +1390,8 @@ def _run_r03(lines: list[str], fenced_mask: list[bool], severity: str) -> list[d
             continue
         quoted_spans = [m.span() for m in _QUOTED_SPAN_RE.finditer(line)]
         for m in _VAGUE_AUTHORITY_RE.finditer(line):
+            if m[0] == "据统计" and line[:m.start()].endswith("证"):
+                continue
             start, end = m.span()
             if _is_inside_spans(start, end, quoted_spans):
                 continue
@@ -1456,8 +1526,9 @@ def _run_r04(
             if ev_recs and len(partial_recs) == len(ev_recs):
                 num_core = re.sub(r"\s*倍$", "", metric_str).strip()
                 num_bare = num_core.rstrip("%")
+                normalize = _import_sibling("number_normalize").normalize
                 found_in_excerpt = any(
-                    (num_core in str(r.get("excerpt") or ""))
+                    (normalize(num_core) in normalize(str(r.get("excerpt") or "")))
                     or (num_bare and num_bare in str(r.get("excerpt") or ""))
                     for r in partial_recs
                 )
@@ -1497,7 +1568,8 @@ def _run_r05(
                 continue
             s_start, s_end = _sentence_bounds(line, start)
             sentence = line[s_start:s_end]
-            if _NEGATIVE_EXEMPT_RE.search(sentence):
+            if (_NEGATIVE_EXEMPT_RE.search(sentence) or not idx.failure_applies(sentence)
+                    or _import_sibling("scope_check").HEDGE.search(line[s_start:start])):
                 continue
             findings.append(
                 _make_finding(
@@ -1507,7 +1579,7 @@ def _run_r05(
                     snippet=sentence.strip() or line,
                     entity=m.group(0),
                     status="source_failed_negative_claim",
-                    message=f"证据集中存在未获 ok 源弥补的失败/限流记录，严禁断言“{m.group(0)}”",
+                    message=f"对应查询仍有失败或限流记录，严禁断言“{m.group(0)}”",
                     fix_hint="将否定性结论改为如实报告“本轮未完成检索/因限流或离线未核验”及失败源",
                 )
             )
@@ -1750,8 +1822,19 @@ def audit_draft(
     live_check: bool = False,
     max_live: int = DEFAULT_MAX_LIVE,
     generated_at: str | None = None,
+    claims: dict | None = None,
+    review: dict | None = None,
+    task: dict | None = None,
 ) -> dict[str, Any]:
-    """对草稿执行 R01-R08 确定性审计并返回严格对齐 §5.6 的报告字典。"""
+    """Keep legacy static gates distinct from the opt-in delivery decision."""
+    requested_level = level
+    if level == "L4":
+        level = "L3"
+        if claims is None:
+            raise ValueError("L4 requires --claims")
+    if review is not None and claims is None:
+        raise ValueError("--review requires --claims")
+    draft_text = draft_text.replace("\r\n", "\n")
     if level not in VALID_LEVELS:
         raise ValueError(f"非法 --level: {level}（可选: {', '.join(VALID_LEVELS)}）")
     if not isinstance(max_live, int) or max_live < MIN_MAX_LIVE or max_live > MAX_MAX_LIVE:
@@ -1780,6 +1863,81 @@ def audit_draft(
     findings.extend(_run_r07(draft_text, lines, workspace, RULE_SEVERITY["R07"][level]))
     findings.extend(_run_r08(lines, fenced_mask, RULE_SEVERITY["R08"][level]))
 
+    if level != "L1":
+        checks = _import_sibling("_checks")
+        refs = _build_ref_line_map(lines, fenced_mask)
+        for i, line in enumerate(lines):
+            records = _find_evidence_for_sentence(line, refs, idx)
+            for rule, target, status, message in checks.checks(
+                line, fenced_mask[i], records, idx, workspace, lambda: _import_sibling("local_verify"),
+                structured=claims is not None
+            ):
+                findings.append(_make_finding(
+                    rule_id=rule, severity="error", line=i + 1, snippet=line,
+                    entity=target, status=status, message=message, fix_hint=message))
+
+    static_passed = not any(f["severity"] == "error" for f in findings)
+    protocol = _import_sibling("_claims")
+    delivery = {"scope": "static_only", "ready": None,
+                "draft_revision": protocol.revision(draft_text)}
+    task_result = None
+    if task is not None:
+        if not isinstance(task, dict) or task.get("phase") != "deliver":
+            raise ValueError("--task requires phase=deliver")
+        if task.get("draft_revision") != delivery["draft_revision"]:
+            raise ValueError("Stale task draft_revision")
+        if claims is not None and (not isinstance(claims, dict) or
+                                   any(task.get(k) != claims.get(k) for k in ("run_id", "turn_id"))):
+            raise ValueError("Task and claims run_id/turn_id mismatch")
+        task_result = _import_sibling("task_check").evaluate(task)
+        if task_result["level"] > requested_level:
+            task_result["ready"] = False
+            task_result["issues"].append(dict(action="verify", code="audit_level_too_low"))
+            if task_result["action"] == "proceed":
+                task_result["action"] = "verify"
+        if not task_result["ready"]:
+            findings.append(_make_finding(
+                rule_id="R20", severity="error", line=1, snippet="", entity="task",
+                status="task_unresolved", message="任务交付条件未满足",
+                fix_hint="核对 task.issues 中的未解决项"))
+    if claims is not None:
+        delivery = protocol.assess(draft_text, claims, review, idx.records,
+                                   requested_level, blocked=not static_passed or (
+                                       task_result is not None and not task_result["ready"]))
+
+        def reject(rule, line, entity, status, message):
+            findings.append(_make_finding(
+                rule_id=rule, severity="error", line=line, snippet="", entity=entity,
+                status=status, message=message, fix_hint="核对证据、明确保留意见或停止本轮"))
+
+        # Suppress an untraced-number hint only when all metrics on that
+        # exact line have already been checked as structured observations.
+        ok_ids = {item["claim_id"] for item in delivery["results"]
+                  if item["verdict"] == "supported"}
+        traced = [c["span"] for c in claims["claims"] if c["claim_id"] in ok_ids]
+        verified_lines = set()
+        offset = 0
+        for number, line in enumerate(draft_text.splitlines(keepends=True), 1):
+            amounts = list(_import_sibling("number_normalize").CHINESE.finditer(line))
+            if amounts and all(any(a <= offset+m.start() and b >= offset+m.end()
+                                   for a, b in traced) for m in amounts):
+                verified_lines.add(number)
+            offset += len(line)
+        findings = [f for f in findings if not (f["status"] == "untraced_number"
+                    and f["line"] in verified_lines)]
+        for item in delivery["results"]:
+            if item["verdict"] != "supported":
+                reject("R13", item["line"], item["claim_id"], item["verdict"],
+                       "关键陈述缺少充分一致的依据")
+        for line_no in delivery["unmapped_lines"]:
+            reject("R14", line_no, "span", "unmapped", "关键内容未关联陈述")
+        if delivery["action"] == "stop":
+            reject("R15", 1, "run", "cancelled", "任务已取消")
+
+    if task_result is not None and not task_result["ready"]:
+        delivery["ready"] = False
+        if delivery.get("action") != "stop":
+            delivery["action"] = task_result["action"]
     error_count = sum(1 for f in findings if f["severity"] == "error")
     warn_count = sum(1 for f in findings if f["severity"] == "warn")
 
@@ -1799,6 +1957,10 @@ def audit_draft(
         "tool": TOOL_NAME,
         "generated_at": generated_at or _evidence.utc_now_iso(),
         "level": level,
+        "requested_level": requested_level,
+        **({"task": task_result} if task_result is not None else {}),
+        "static_passed": static_passed,
+        "delivery": delivery,
         "passed": passed,
         "exit_code": exit_code,
         "summary": {
@@ -1821,6 +1983,7 @@ def _format_human_report(report: dict[str, Any]) -> str:
     lines = [
         f"审计结论: {verdict} | level={report['level']} | errors={s['error_count']} | warns={s['warn_count']} | evidence={s['evidence_loaded']}"
     ]
+    lines.append("检查范围 " + report["delivery"]["scope"] + " " + report["delivery"].get("action", ""))
     if s["live_checked"] or s["live_cap_reached"]:
         lines.append(
             f"在线复核: checked={s['live_checked']} | failed={s['live_failed']} | cap_reached={s['live_cap_reached']}"
@@ -1863,7 +2026,7 @@ def _emit_arg_error(message: str, as_json: bool) -> int:
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="source-first v2.0 后置确定性审计引擎（R01-R08 + 可选 --live-check）"
+        description="source-first v4.0 后置确定性审计引擎（可选 --task、--live-check）"
     )
     parser.add_argument(
         "--draft",
@@ -1903,6 +2066,9 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="输出结构化审计报告 JSON",
     )
+    parser.add_argument("--claims", help="v3/v4 陈述与观察记录 JSON")
+    parser.add_argument("--task", help="绑定当前修订号的 v4 交付阶段任务 JSON")
+    parser.add_argument("--review", help="与稿件修订号匹配的复核 JSON")
     return parser
 
 
@@ -1934,7 +2100,7 @@ def main(argv: list[str] | None = None) -> int:
         if not draft_path.exists() or not draft_path.is_file():
             return _emit_arg_error(f"草稿文件不存在: {args.draft}", args.json)
         try:
-            draft_text = draft_path.read_text(encoding="utf-8", errors="replace")
+            draft_text = draft_path.read_text(encoding="utf-8-sig")
         except Exception as exc:
             return _emit_arg_error(f"读取草稿失败: {exc}", args.json)
 
@@ -1944,14 +2110,20 @@ def main(argv: list[str] | None = None) -> int:
     except (FileNotFoundError, ValueError) as exc:
         return _emit_arg_error(str(exc), args.json)
 
-    report = audit_draft(
-        draft_text,
-        evidence_index=ev_idx,
-        workspace=args.workspace,
-        level=args.level,
-        live_check=bool(args.live_check),
-        max_live=int(args.max_live),
-    )
+    try:
+        def packet(path):
+            if path is None:
+                return None
+            obj = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+            if not isinstance(obj, dict):
+                raise ValueError("Expected JSON object")
+            return obj
+        report = audit_draft(
+            draft_text, evidence_index=ev_idx, workspace=args.workspace,
+            level=args.level, live_check=bool(args.live_check), max_live=args.max_live,
+            claims=packet(args.claims), review=packet(args.review), task=packet(args.task))
+    except (OSError, ValueError, RecursionError) as exc:
+        return _emit_arg_error(str(exc), args.json)
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "exec": "@python@",
+        "args": "@args@",
+        "timeoutSec": 10
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "exec": "@python@",
+        "args": "@args@",
+        "timeoutSec": 10
+      }
+    ],
+    "subagentStop": [
+      {
+        "type": "command",
+        "exec": "@python@",
+        "args": "@args@",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

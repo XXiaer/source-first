@@ -1,0 +1,494 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "source-first task",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "turn_id",
+    "phase",
+    "project",
+    "nodes",
+    "required"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "4.0"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+    },
+    "turn_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+    },
+    "draft_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "phase": {
+      "enum": [
+        "plan",
+        "act",
+        "deliver"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      },
+      "minItems": 1,
+      "maxItems": 4096
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+    },
+    "required": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "cancelled": {
+      "type": "boolean"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "prompt": {
+      "type": "string"
+    },
+    "authorizations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/authorization"
+      },
+      "minItems": 0
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      },
+      "minItems": 0
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "question": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "risk": {
+          "enum": [
+            "L0",
+            "L1",
+            "L2",
+            "L3",
+            "L4"
+          ]
+        },
+        "basis": {
+          "enum": [
+            "preference",
+            "fact",
+            "derivation"
+          ]
+        },
+        "min_sources": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "interval": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "fresh_after": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "preflight": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+        },
+        "revoked": {
+          "type": "boolean"
+        },
+        "superseded": {
+          "type": "boolean"
+        },
+        "irreversible": {
+          "type": "boolean"
+        },
+        "modality": {
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "pdf",
+            "sheet"
+          ]
+        },
+        "asset": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "region": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "channel": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "state"
+          ],
+          "properties": {
+            "kind": {
+              "const": "requirement"
+            },
+            "state": {
+              "enum": [
+                "confirmed",
+                "fulfilled",
+                "pending",
+                "ambiguous",
+                "superseded"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "state"
+          ],
+          "properties": {
+            "kind": {
+              "const": "assumption"
+            },
+            "state": {
+              "enum": [
+                "verified",
+                "unknown",
+                "refuted",
+                "conflict",
+                "superseded"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "state"
+          ],
+          "properties": {
+            "kind": {
+              "const": "decision"
+            },
+            "state": {
+              "enum": [
+                "supported",
+                "unknown",
+                "rejected",
+                "superseded"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "source",
+            "scope",
+            "speaker",
+            "key",
+            "value",
+            "seq"
+          ],
+          "properties": {
+            "kind": {
+              "const": "memory"
+            },
+            "source": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "speaker": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "key": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "origin",
+            "location",
+            "subject",
+            "status"
+          ],
+          "properties": {
+            "kind": {
+              "const": "evidence"
+            },
+            "origin": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "location": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "subject": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "status": {
+              "enum": [
+                "verified",
+                "not_found",
+                "source_failed",
+                "ambiguous",
+                "blocked"
+              ]
+            },
+            "value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "use": {
+              "enum": [
+                "support",
+                "disclose"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "project",
+            "target",
+            "version",
+            "verb",
+            "operation_id",
+            "goal"
+          ],
+          "properties": {
+            "kind": {
+              "const": "action"
+            },
+            "project": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+            },
+            "target": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "verb": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "operation_id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "goal": {
+              "enum": [
+                "accepted",
+                "verified"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "authorization": {
+      "type": "object",
+      "required": [
+        "project",
+        "target",
+        "version",
+        "verb",
+        "source",
+        "status"
+      ],
+      "properties": {
+        "project": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "verb": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "status": {
+          "enum": [
+            "granted",
+            "revoked"
+          ]
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "project",
+        "target",
+        "version",
+        "verb",
+        "source",
+        "status",
+        "seq",
+        "operation_id"
+      ],
+      "properties": {
+        "project": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "verb": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "status": {
+          "enum": [
+            "attempted",
+            "accepted",
+            "timeout",
+            "tested",
+            "verified",
+            "failed",
+            "rolled_back",
+            "cancelled"
+          ]
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "phase": {
+        "const": "deliver"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "draft_revision"
+    ]
+  }
+}

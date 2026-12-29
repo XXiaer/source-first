@@ -76,3 +76,9 @@ python <skill_dir>/scripts/local_verify.py --workspace . --from-markdown draft.m
 
 - 用户要求“用 `pandas.read_magic()` 读取”→ 先查真实文档/当前环境版本，若不存在第一时间纠正（参考 `references/primitives.md` 模板 A），给出已核实的真实函数。
 - 用户给一个拟新建文件的规划表 → 在表内明确标注“拟新建/示例路径”，避免 R07 误判为幻觉引用。
+
+## 3. 3.0 的回退策略
+
+npm 响应超限或超时后，按请求目标取单版本。历史发布时间、发布总数等可能未知，应检查 `raw_ref.unknown_risk_flags`。精确版本只能由相同版本的核验记录支持，不能用 latest 替代。Maven 优先辨别稳定版与预发布版，参考 `latest_stable_version`、`latest_version`、`is_prerelease`、`fallback_reason` 和 `source_url`。不明标签不能冒充稳定版。
+
+本地查验遇到部分资料未找到也可返回 1。逐条核对记录。定义位置须覆盖该版本的符号定义行。导入函数不等于在本文件定义。

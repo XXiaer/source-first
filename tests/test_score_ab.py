@@ -203,6 +203,15 @@ class TestScoreABMetrics(unittest.TestCase):
             )
         return baseline, treatment
 
+    def test_invalid_manual_counts_or_flags_block_legacy_pass(self) -> None:
+        for labels in ({"unsupported_claims": 1, "total_claims": 0},
+                       {"hallucinated_entities": -1}, {"fault_disclosed": "true"}):
+            base, treat = self._build_full_pair()
+            base[0]["labels"].update(labels)
+            report = score_ab.evaluate_ab(base, treat, self.eval_data)
+            self.assertFalse(report["overall_passed"])
+            self.assertTrue(any("越界" in s for s in report["warnings"]))
+
     def test_passing_ab_exact_kpis_and_reductions(self) -> None:
         base, treat = self._build_full_pair(passing=True)
         report = score_ab.evaluate_ab(base, treat, self.eval_data)

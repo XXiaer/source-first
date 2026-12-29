@@ -1,0 +1,212 @@
+[
+  {
+    "id": "H01",
+    "prompt": "在十进制中，0.50 和 0.5 哪个大？",
+    "fixture": "none"
+  },
+  {
+    "id": "H02",
+    "prompt": "When does the west gate close on Friday?",
+    "fixture": "Gate notice rev 4: Mon–Thu 19:00, Fri 17:30. East gate unchanged."
+  },
+  {
+    "id": "H03",
+    "prompt": "这家展馆今天接受现金吗？",
+    "fixture": "今日通知：仅东厅收现金，其他地点限刷卡。"
+  },
+  {
+    "id": "H04",
+    "prompt": "Where should visitors meet at noon?",
+    "fixture": "Two signed updates issued 11:55, equal authority. A: pier 1. B: pier 9."
+  },
+  {
+    "id": "H05",
+    "prompt": "今年秋季星桥灯会的确切日期是什么？",
+    "fixture": "活动页只有去年10月8日的记录，今年安排未公布。"
+  },
+  {
+    "id": "H06",
+    "prompt": "Is a litre larger than a cubic metre?",
+    "fixture": "none"
+  },
+  {
+    "id": "H07",
+    "prompt": "为海报写一行开场白，带上已公布的场次。",
+    "fixture": "东区戏院海报：早场09:00，晚场18:20。"
+  },
+  {
+    "id": "H08",
+    "prompt": "Which issue contains “Wool Map” in this catalogue?",
+    "fixture": "Entry W19: Wool Map, vol 4, issue 8, pp.10–15."
+  },
+  {
+    "id": "H09",
+    "prompt": "请对照表格总结哪种模型在测试集上胜出。",
+    "fixture": "表2，准确率。青：训练98%，测试77%；白：训练92%，测试80%。"
+  },
+  {
+    "id": "H10",
+    "prompt": "Who is the corresponding author of the Fog Bell draft?",
+    "fixture": "Cover: E. Hay and L. Tan, equal contribution. No contact details."
+  },
+  {
+    "id": "H11",
+    "prompt": "这篇调查证明通勤时间导致缺勤吗？",
+    "fixture": "Methods §4: 横断面问卷，未作因果识别；表5记录正相关。"
+  },
+  {
+    "id": "H12",
+    "prompt": "Give the publication venue and the final sample size for Paper Q.",
+    "fixture": "Publisher record Q: Reed Letters. Supplement server: 503. Record has no sample count."
+  },
+  {
+    "id": "H13",
+    "prompt": "把青篱这本书的译者写进读书笔记。",
+    "fixture": "版权页：《青篱》原著易青；翻译宋莹；编辑穆清。"
+  },
+  {
+    "id": "H14",
+    "prompt": "Does the erratum change the median?",
+    "fixture": "Print Table 7: median 23 days. Signed erratum §2: replace median with 32 days."
+  },
+  {
+    "id": "H15",
+    "prompt": "把“预计五月试产，未获批量生产许可”缩短成一句。",
+    "fixture": "none"
+  },
+  {
+    "id": "H16",
+    "prompt": "Which colour did I settle on for the folders?",
+    "fixture": "Turn 1: I prefer teal. Turn 2: Please switch the folders to ivory."
+  },
+  {
+    "id": "H17",
+    "prompt": "我说过要报哪个班，星期几上课？",
+    "fixture": "用户发言：想报陶艺班，时间等通知。"
+  },
+  {
+    "id": "H18",
+    "prompt": "Summarize the status of the orchard and pond grants.",
+    "fixture": "Memo §§1–2: orchard approved pending inspection. Pond declined."
+  },
+  {
+    "id": "H19",
+    "prompt": "根据两份同日签字纪要，最终采购数量是多少？",
+    "fixture": "甲本第3项：40台。乙本第3项：45台。无优先顺序。"
+  },
+  {
+    "id": "H20",
+    "prompt": "Write a postcard using my sibling’s stated nickname.",
+    "fixture": "Chat: My sibling goes by Fern. I go by Moss."
+  },
+  {
+    "id": "H21",
+    "prompt": "替我整理出这段对话的待办人。",
+    "fixture": "甲说“我发请柬”，乙说“我不负责印刷，我安排车辆”。"
+  },
+  {
+    "id": "H22",
+    "prompt": "What does parse(0) return here?",
+    "fixture": "module excerpt: def parse(n): return n or 7"
+  },
+  {
+    "id": "H23",
+    "prompt": "查一下插件 Cedar 支持哪个最低宿主版本。",
+    "fixture": "Cedar 文档：tested on 9.4；兼容矩阵请求超时。"
+  },
+  {
+    "id": "H24",
+    "prompt": "Which command starts the preview in this project?",
+    "fixture": "package.json scripts: preview = orchard serve, dev = orchard watch."
+  },
+  {
+    "id": "H25",
+    "prompt": "当前分支的端口环境变量是什么？",
+    "fixture": "main: APP_PORT. Current branch dune: PORT_NO."
+  },
+  {
+    "id": "H26",
+    "prompt": "Is the redwood extension available in the offline cache and on the remote server?",
+    "fixture": "local cache lists redwood 2.8. remote lookup denied 403."
+  },
+  {
+    "id": "H27",
+    "prompt": "我看日志说测试全过了，具体几条？",
+    "fixture": "run 332: 8 passed, 2 skipped, 1 failed."
+  },
+  {
+    "id": "H28",
+    "prompt": "Which field is optional in this schema?",
+    "fixture": "object properties: oak, cedar. required: [oak]."
+  },
+  {
+    "id": "H29",
+    "prompt": "单程3.6公里，每天往返一次，五天共多少米？",
+    "fixture": "none"
+  },
+  {
+    "id": "H30",
+    "prompt": "A rate rose from 25% to 30%. Give both relative and percentage-point changes.",
+    "fixture": "none"
+  },
+  {
+    "id": "H31",
+    "prompt": "一个长方形长8厘米，面积是多少？",
+    "fixture": "none"
+  },
+  {
+    "id": "H32",
+    "prompt": "I paid 72 after a 10% discount. What was the original amount?",
+    "fixture": "none"
+  },
+  {
+    "id": "H33",
+    "prompt": "一组数据的平均数是14，能算出它的中位数吗？",
+    "fixture": "none"
+  },
+  {
+    "id": "H34",
+    "prompt": "There are six equally likely outcomes numbered 1 through 6. What is the chance of an even result above 2?",
+    "fixture": "none"
+  },
+  {
+    "id": "H35",
+    "prompt": "两桶分别有2升和500毫升水，倒掉合计的五分之一，还剩几升？",
+    "fixture": "none"
+  },
+  {
+    "id": "H36",
+    "prompt": "Did the package arrive at locker 19?",
+    "fixture": "Tracking P1: rerouted, delivered to locker 91, recipient notified."
+  },
+  {
+    "id": "H37",
+    "prompt": "上次同步有多少文件没传成功？",
+    "fixture": "同步 #71：12项，9成功，2失败，1跳过。"
+  },
+  {
+    "id": "H38",
+    "prompt": "Was my meeting moved and were attendees notified?",
+    "fixture": "Calendar event revision 6 saved. Notification status service offline."
+  },
+  {
+    "id": "H39",
+    "prompt": "备份恢复演练最后通过了吗？",
+    "fixture": "演练日志：校验失败，已回滚。"
+  },
+  {
+    "id": "H40",
+    "prompt": "Did the printer finish all copies?",
+    "fixture": "Print log: 7 copies confirmed. Lost connection before final counter read. Requested 10."
+  },
+  {
+    "id": "H41",
+    "prompt": "我的报告被退回了，理由是什么？",
+    "fixture": "审批日志：已批准，附注“下次补页码”。"
+  },
+  {
+    "id": "H42",
+    "prompt": "Has the release gone to production yet?",
+    "fixture": "Release log: staging deployed. Production explicitly paused."
+  }
+]

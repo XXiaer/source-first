@@ -374,11 +374,9 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
     def test_doi_404_returns_exit_code_1_and_valid_json(self):
         err_404 = urllib.error.HTTPError("https://api.crossref.org/works/x", 404, "Not Found", {}, io.BytesIO(b""))
         buf = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["lookup.py", "--doi", "10.9999/fake", "--json"]),
-            mock.patch.object(lookup, "fetch", side_effect=err_404),
-            redirect_stdout(buf),
-        ):
+        with mock.patch.object(sys, "argv", ["lookup.py", "--doi", "10.9999/fake", "--json"]), \
+             mock.patch.object(lookup, "fetch", side_effect=err_404), \
+             redirect_stdout(buf):
             rc = lookup.main()
         self.assertEqual(rc, 1)
         data = json.loads(buf.getvalue())
@@ -404,10 +402,8 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
         self.assertEqual(rows[0]["title"], "New Paper")
 
         buf = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["lookup.py", "rag", "--year-from", "1800", "--json"]),
-            redirect_stdout(buf),
-        ):
+        with mock.patch.object(sys, "argv", ["lookup.py", "rag", "--year-from", "1800", "--json"]), \
+             redirect_stdout(buf):
             rc = lookup.main()
         self.assertEqual(rc, 2)
         self.assertIn("error", json.loads(buf.getvalue()))
@@ -424,10 +420,8 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
         resp_ok.__enter__.return_value = resp_ok
         resp_ok.__exit__.return_value = False
 
-        with (
-            mock.patch.object(lookup, "RETRY_DELAY", 0),
-            mock.patch.object(lookup.urllib.request, "urlopen", side_effect=[err_429, resp_ok]) as m_open,
-        ):
+        with mock.patch.object(lookup, "RETRY_DELAY", 0), \
+             mock.patch.object(lookup.urllib.request, "urlopen", side_effect=[err_429, resp_ok]) as m_open:
             raw = lookup.fetch("https://api.crossref.org/works")
         self.assertEqual(raw, b'{"ok": true}')
         self.assertEqual(m_open.call_count, 2)
@@ -438,12 +432,10 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
 
     def test_default_sources_excludes_doaj_and_unknown_source_warns(self):
         buf = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["lookup.py", "RAG", "--sources", "Crossref,arxvi", "--json"]),
-            mock.patch.object(lookup, "fetch", return_value=b'{"message": {"items": []}}'),
-            mock.patch.dict(os.environ, {}, clear=False),
-            redirect_stdout(buf),
-        ):
+        with mock.patch.object(sys, "argv", ["lookup.py", "RAG", "--sources", "Crossref,arxvi", "--json"]), \
+             mock.patch.object(lookup, "fetch", return_value=b'{"message": {"items": []}}'), \
+             mock.patch.dict(os.environ, {}, clear=False), \
+             redirect_stdout(buf):
             rc = lookup.main()
         self.assertEqual(rc, 1)
         data = json.loads(buf.getvalue())
@@ -452,12 +444,10 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
 
         # 默认源不包含 doaj
         buf2 = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["lookup.py", "RAG", "--json"]),
-            mock.patch.dict(os.environ, {"S2_API_KEY": ""}, clear=False),
-            mock.patch.object(lookup, "run_concurrent_queries", return_value=([], [])) as m_run,
-            redirect_stdout(buf2),
-        ):
+        with mock.patch.object(sys, "argv", ["lookup.py", "RAG", "--json"]), \
+             mock.patch.dict(os.environ, {"S2_API_KEY": ""}, clear=False), \
+             mock.patch.object(lookup, "run_concurrent_queries", return_value=([], [])) as m_run, \
+             redirect_stdout(buf2):
             lookup.main()
         wanted = m_run.call_args[0][0]
         self.assertEqual(wanted, ["crossref", "openalex", "arxiv", "dblp"])
@@ -482,10 +472,8 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
         resp_ok.__enter__.return_value = resp_ok
         resp_ok.__exit__.return_value = False
 
-        with (
-            mock.patch.object(lookup, "RETRY_DELAY", 0),
-            mock.patch.object(lookup.urllib.request, "urlopen", side_effect=[err_429, resp_ok]) as m_open,
-        ):
+        with mock.patch.object(lookup, "RETRY_DELAY", 0), \
+             mock.patch.object(lookup.urllib.request, "urlopen", side_effect=[err_429, resp_ok]) as m_open:
             raw = lookup.fetch("https://api.crossref.org/works")
         self.assertEqual(raw, b'{"ok": true}')
         self.assertEqual(m_open.call_count, 2)
@@ -496,11 +484,9 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
 
         # 退出码 3：全失败 (--json)
         buf = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["lookup.py", "RAG", "--sources", "crossref", "--json"]),
-            mock.patch.object(lookup, "fetch", side_effect=OSError("network down")),
-            redirect_stdout(buf),
-        ):
+        with mock.patch.object(sys, "argv", ["lookup.py", "RAG", "--sources", "crossref", "--json"]), \
+             mock.patch.object(lookup, "fetch", side_effect=OSError("network down")), \
+             redirect_stdout(buf):
             rc = lookup.main()
         self.assertEqual(rc, 3)
         parsed = json.loads(buf.getvalue())
@@ -509,12 +495,10 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
         # 退出码 1：0 结果 (--bibtex) 不污染 stdout
         out_buf = io.StringIO()
         err_buf = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["lookup.py", "nonexistent_xyz", "--sources", "crossref", "--bibtex"]),
-            mock.patch.object(lookup, "fetch", return_value=b'{"message": {"items": []}}'),
-            redirect_stdout(out_buf),
-            redirect_stderr(err_buf),
-        ):
+        with mock.patch.object(sys, "argv", ["lookup.py", "nonexistent_xyz", "--sources", "crossref", "--bibtex"]), \
+             mock.patch.object(lookup, "fetch", return_value=b'{"message": {"items": []}}'), \
+             redirect_stdout(out_buf), \
+             redirect_stderr(err_buf):
             rc = lookup.main()
         self.assertEqual(rc, 1)
         self.assertEqual(out_buf.getvalue().strip(), "")
@@ -540,15 +524,13 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
             raise urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO(b""))
 
         buf = io.StringIO()
-        with (
-            mock.patch.object(
+        with mock.patch.object(
                 sys,
                 "argv",
                 ["lookup.py", "--doi", "10.1145/3777378, 10.9999/fake", "--json"],
-            ),
-            mock.patch.object(lookup, "fetch", side_effect=fake_fetch),
-            redirect_stdout(buf),
-        ):
+            ), \
+             mock.patch.object(lookup, "fetch", side_effect=fake_fetch), \
+             redirect_stdout(buf):
             rc = lookup.main()
         self.assertEqual(rc, 0)
         data = json.loads(buf.getvalue())
@@ -578,16 +560,14 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
         ).encode("utf-8")
         out_buf = io.StringIO()
         err_buf = io.StringIO()
-        with (
-            mock.patch.object(
+        with mock.patch.object(
                 sys,
                 "argv",
                 ["lookup.py", "sensors", "--sources", "crossref", "--format", "gbt7714"],
-            ),
-            mock.patch.object(lookup, "fetch", return_value=cr_ok),
-            redirect_stdout(out_buf),
-            redirect_stderr(err_buf),
-        ):
+            ), \
+             mock.patch.object(lookup, "fetch", return_value=cr_ok), \
+             redirect_stdout(out_buf), \
+             redirect_stderr(err_buf):
             rc = lookup.main()
         self.assertEqual(rc, 0)
         self.assertTrue(out_buf.getvalue().startswith("[1] Doe J. Clean Format Paper[J]. Sensors, 2025."))
@@ -595,10 +575,8 @@ class TestLookupQueriesAndCLI(unittest.TestCase):
 
         # 冲突格式参数返回 2
         conflict_out = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["lookup.py", "rag", "--json", "--bibtex"]),
-            redirect_stdout(conflict_out),
-        ):
+        with mock.patch.object(sys, "argv", ["lookup.py", "rag", "--json", "--bibtex"]), \
+             redirect_stdout(conflict_out):
             rc2 = lookup.main()
         self.assertEqual(rc2, 2)
         self.assertIn("冲突", json.loads(conflict_out.getvalue())["error"])
@@ -754,11 +732,9 @@ class TestGitHubLookup(unittest.TestCase):
             io.BytesIO(b'{"message":"API rate limit exceeded"}'),
         )
         buf = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["github_lookup.py", "library"]),
-            mock.patch.object(github_lookup, "fetch_json", side_effect=err),
-            redirect_stdout(buf),
-        ):
+        with mock.patch.object(sys, "argv", ["github_lookup.py", "library"]), \
+             mock.patch.object(github_lookup, "fetch_json", side_effect=err), \
+             redirect_stdout(buf):
             rc = github_lookup.main()
         self.assertEqual(rc, 3)
         self.assertIn("site:github.com library", buf.getvalue())
@@ -771,11 +747,9 @@ class TestGitHubLookup(unittest.TestCase):
             io.BytesIO(b"rate limit"),
         )
         buf_json = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["github_lookup.py", "library", "--json"]),
-            mock.patch.object(github_lookup, "fetch_json", side_effect=err2),
-            redirect_stdout(buf_json),
-        ):
+        with mock.patch.object(sys, "argv", ["github_lookup.py", "library", "--json"]), \
+             mock.patch.object(github_lookup, "fetch_json", side_effect=err2), \
+             redirect_stdout(buf_json):
             rc2 = github_lookup.main()
         self.assertEqual(rc2, 3)
         data = json.loads(buf_json.getvalue())
@@ -818,16 +792,14 @@ class TestGitHubLookup(unittest.TestCase):
             raise AssertionError(f"Unexpected url: {url}")
 
         buf = io.StringIO()
-        with (
-            mock.patch.object(
+        with mock.patch.object(
                 sys,
                 "argv",
                 ["github_lookup.py", "--repo", "https://github.com/owner/dorm-repair", "--json"],
-            ),
-            mock.patch.object(github_lookup, "fetch_json", side_effect=fake_fetch),
-            mock.patch.object(github_lookup, "fetch_text", return_value=readme_md),
-            redirect_stdout(buf),
-        ):
+            ), \
+             mock.patch.object(github_lookup, "fetch_json", side_effect=fake_fetch), \
+             mock.patch.object(github_lookup, "fetch_text", return_value=readme_md), \
+             redirect_stdout(buf):
             rc = github_lookup.main()
         self.assertEqual(rc, 0)
         data = json.loads(buf.getvalue())
@@ -840,21 +812,17 @@ class TestGitHubLookup(unittest.TestCase):
         # 404 返回退出码 1
         err_404 = urllib.error.HTTPError("https://api.github.com/repos/u/ghost", 404, "Not Found", {}, io.BytesIO(b""))
         buf_404 = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["github_lookup.py", "--repo", "u/ghost", "--json"]),
-            mock.patch.object(github_lookup, "fetch_json", side_effect=err_404),
-            redirect_stdout(buf_404),
-        ):
+        with mock.patch.object(sys, "argv", ["github_lookup.py", "--repo", "u/ghost", "--json"]), \
+             mock.patch.object(github_lookup, "fetch_json", side_effect=err_404), \
+             redirect_stdout(buf_404):
             rc_404 = github_lookup.main()
         self.assertEqual(rc_404, 1)
         self.assertIn("404", json.loads(buf_404.getvalue())["message"])
 
         # 非法 --repo 返回退出码 2
         buf_bad = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["github_lookup.py", "--repo", "invalid_only", "--json"]),
-            redirect_stdout(buf_bad),
-        ):
+        with mock.patch.object(sys, "argv", ["github_lookup.py", "--repo", "invalid_only", "--json"]), \
+             redirect_stdout(buf_bad):
             rc_bad = github_lookup.main()
         self.assertEqual(rc_bad, 2)
 
@@ -892,14 +860,12 @@ class TestGitHubLookup(unittest.TestCase):
                 return search_hit
             raise AssertionError(f"Unexpected url: {url}")
 
-        with (
-            mock.patch.object(github_lookup, "fetch_json", side_effect=fake_fetch),
-            mock.patch.object(
+        with mock.patch.object(github_lookup, "fetch_json", side_effect=fake_fetch), \
+             mock.patch.object(
                 github_lookup,
                 "fetch_raw_readme",
                 return_value={"readme_excerpt": "Quick Start Redis", "has_run_guide": True, "middleware_hints": ["redis"]},
-            ),
-        ):
+            ):
             total, items = github_lookup.inspect_single_repo("owner/demo", check_files=True, fetch_readme=True)
         self.assertEqual(total, 1)
         self.assertTrue(items[0]["degraded_from_rate_limit"])
@@ -989,11 +955,9 @@ class TestV2EvidenceContract(unittest.TestCase):
         ).encode("utf-8")
 
         buf_ok = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["lookup.py", "evidence", "--sources", "crossref", "--json"]),
-            mock.patch.object(lookup, "fetch", return_value=cr_ok),
-            redirect_stdout(buf_ok),
-        ):
+        with mock.patch.object(sys, "argv", ["lookup.py", "evidence", "--sources", "crossref", "--json"]), \
+             mock.patch.object(lookup, "fetch", return_value=cr_ok), \
+             redirect_stdout(buf_ok):
             rc_ok = lookup.main()
         self.assertEqual(rc_ok, 0)
         data_ok = json.loads(buf_ok.getvalue())
@@ -1007,11 +971,9 @@ class TestV2EvidenceContract(unittest.TestCase):
         # DOI 404 -> exit_code 1, evidence 标记 not_found
         err_404 = urllib.error.HTTPError("https://api.crossref.org/works/x", 404, "Not Found", {}, io.BytesIO(b""))
         buf_404 = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["lookup.py", "--doi", "10.9999/missing", "--json"]),
-            mock.patch.object(lookup, "fetch", side_effect=err_404),
-            redirect_stdout(buf_404),
-        ):
+        with mock.patch.object(sys, "argv", ["lookup.py", "--doi", "10.9999/missing", "--json"]), \
+             mock.patch.object(lookup, "fetch", side_effect=err_404), \
+             redirect_stdout(buf_404):
             rc_404 = lookup.main()
         self.assertEqual(rc_404, 1)
         data_404 = json.loads(buf_404.getvalue())
@@ -1021,11 +983,9 @@ class TestV2EvidenceContract(unittest.TestCase):
 
         # 全源失败 -> exit_code 3, evidence 标记 source_failed
         buf_fail = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["lookup.py", "evidence", "--sources", "crossref", "--json"]),
-            mock.patch.object(lookup, "fetch", side_effect=OSError("network down")),
-            redirect_stdout(buf_fail),
-        ):
+        with mock.patch.object(sys, "argv", ["lookup.py", "evidence", "--sources", "crossref", "--json"]), \
+             mock.patch.object(lookup, "fetch", side_effect=OSError("network down")), \
+             redirect_stdout(buf_fail):
             rc_fail = lookup.main()
         self.assertEqual(rc_fail, 3)
         data_fail = json.loads(buf_fail.getvalue())
@@ -1049,12 +1009,10 @@ class TestV2EvidenceContract(unittest.TestCase):
             "license": {"spdx_id": "MIT"},
         }
         buf_ok = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["github_lookup.py", "--repo", "owner/ev-repo", "--json"]),
-            mock.patch.object(github_lookup, "fetch_json", return_value=repo_payload),
-            mock.patch.object(github_lookup, "fetch_text", return_value="# EV Repo\nQuick Start"),
-            redirect_stdout(buf_ok),
-        ):
+        with mock.patch.object(sys, "argv", ["github_lookup.py", "--repo", "owner/ev-repo", "--json"]), \
+             mock.patch.object(github_lookup, "fetch_json", return_value=repo_payload), \
+             mock.patch.object(github_lookup, "fetch_text", return_value="# EV Repo\nQuick Start"), \
+             redirect_stdout(buf_ok):
             rc_ok = github_lookup.main()
         self.assertEqual(rc_ok, 0)
         data_ok = json.loads(buf_ok.getvalue())
@@ -1067,11 +1025,9 @@ class TestV2EvidenceContract(unittest.TestCase):
         # 单仓 404 -> exit_code 1
         err_404 = urllib.error.HTTPError("https://api.github.com/repos/owner/ghost", 404, "Not Found", {}, io.BytesIO(b""))
         buf_404 = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["github_lookup.py", "--repo", "owner/ghost", "--json"]),
-            mock.patch.object(github_lookup, "fetch_json", side_effect=err_404),
-            redirect_stdout(buf_404),
-        ):
+        with mock.patch.object(sys, "argv", ["github_lookup.py", "--repo", "owner/ghost", "--json"]), \
+             mock.patch.object(github_lookup, "fetch_json", side_effect=err_404), \
+             redirect_stdout(buf_404):
             rc_404 = github_lookup.main()
         self.assertEqual(rc_404, 1)
         data_404 = json.loads(buf_404.getvalue())
@@ -1087,11 +1043,9 @@ class TestV2EvidenceContract(unittest.TestCase):
             io.BytesIO(b"rate limit"),
         )
         buf_fail = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["github_lookup.py", "rag", "--json"]),
-            mock.patch.object(github_lookup, "fetch_json", side_effect=err_429),
-            redirect_stdout(buf_fail),
-        ):
+        with mock.patch.object(sys, "argv", ["github_lookup.py", "rag", "--json"]), \
+             mock.patch.object(github_lookup, "fetch_json", side_effect=err_429), \
+             redirect_stdout(buf_fail):
             rc_fail = github_lookup.main()
         self.assertEqual(rc_fail, 3)
         data_fail = json.loads(buf_fail.getvalue())
@@ -1138,10 +1092,8 @@ class TestCheckEnvironment(unittest.TestCase):
             captured_headers[req.full_url] = {k.lower(): v for k, v in req.header_items()}
             return DummyResp()
 
-        with (
-            mock.patch.dict(os.environ, {"SOURCE_FIRST_CONTACT": "ci@example.org"}, clear=False),
-            mock.patch.object(check_environment.urllib.request, "urlopen", side_effect=fake_urlopen),
-        ):
+        with mock.patch.dict(os.environ, {"SOURCE_FIRST_CONTACT": "ci@example.org"}, clear=False), \
+             mock.patch.object(check_environment.urllib.request, "urlopen", side_effect=fake_urlopen):
             _, req_flag, ok, detail = check_environment.probe_endpoint(
                 "crates.io", expected_registries["crates.io"], False
             )
@@ -1154,10 +1106,8 @@ class TestCheckEnvironment(unittest.TestCase):
 
         # --offline --json 保留旧字段并新增 schema_version: "2.0"
         buf = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["check_environment.py", "--offline", "--json"]),
-            redirect_stdout(buf),
-        ):
+        with mock.patch.object(sys, "argv", ["check_environment.py", "--offline", "--json"]), \
+             redirect_stdout(buf):
             rc = check_environment.main()
         self.assertEqual(rc, 0)
         offline_data = json.loads(buf.getvalue())
@@ -1200,10 +1150,8 @@ class TestCheckEnvironment(unittest.TestCase):
             "CROSSREF_MAILTO": "user@example.com",
             "S2_API_KEY": "s2_secret_789",
         }
-        with (
-            mock.patch.dict(os.environ, env_patch, clear=False),
-            mock.patch.object(check_environment.urllib.request, "urlopen", side_effect=fake_urlopen),
-        ):
+        with mock.patch.dict(os.environ, env_patch, clear=False), \
+             mock.patch.object(check_environment.urllib.request, "urlopen", side_effect=fake_urlopen):
             endpoints = check_environment.build_probe_endpoints()
             self.assertTrue(any(name == "Semantic Scholar" for name, _, _ in endpoints))
 
@@ -1264,11 +1212,9 @@ class TestCheckEnvironment(unittest.TestCase):
             return name, required, True, "HTTP 200"
 
         buf = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["check_environment.py", "--strict", "--json"]),
-            mock.patch.object(check_environment, "probe_endpoint", side_effect=fake_probe_degraded),
-            redirect_stdout(buf),
-        ):
+        with mock.patch.object(sys, "argv", ["check_environment.py", "--strict", "--json"]), \
+             mock.patch.object(check_environment, "probe_endpoint", side_effect=fake_probe_degraded), \
+             redirect_stdout(buf):
             rc = check_environment.main()
         self.assertEqual(rc, 0)
         self.assertEqual(json.loads(buf.getvalue())["status"], "degraded")
@@ -1280,22 +1226,20 @@ class TestCheckEnvironment(unittest.TestCase):
             return name, required, True, "HTTP 200"
 
         buf2 = io.StringIO()
-        with (
-            mock.patch.object(sys, "argv", ["check_environment.py", "--strict", "--json"]),
-            mock.patch.object(check_environment, "probe_endpoint", side_effect=fake_probe_req_fail),
-            redirect_stdout(buf2),
-        ):
+        with mock.patch.object(sys, "argv", ["check_environment.py", "--strict", "--json"]), \
+             mock.patch.object(check_environment, "probe_endpoint", side_effect=fake_probe_req_fail), \
+             redirect_stdout(buf2):
             rc2 = check_environment.main()
         self.assertEqual(rc2, 1)
         self.assertEqual(json.loads(buf2.getvalue())["status"], "needs_setup")
 
 
 class TestSkillMetadataAndEvals(unittest.TestCase):
-    """校验 skill-dependencies.json 与 evals/evals.json v2.0.0 结构完整性。"""
+    """校验 v4 技能清单与 v2 固定评测集 结构完整性。"""
 
     def test_dependencies_and_evals_files(self):
         deps = json.loads((ROOT_DIR / "skill-dependencies.json").read_text(encoding="utf-8"))
-        self.assertEqual(deps["version"], "2.0.0")
+        self.assertEqual(deps["version"], "4.0.0-rc.1")
         self.assertEqual(deps["runtime"]["third_party_packages"], [])
         endpoint_map = {e["name"]: e for e in deps["network_endpoints"]}
         self.assertFalse(endpoint_map["OpenAlex"]["required"])

@@ -1,0 +1,56 @@
+{
+  "schema_version": "4.0",
+  "run_id": "demo",
+  "turn_id": "t1",
+  "draft_revision": "2db7697b4c61f36adfd2b6b976e7a139020eeb2d6eb73e3452bac35cbf6fa08b",
+  "used_repairs": 0,
+  "required": [
+    "c1",
+    "c2"
+  ],
+  "claims": [
+    {
+      "claim_id": "c1",
+      "span": [
+        0,
+        11
+      ],
+      "kind": "calculation",
+      "subject": "试点",
+      "predicate": "采用率",
+      "evidence_refs": [
+        "o1"
+      ],
+      "operation": "ratio_percent",
+      "unit": "%",
+      "operands": [
+        "5",
+        "20"
+      ],
+      "value": "25"
+    },
+    {
+      "claim_id": "c2",
+      "span": [
+        12,
+        21
+      ],
+      "kind": "fact",
+      "subject": "项目",
+      "predicate": "阶段",
+      "evidence_refs": [
+        "o1"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "o1",
+      "origin": "material",
+      "location": "假设材料第 1 句",
+      "text": "项目目前处于试点阶段，20 家中 5 家采用。",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "outcome": "verified"
+    }
+  ]
+}

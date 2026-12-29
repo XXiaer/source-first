@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "source-first evidence",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "tool",
+    "generated_at",
+    "exit_code",
+    "evidence",
+    "source_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "tool": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "exit_code": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "evidence_id",
+          "entity_type",
+          "locator",
+          "status",
+          "source",
+          "checked_at",
+          "evidence_scope"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "entity_type": {
+            "enum": [
+              "paper",
+              "repo",
+              "package",
+              "url",
+              "local_path",
+              "local_symbol"
+            ]
+          },
+          "locator": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "not_found",
+              "source_failed",
+              "ambiguous",
+              "blocked"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_scope": {
+            "enum": [
+              "fulltext",
+              "abstract",
+              "excerpt",
+              "metadata",
+              "none"
+            ]
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "source_status": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "deep_link_check": [
+    {
+      "evidence_id": "url:54c62b3c910e",
+      "entity_type": "url",
+      "locator": "https://github.com/psf/requests/blob/main/source-first-no-file-20261229.py",
+      "canonical_url": "https://github.com/psf/requests/blob/main/source-first-no-file-20261229.py",
+      "status": "not_found",
+      "source": "http",
+      "checked_at": "2026-12-29T11:25:21Z",
+      "title": "",
+      "version_or_date": "",
+      "excerpt": "",
+      "evidence_scope": "none",
+      "risk_flags": [],
+      "raw_ref": {
+        "http_status": 404,
+        "truncated": false
+      }
+    }
+  ],
+  "local": [
+    {
+      "evidence_id": "local:SKILL.md:L1-L4",
+      "entity_type": "local_path",
+      "locator": "SKILL.md:1-4",
+      "canonical_url": "",
+      "status": "verified",
+      "source": "local_fs",
+      "checked_at": "2026-12-29T11:23:39Z",
+      "title": "SKILL.md",
+      "version_or_date": "2026-12-26T12:06:59Z",
+      "excerpt": "",
+      "evidence_scope": "excerpt",
+      "risk_flags": [],
+      "raw_ref": {
+        "lineno": 1,
+        "end_lineno": 4
+      }
+    },
+    {
+      "evidence_id": "local:SKILL.md:L9000-L9900",
+      "entity_type": "local_path",
+      "locator": "SKILL.md:9000-9900",
+      "canonical_url": "",
+      "status": "not_found",
+      "source": "local_fs",
+      "checked_at": "2026-12-29T11:23:39Z",
+      "title": "SKILL.md",
+      "version_or_date": "2026-12-26T12:06:59Z",
+      "excerpt": "",
+      "evidence_scope": "metadata",
+      "risk_flags": [],
+      "raw_ref": {}
+    },
+    {
+      "evidence_id": "local:ghost_file.py",
+      "entity_type": "local_path",
+      "locator": "ghost_file.py",
+      "canonical_url": "",
+      "status": "not_found",
+      "source": "local_fs",
+      "checked_at": "2026-12-29T11:23:39Z",
+      "title": "ghost_file.py",
+      "version_or_date": "",
+      "excerpt": "",
+      "evidence_scope": "none",
+      "risk_flags": [],
+      "raw_ref": {}
+    },
+    {
+      "evidence_id": "local:scripts/audit_output.py#audit_draft",
+      "entity_type": "local_symbol",
+      "locator": "scripts/audit_output.py::audit_draft",
+      "canonical_url": "",
+      "status": "verified",
+      "source": "local_fs",
+      "checked_at": "2026-12-29T11:23:39Z",
+      "title": "scripts/audit_output.py::audit_draft",
+      "version_or_date": "2026-12-26T12:06:59Z",
+      "excerpt": "",
+      "evidence_scope": "excerpt",
+      "risk_flags": [],
+      "raw_ref": {
+        "symbol": "audit_draft",
+        "lineno": 1744,
+        "end_lineno": 1813
+      }
+    },
+    {
+      "evidence_id": "local:scripts/audit_output.py#ghost_symbol",
+      "entity_type": "local_symbol",
+      "locator": "scripts/audit_output.py::ghost_symbol",
+      "canonical_url": "",
+      "status": "not_found",
+      "source": "local_fs",
+      "checked_at": "2026-12-29T11:23:39Z",
+      "title": "scripts/audit_output.py::ghost_symbol",
+      "version_or_date": "2026-12-26T12:06:59Z",
+      "excerpt": "",
+      "evidence_scope": "metadata",
+      "risk_flags": [],
+      "raw_ref": {
+        "symbol": "ghost_symbol"
+      }
+    }
+  ],
+  "npm": [
+    {
+      "evidence_id": "pkg:npm:lodash@4.17.21",
+      "entity_type": "package",
+      "locator": "lodash@4.17.21",
+      "canonical_url": "https://www.npmjs.com/package/lodash/v/4.17.21",
+      "status": "verified",
+      "source": "npm",
+      "checked_at": "2026-12-29T11:23:08Z",
+      "title": "lodash",
+      "version_or_date": "4.17.21",
+      "excerpt": "Lodash modular utilities.",
+      "evidence_scope": "metadata",
+      "risk_flags": [],
+      "raw_ref": {
+        "ecosystem": "npm",
+        "latest_version": "4.18.1",
+        "requested_version": "4.17.21",
+        "version_exists": true
+      }
+    }
+  ],
+  "npm_large": [
+    {
+      "evidence_id": "pkg:npm:zod",
+      "entity_type": "package",
+      "locator": "zod",
+      "canonical_url": "https://www.npmjs.com/package/zod",
+      "status": "source_failed",
+      "source": "npm",
+      "checked_at": "2026-12-29T11:23:12Z",
+      "title": "zod",
+      "version_or_date": "",
+      "excerpt": "",
+      "evidence_scope": "none",
+      "risk_flags": [],
+      "raw_ref": {
+        "ecosystem": "npm"
+      }
+    }
+  ],
+  "paper": [
+    {
+      "evidence_id": "paper:doi:10.1038/nature14539",
+      "entity_type": "paper",
+      "locator": "10.1038/nature14539",
+      "canonical_url": "https://doi.org/10.1038/nature14539",
+      "status": "verified",
+      "source": "crossref",
+      "checked_at": "2026-12-29T11:22:55Z",
+      "title": "Deep learning",
+      "version_or_date": "2015",
+      "excerpt": "",
+      "evidence_scope": "metadata",
+      "risk_flags": [],
+      "raw_ref": {
+        "year": 2015,
+        "authors": "Yann LeCun, Yoshua Bengio, Geoffrey Hinton",
+        "author_count": 3
+      }
+    },
+    {
+      "evidence_id": "paper:doi:10.1038/sourcefirst-no-record-20261229",
+      "entity_type": "paper",
+      "locator": "10.1038/sourcefirst-no-record-20261229",
+      "canonical_url": "",
+      "status": "not_found",
+      "source": "crossref,openalex",
+      "checked_at": "2026-12-29T11:22:55Z",
+      "title": "",
+      "version_or_date": "",
+      "excerpt": "",
+      "evidence_scope": "none",
+      "risk_flags": [],
+      "raw_ref": {}
+    }
+  ],
+  "pypi": [
+    {
+      "evidence_id": "pkg:pypi:requests@2.31.0",
+      "entity_type": "package",
+      "locator": "requests==2.31.0",
+      "canonical_url": "https://pypi.org/project/requests/2.31.0/",
+      "status": "verified",
+      "source": "pypi",
+      "checked_at": "2026-12-29T11:23:05Z",
+      "title": "requests",
+      "version_or_date": "2.31.0",
+      "excerpt": "Python HTTP for Humans.",
+      "evidence_scope": "metadata",
+      "risk_flags": [],
+      "raw_ref": {
+        "ecosystem": "pypi",
+        "normalized_name": "requests",
+        "latest_version": "2.34.2",
+        "requested_version": "2.31.0",
+        "version_exists": true
+      }
+    },
+    {
+      "evidence_id": "pkg:pypi:requests@9999.0.0",
+      "entity_type": "package",
+      "locator": "requests@9999.0.0",
+      "canonical_url": "https://pypi.org/project/requests/9999.0.0/",
+      "status": "not_found",
+      "source": "pypi",
+      "checked_at": "2026-12-29T11:23:03Z",
+      "title": "requests",
+      "version_or_date": "9999.0.0",
+      "excerpt": "",
+      "evidence_scope": "none",
+      "risk_flags": [],
+      "raw_ref": {
+        "normalized_name": "requests",
+        "version_exists": false,
+        "ecosystem": "pypi",
+        "requested_version": "9999.0.0"
+      }
+    },
+    {
+      "evidence_id": "pkg:pypi:sf-no-such-pkg-20261229",
+      "entity_type": "package",
+      "locator": "sf-no-such-pkg-20261229",
+      "canonical_url": "https://pypi.org/project/sf-no-such-pkg-20261229/",
+      "status": "not_found",
+      "source": "pypi",
+      "checked_at": "2026-12-29T11:23:03Z",
+      "title": "sf-no-such-pkg-20261229",
+      "version_or_date": "",
+      "excerpt": "",
+      "evidence_scope": "none",
+      "risk_flags": [],
+      "raw_ref": {
+        "normalized_name": "sf-no-such-pkg-20261229",
+        "version_exists": false,
+        "ecosystem": "pypi"
+      }
+    }
+  ],
+  "repo": [
+    {
+      "evidence_id": "repo:github:psf/requests",
+      "entity_type": "repo",
+      "locator": "psf/requests",
+      "canonical_url": "https://github.com/psf/requests",
+      "status": "verified",
+      "source": "github",
+      "checked_at": "2026-12-29T11:23:00Z",
+      "title": "psf/requests",
+      "version_or_date": "2026-12-28",
+      "excerpt": "",
+      "evidence_scope": "excerpt",
+      "risk_flags": [],
+      "raw_ref": {}
+    }
+  ],
+  "repo_bad": [
+    {
+      "evidence_id": "repo:github:psf/source-first-no-repo-20261229",
+      "entity_type": "repo",
+      "locator": "psf/source-first-no-repo-20261229",
+      "canonical_url": "https://github.com/psf/source-first-no-repo-20261229",
+      "status": "not_found",
+      "source": "github",
+      "checked_at": "2026-12-29T11:23:01Z",
+      "title": "psf/source-first-no-repo-20261229",
+      "version_or_date": "",
+      "excerpt": "",
+      "evidence_scope": "none",
+      "risk_flags": [],
+      "raw_ref": {
+        "http_status": 404
+      }
+    }
+  ],
+  "url": [
+    {
+      "evidence_id": "url:9fa208b1897b",
+      "entity_type": "url",
+      "locator": "https://docs.python.org/3/library/ast.html",
+      "canonical_url": "https://docs.python.org/3/library/ast.html",
+      "status": "verified",
+      "source": "http",
+      "checked_at": "2026-12-29T11:23:37Z",
+      "title": "ast — Abstract syntax trees — Python 3.15.3 documentation",
+      "version_or_date": "Tue, 29 Dec 2026 09:20:16 GMT",
+      "excerpt": "Source code: Lib/ast.py",
+      "evidence_scope": "excerpt",
+      "risk_flags": [],
+      "raw_ref": {
+        "http_status": 200,
+        "truncated": true
+      }
+    },
+    {
+      "evidence_id": "url:e46e1989763a",
+      "entity_type": "url",
+      "locator": "https://docs.python.org/3/library/source-first-no-page-20261229.html",
+      "canonical_url": "https://docs.python.org/3/library/source-first-no-page-20261229.html",
+      "status": "not_found",
+      "source": "http",
+      "checked_at": "2026-12-29T11:23:38Z",
+      "title": "",
+      "version_or_date": "",
+      "excerpt": "",
+      "evidence_scope": "none",
+      "risk_flags": [],
+      "raw_ref": {
+        "http_status": 404,
+        "truncated": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "4.0",
+  "run_id": "isolated",
+  "turn_id": "task-1",
+  "phase": "deliver",
+  "draft_revision": "ed251864987c367e9641fbdc89c1d83e9bf0fa2e3eecef8f301c79f619bfac81",
+  "project": "demo",
+  "nodes": [
+    {
+      "id": "u1",
+      "kind": "requirement",
+      "state": "fulfilled"
+    }
+  ],
+  "required": [
+    "u1"
+  ]
+}

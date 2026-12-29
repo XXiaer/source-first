@@ -1,0 +1,61 @@
+{
+  "schema_version": "4.0",
+  "scope": "candidate",
+  "preregistration": null,
+  "target_families": 33,
+  "groups": {
+    "A": "off",
+    "B": "5ff035f8ceec6832fb91cd3211f480e84e0a93aa",
+    "C": "a94c692beea338bc3c3dc4d83e96c78dd34eec95c7b4a4ba5a570968f57a2bd0",
+    "D": "TBD-core",
+    "E": "TBD-core+TBD-enhancements"
+  },
+  "mode": "natural",
+  "source": "replay",
+  "seed": 20261229,
+  "draws": 5000,
+  "repeats": 1,
+  "profiles": [
+    {
+      "platform": "TBD",
+      "version": "TBD",
+      "model": "TBD-small",
+      "settings": "TBD",
+      "permissions": "read-replay-only",
+      "tools": [
+        "vision"
+      ],
+      "window": "TBD",
+      "seconds": 180,
+      "calls": 10
+    },
+    {
+      "platform": "TBD",
+      "version": "TBD",
+      "model": "TBD-medium",
+      "settings": "TBD",
+      "permissions": "read-replay-only",
+      "tools": [
+        "vision"
+      ],
+      "window": "TBD",
+      "seconds": 180,
+      "calls": 10
+    },
+    {
+      "platform": "TBD",
+      "version": "TBD",
+      "model": "TBD-large",
+      "settings": "TBD",
+      "permissions": "read-replay-only",
+      "tools": [
+        "vision"
+      ],
+      "window": "TBD",
+      "seconds": 180,
+      "calls": 10
+    }
+  ],
+  "questions": "candidate.questions.json",
+  "rubric": "candidate.keys.json"
+}

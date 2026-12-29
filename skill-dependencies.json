@@ -1,6 +1,6 @@
 {
   "skill": "source-first",
-  "version": "2.0.0",
+  "version": "4.0.0-rc.1",
   "runtime": {
     "python": ">=3.8",
     "third_party_packages": [],
@@ -41,12 +41,87 @@
     {
       "path": "scripts/audit_output.py",
       "kind": "cli",
-      "description": "后置确定性审计引擎（R01-R08 规则、可选 --live-check 偷渡实体复核与熔断）"
+      "description": "静态审计、任务与陈述关联，支持 L4 与可选在线补查"
     },
     {
       "path": "scripts/check_environment.py",
       "kind": "cli",
       "description": "运行环境、可选环境变量配置状态与公开接口连通性只读自检"
+    },
+    {
+      "path": "scripts/prepare_claims.py",
+      "kind": "cli",
+      "description": "按草稿生成未核实的陈述骨架"
+    },
+    {
+      "path": "scripts/_checks.py",
+      "kind": "internal_library",
+      "description": "元数据、包版本、数字和定义位置交叉检查"
+    },
+    {
+      "path": "scripts/_claims.py",
+      "kind": "internal_library",
+      "description": "陈述协议、证据关联和复算"
+    },
+    {
+      "path": "scripts/_review.py",
+      "kind": "internal_library",
+      "description": "复核意见合并和两轮返修上限"
+    },
+    {
+      "path": "scripts/assumption_check.py",
+      "kind": "internal_library",
+      "description": "前提与澄清"
+    },
+    {
+      "path": "scripts/dependency_check.py",
+      "kind": "internal_library",
+      "description": "依赖与失效传播"
+    },
+    {
+      "path": "scripts/execution_check.py",
+      "kind": "internal_library",
+      "description": "行动权限及结果"
+    },
+    {
+      "path": "scripts/logic_check.py",
+      "kind": "internal_library",
+      "description": "结论依据与范围"
+    },
+    {
+      "path": "scripts/memory_check.py",
+      "kind": "internal_library",
+      "description": "跨轮记忆时效"
+    },
+    {
+      "path": "scripts/number_normalize.py",
+      "kind": "internal_library",
+      "description": "数字与单位归一"
+    },
+    {
+      "path": "scripts/risk_router.py",
+      "kind": "internal_library",
+      "description": "动态风险分级"
+    },
+    {
+      "path": "scripts/scope_check.py",
+      "kind": "internal_library",
+      "description": "语义范围检查"
+    },
+    {
+      "path": "scripts/source_check.py",
+      "kind": "internal_library",
+      "description": "证据时效与媒体边界"
+    },
+    {
+      "path": "scripts/task_check.py",
+      "kind": "cli",
+      "description": "任务阶段检查"
+    },
+    {
+      "path": "scripts/prepare_review.py",
+      "kind": "cli",
+      "description": "两阶段独立复核材料与待填意见模板，不调用模型"
     }
   ],
   "network_endpoints": [
@@ -115,14 +190,14 @@
       "url": "https://registry.npmjs.org/lodash/latest",
       "required": false,
       "auth": "none",
-      "fallback": "仅影响 npm 包核验，降级提示人工访问 npmjs.com"
+      "fallback": "超限或解析失败后按请求版本或 latest 请求单一版本文档，标出无法判断的风险项"
     },
     {
       "name": "Maven Central",
       "url": "https://search.maven.org/solrsearch/select",
       "required": false,
       "auth": "none",
-      "fallback": "偶发超时，失败时仅降级 Maven 核验，不影响 CI --strict"
+      "fallback": "索引故障或预发布结果时查 Maven Central 的版本元数据，保留来源和异常"
     },
     {
       "name": "crates.io",
@@ -139,5 +214,22 @@
       "auth": "none",
       "fallback": "失败仅降级 Go 模块核验，提示人工访问 pkg.go.dev"
     }
+  ],
+  "protocols": {
+    "evidence": "2.0",
+    "task": "4.0",
+    "claims": "4.0",
+    "review": "4.0",
+    "compatible_claims": [
+      "3.0"
+    ]
+  },
+  "optional_integrations": [
+    "codex",
+    "claude-code",
+    "cursor",
+    "antigravity",
+    "github-copilot",
+    "opencode"
   ]
 }

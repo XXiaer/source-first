@@ -1,0 +1,17 @@
+{
+  "schema_version": "4.0",
+  "run_id": "demo",
+  "turn_id": "t1",
+  "draft_revision": "2db7697b4c61f36adfd2b6b976e7a139020eeb2d6eb73e3452bac35cbf6fa08b",
+  "reviews": [
+    {
+      "claim_id": "c2",
+      "review_mode": "self",
+      "verdict": "supported",
+      "evidence_refs": [
+        "o1"
+      ],
+      "reason": "第 1 句明确提到处于试点阶段。"
+    }
+  ]
+}

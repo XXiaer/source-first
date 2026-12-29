@@ -1,17 +1,10 @@
 # 环境与凭据配置指南
 
-`source-first` 的全部脚本仅使用 Python `>=3.8` 标准库、默认严格只读运行，**不写入本地配置文件，也不读取任何凭据文件**。以下环境变量均为可选配置，但配置后可显著减少限流并提升 API 礼貌池稳定性。
+核心脚本仅使用 Python 3.8+ 标准库，读取显式输入并写入标准输出。以下环境变量可选。增强组件的配置写入和可选的本地状态库另见组件说明。公开信息优先匿名访问。凭据只供指定接口使用，不把令牌、私有材料或内部地址放入联网核验参数。
 
-## 1. GitHub Token（强烈建议配置，用于开源仓库线）
+## 1. GitHub
 
-未认证时 GitHub 搜索接口限流 10 次/分钟、仓库目录接口仅 60 次/小时，共享出口 IP 下极易触发 403/429。
-
-- **申请入口**：GitHub → `Settings` → `Developer settings` → `Personal access tokens` → `Tokens (classic)` 或 `Fine-grained tokens`
-- **最小权限**：仅勾选公开仓库只读权限（`public_repo` 只读，无需写权限或管理员权限）
-- **配置方式**（仅设为环境变量，切勿写入代码或仓库）：
-  - PowerShell：`$env:GITHUB_TOKEN = "ghp_你的Token"`
-  - Bash / Zsh：`export GITHUB_TOKEN="ghp_你的Token"`
-- **轮换与撤销**：在 GitHub Token 设置页随时可点击 `Regenerate` 或 `Revoke`。
+匿名查询受到限流时，可使用宿主已配置且获准的 `GITHUB_TOKEN`。公开仓库只需读取权限。不要为了排查限流而开启写权限、授予全部仓库访问权或把凭据写入代码。
 
 ## 2. OpenAlex API Key（可选，用于文献线）
 
@@ -73,3 +66,9 @@ python "$skillDir\scripts\audit_output.py" --draft "$draftPath" --evidence "$evA
 ```bash
 python3 "$SKILL_DIR/scripts/audit_output.py" --draft - --evidence "$EV1" --level L3 --json < "$DRAFT"
 ```
+
+## 8. 新版检查
+
+结构化输入见 [陈述协议](claims.md)。审计器默认只读取草稿和明确提供的材料。联网补查需核对待查内容是否允许外发。`--timeout` 对网络操作生效，不是整个批次的时限。核验时间不足时请停止并保留已完成的结果。
+
+发布包请按同一版本使用，启用增强组件时不要覆盖已有项目配置。核心包可独立运行，宿主能否自动加载、执行脚本或触发返修需按客户端验证。

@@ -1,0 +1,40 @@
+{
+  "schema_version": "4.0",
+  "run_id": "demo",
+  "turn_id": "t1",
+  "phase": "deliver",
+  "project": "demo",
+  "draft_revision": "2db7697b4c61f36adfd2b6b976e7a139020eeb2d6eb73e3452bac35cbf6fa08b",
+  "nodes": [
+    {
+      "id": "material",
+      "kind": "evidence",
+      "subject": "stage",
+      "origin": "example",
+      "location": "p1",
+      "status": "verified",
+      "value": "试点"
+    },
+    {
+      "id": "stage",
+      "kind": "decision",
+      "depends_on": [
+        "material"
+      ],
+      "subject": "stage",
+      "state": "supported",
+      "value": "试点"
+    },
+    {
+      "id": "report",
+      "kind": "requirement",
+      "state": "fulfilled",
+      "depends_on": [
+        "stage"
+      ]
+    }
+  ],
+  "required": [
+    "report"
+  ]
+}

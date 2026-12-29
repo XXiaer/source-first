@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "source-first claims",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "turn_id",
+    "draft_revision",
+    "claims",
+    "observations",
+    "required"
+  ],
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "3.0",
+        "4.0"
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+    },
+    "turn_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+    },
+    "draft_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim_id",
+          "subject",
+          "predicate",
+          "kind",
+          "span",
+          "evidence_refs"
+        ],
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+          },
+          "subject": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "predicate": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "kind": {
+            "enum": [
+              "fact",
+              "quote",
+              "calculation",
+              "execution",
+              "field",
+              "inference",
+              "lookup_failure"
+            ]
+          },
+          "span": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operands": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "decimal_places": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "observation_id",
+          "origin",
+          "location",
+          "observed_at",
+          "outcome"
+        ],
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+          },
+          "origin": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "location": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outcome": {
+            "enum": [
+              "verified",
+              "not_found",
+              "source_failed",
+              "ambiguous",
+              "blocked"
+            ]
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "text": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "evidence_id": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "required": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "author_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+    },
+    "used_repairs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cancelled": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    }
+  }
+}

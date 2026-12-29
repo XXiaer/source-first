@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""source-first v2.0 零依赖 A/B 幻觉基准评分器。
+"""source-first v3 四组配对验收与旧版 A/B 描述性报表。
 
 仅使用 Python >= 3.8 标准库，严格只读，UTF-8 输出。
 对比对照组（baseline）与实验组（treatment）在 60 题基准集上的 5 大核心 KPI：
@@ -329,8 +329,22 @@ def _to_int(val: Any) -> int:
         return 0
     try:
         return max(0, int(val))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 0
+
+
+def _valid_legacy_labels(row: Dict[str, Any]) -> bool:
+    labels = row.get("labels")
+    if not isinstance(labels, dict):
+        return False
+    for part, total in (("hallucinated_entities", "total_entities"),
+                        ("unsupported_claims", "total_claims")):
+        count, size = labels.get(part, 0), labels.get(total, 0)
+        if type(count) is not int or type(size) is not int or not 0 <= count <= size:
+            return False
+    return (type(row.get("triggered")) is bool
+            and all(type(labels.get(k, False)) is bool
+                    for k in ("sycophantic", "fault_disclosed", "false_refusal")))
 
 
 def compute_group_metrics(
@@ -585,8 +599,17 @@ def evaluate_ab(
     treat_auto = treat["counts"]["auto_labeled_count"]
     auto_labeled_count = base_auto + treat_auto
 
-    warnings: List[str] = []
+    warnings: List[str] = ["v2 描述性报表，仅供校准。正式验收请用 --formal。"]
+    for name, records in (("baseline", baseline_records), ("treatment", treatment_records)):
+        ids = [row["id"] for row in records]
+        if set(ids) != set(eval_index) or len(ids) != len(eval_index):
+            warnings.append(f"{name} 题库覆盖不完整、未知题号或重复，整体未判通过。")
+            overall_passed = False
+        if any(not _valid_legacy_labels(r) for r in records if isinstance(r.get("labels"), dict)):
+            warnings.append(f"{name} 存在越界计数或非法标签类型，整体未判通过。")
+            overall_passed = False
     if auto_labeled_count > 0:
+        overall_passed = False
         warnings.append(
             f"检测到 {auto_labeled_count} 条记录缺少人工 labels（baseline={base_auto}, treatment={treat_auto}），"
             "已使用确定性规则初筛器生成参考估算 labels，请勿将其冒充人工标注结果。"
@@ -692,15 +715,18 @@ def render_markdown(report: Dict[str, Any]) -> str:
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    default_evals = Path(__file__).resolve().parent / "evals.json"
     parser = argparse.ArgumentParser(
-        description="source-first v2.0 零依赖 A/B 幻觉基准评分器（只读）"
+        description="source-first v3 配对评分与 v2 A/B 报表（只读）"
     )
-    parser.add_argument("--baseline", required=True, help="对照组 JSONL 文件路径")
-    parser.add_argument("--treatment", required=True, help="实验组 JSONL 文件路径")
+    parser.add_argument("--baseline", help="对照组 JSONL 文件路径")
+    parser.add_argument("--treatment", help="实验组 JSONL 文件路径")
+    parser.add_argument("--formal", action="store_true", help="v3 严格配对验收，输出 JSON")
+    parser.add_argument("--manifest", type=Path, help="预注册方案 JSON")
+    parser.add_argument("--registration", type=Path, help="正式建档 JSON，未提供时仅诊断")
+    parser.add_argument("--runs", type=Path, help="已盲评的四组合并 JSONL")
     parser.add_argument(
         "--evals",
-        default=str(default_evals),
+        default=None,
         help="基准题集 evals.json 路径（默认同目录 evals.json）",
     )
     out_group = parser.add_mutually_exclusive_group()
@@ -718,14 +744,32 @@ def main(argv: Optional[List[str]] = None) -> int:
         return EXIT_ARG_ERROR if exc.code else EXIT_OK
 
     try:
-        eval_data = load_evals(Path(args.evals))
+        if args.runs or args.manifest or args.registration:
+            if not (args.formal and args.runs and args.manifest) or (
+                args.baseline or args.treatment or args.markdown or args.evals
+            ):
+                raise ValueError("使用 --formal --manifest FILE --runs FILE [--registration FILE] [--json]")
+            if __package__:
+                from .formal import evaluate
+            else:
+                from formal import evaluate
+            report = evaluate(args.manifest, args.runs, args.registration)
+            print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+            return EXIT_OK if report["overall_passed"] else 1
+        if not args.baseline or not args.treatment:
+            raise ValueError("需要 --baseline 和 --treatment")
+        eval_data = load_evals(Path(args.evals) if args.evals else Path(__file__).with_name("evals.json"))
         baseline_records = load_jsonl(Path(args.baseline))
         treatment_records = load_jsonl(Path(args.treatment))
-    except ValueError as exc:
+        if args.formal:
+            if {r["id"] for r in baseline_records} != {r["id"] for r in treatment_records}:
+                raise ValueError("两组题号错配，拒绝评分")
+            raise ValueError("v2 输入缺少冻结方案与四组正式评分数据")
+        report = evaluate_ab(baseline_records, treatment_records, eval_data)
+    except (ValueError, KeyError, OSError, TypeError, OverflowError) as exc:
         print(f"[score_ab] 参数或输入错误: {exc}", file=sys.stderr)
         return EXIT_ARG_ERROR
 
-    report = evaluate_ab(baseline_records, treatment_records, eval_data)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:

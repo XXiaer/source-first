@@ -3,112 +3,155 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="先有出处是一项开源 AI Agent Skill，帮助你检索和核验文献、查找可复用的开源项目。">
+  <meta name="description" content="先有出处 source-first 是一项开源 AI Agent 技能，帮助核对事实、追踪多轮记忆、复算数字并确认操作结果。可离线检查，提供六类宿主接入。">
   <meta name="theme-color" content="#101a17">
-  <meta property="og:title" content="先有出处 | source-first">
-  <meta property="og:description" content="写作前核验文献，开发前查找现成实现。">
+  <meta property="og:title" content="先有出处 · source-first">
+  <meta property="og:description" content="切换同一任务的三条记录，看看证据如何改变 AI 的回答。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://xxiaer.github.io/source-first/">
-  <title>先有出处 | source-first</title>
+  <link rel="canonical" href="https://xxiaer.github.io/source-first/">
+  <title>先有出处 · source-first | AI Agent 事实核验技能</title>
   <link rel="icon" href="assets/citation-seal.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4rc1">
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
-  <div class="opening">
-    <header class="wrap header">
-      <a class="brand" href="#main">
-        <img src="assets/citation-seal.svg" width="29" height="29" alt="">
-        <span>source-first</span>
-      </a>
+  <header class="opening">
+    <div class="wrap header">
+      <a class="brand" href="#main"><img src="assets/citation-seal.svg" width="32" height="32" alt="">source-first</a>
       <nav aria-label="页面导航">
-        <a class="nav-details" href="#workflows">如何工作</a>
+        <a class="nav-details" href="#workflows">核验场景</a>
+        <a class="nav-details" href="#results">实测结果</a>
         <a href="#install">安装</a>
         <a href="https://github.com/XXiaer/source-first">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
-    </header>
-    <main id="main">
+    </div>
+  </header>
+  <main id="main">
+    <div class="opening">
       <section class="hero wrap" aria-labelledby="title">
         <div class="hero-copy">
+          <span class="edition">AI AGENT SKILL <span>/</span> 4.0.0-rc.1 预发布</span>
           <h1 id="title">先有出处</h1>
-          <p>一个开源 AI Agent Skill。<br>写作前核验文献，开发前查找现成实现。</p>
+          <p>让 AI 先核对事实，再给出答案。<br>从一句用户确认，到一次部署的最终结果，<br class="wide">每个结论都要有对应的依据。</p>
           <div class="actions">
-            <a class="button" href="#workflows">了解项目 <span aria-hidden="true">↓</span></a>
-            <a class="quiet-link" href="#install">快速开始 <span aria-hidden="true">↗</span></a>
+            <a class="button" href="#install">开始使用 <span aria-hidden="true">↓</span></a>
+            <a class="quiet-link" href="https://github.com/XXiaer/source-first/blob/main/docs/quickstart.md">阅读指南 <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <figure class="seal" aria-hidden="true">
-          <div class="seal-art">
-            <span class="cross cross-tl">+</span><span class="cross cross-tr">+</span>
-            <img src="assets/citation-seal.svg" width="256" height="256" alt="">
-            <span class="cross cross-bl">+</span><span class="cross cross-br">+</span>
-          </div>
-          <figcaption><span>引证方印</span><span>Citation Seal</span></figcaption>
-        </figure>
-      </section>
-      <div class="content">
-        <section class="wrap workflows" id="workflows" aria-labelledby="flows-title">
-          <div class="section-head">
-            <h2 id="flows-title">从哪里找依据？</h2>
-            <p>按任务选择检索路径，让文献与开源项目都有可核验的出处。</p>
-          </div>
-          <div class="workflow-list">
-            <article class="workflow">
-              <div class="workflow-heading">
-                <h3>文献检索与核验</h3>
-                <p>文献综述、开题报告、参考文献核验</p>
-              </div>
-              <div class="workflow-detail">
-                <p>从 Crossref、OpenAlex、arXiv 等索引检索，按 DOI 或标题与年份去重。核对出处后可导出 GB/T 7714、APA 7 或 BibTeX。</p>
-                <details>
-                  <summary>查看提问示例</summary>
-                  <blockquote>帮我找近三年关于检索增强生成的研究，给出每篇的 DOI 和原文链接，并生成 GB/T 7714 引文。</blockquote>
-                </details>
-                <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/study.md">文献线说明 <span aria-hidden="true">↗</span></a>
-              </div>
-            </article>
-            <article class="workflow">
-              <div class="workflow-heading">
-                <h3>项目查重与复用</h3>
-                <p>课设、毕设、竞赛选题</p>
-              </div>
-              <div class="workflow-detail">
-                <p>查找类似的开源实现，结合项目体量、许可证、活跃度与运行文档评估适配度，说明哪些部分能直接用、需要改造或适合参考。</p>
-                <details>
-                  <summary>查看提问示例</summary>
-                  <blockquote>我想做一个 Spring Boot 图书管理系统。帮我查类似仓库，核对启动依赖、许可证以及可复用的模块。</blockquote>
-                </details>
-                <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/project.md">项目线说明 <span aria-hidden="true">↗</span></a>
-              </div>
-            </article>
-          </div>
-        </section>
-        <section class="install" id="install" aria-labelledby="install-title">
-          <div class="wrap install-inner">
-            <div class="install-intro">
-              <h2 id="install-title">装进你的 Agent</h2>
-              <a class="button" href="https://github.com/XXiaer/source-first/releases">获取发行包 <span aria-hidden="true">↗</span></a>
+        <div class="demo">
+          <div class="demo-head"><span>交互示例</span><span>EXPORT / K17</span></div>
+          <h2>“导出的文件可以下载了吗？”</h2>
+          <fieldset>
+            <legend>切换记录，查看对应的回答</legend>
+            <input id="queue" name="event" type="radio" checked><label for="queue">已入队</label>
+            <input id="done" name="event" type="radio"><label for="done">已完成</label>
+            <input id="undo" name="event" type="radio"><label for="undo">已撤回</label>
+            <div class="record" aria-live="polite">
+              <div class="pending"><div class="log"><time>09:41</time> K17 · 队列已受理</div>
+                <p>只能确认任务已入队。还没看到生成结果，暂时无法确认能否下载。</p></div>
+              <div class="success"><div class="log"><time>09:44</time> K17 · 回读成功 · 82 KB</div>
+                <p>可以。K17 已生成 82 KB 的文件，刚才的回读确认它可以下载。</p></div>
+              <div class="reverted"><div class="log"><time>09:47</time> K17 · 文件已移除</div>
+                <p>现在无法下载。文件曾经生成成功，但 09:47 的记录显示它已被移除。</p></div>
             </div>
-            <ol class="steps">
-              <li><strong>获取技能</strong><p>下载 GitHub 发行包或克隆仓库，获得 <code>source-first/</code> 目录。</p></li>
-              <li><strong>放入技能目录</strong><p>将目录放入 Agent 的技能目录，例如项目下的 <code>.agents/skills/</code>。</p></li>
-              <li><strong>向 Agent 提出需求</strong><p>直接提出文献检索、引用核验或选题查重需求即可触发。</p></li>
-            </ol>
-          </div>
-        </section>
+          </fieldset>
+          <div class="demo-foot">模拟记录与示范回答，不会执行真实操作。</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="wrap workflows" id="workflows" aria-labelledby="flows-title">
+      <div class="section-head">
+        <h2 id="flows-title">什么值得再查一步？</h2>
+        <p>只核查会影响结果的前提。信息缺失时，先回答能确认的部分，再指出缺口。展开场景，试试这些提问。</p>
       </div>
-    </main>
-  </div>
+      <div class="workflow-list">
+        <details open>
+          <summary><span>01</span>对话与记忆</summary>
+          <div class="detail">
+            <blockquote>“我只确认了 PDF，文件名是你上次建议的。最后定了什么？”</blockquote>
+            <p>区分用户决定与助手提议，回看撤销和变更。这里能确定格式，文件名还需确认。</p>
+            <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/task.md">多轮任务检查 ↗</a>
+          </div>
+        </details>
+        <details>
+          <summary><span>02</span>材料与数据</summary>
+          <div class="detail">
+            <blockquote>“试点的 20 家客户里有 5 家采用，可以说全国采用率是 25% 吗？”</blockquote>
+            <p>试点采用率是 25%。缺少全国样本依据，结论应限定在这 20 家客户中。截图和转写同样只能支持可见内容。</p>
+            <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/adapters/facts-and-math.md">推理与复算 ↗</a>
+          </div>
+        </details>
+        <details>
+          <summary><span>03</span>代码与开源项目</summary>
+          <div class="detail">
+            <blockquote>“这个依赖在我们锁定的版本里，真的提供这个方法吗？”</blockquote>
+            <p>从锁文件确认实际版本，对照对应版本的定义和调用位置。包存在只能确认包名，不能证明某个 API 可用。</p>
+            <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/adapters/packages-and-code.md">包与代码 ↗</a>
+            <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/adapters/oss-repo.md">开源仓库 ↗</a>
+          </div>
+        </details>
+        <details>
+          <summary><span>04</span>论文与公开信息</summary>
+          <div class="detail">
+            <blockquote>“能从这条 DOI 确认论文题目和实验提升幅度吗？”</blockquote>
+            <p>用题录核对标题、作者和年份。具体提升幅度需要原文、对照指标和表格位置，不能从题名推测。</p>
+            <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/adapters/academic.md">文献核验 ↗</a>
+            <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/adapters/web-facts.md">网页核验 ↗</a>
+          </div>
+        </details>
+        <details>
+          <summary><span>05</span>工具操作与交付</summary>
+          <div class="detail">
+            <blockquote>“提交后超时了，直接重试一次吧？”</blockquote>
+            <p>先用原任务号只读查询。超时可能发生在受理之后，重复提交可能导致重复执行。回读时还要核对目标、版本和最新状态。</p>
+            <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/references/adapters/execution.md">操作状态 ↗</a>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section class="wrap results" id="results" aria-labelledby="results-title">
+      <div>
+        <h2 id="results-title">这版表现如何？</h2>
+        <p>两种 Qwen2.5 小模型各回答 22 题。直接加载 v4 全文后，错误更多，完整回答更少。尚未证明通用降幅，建议先在自己的任务上小范围验证。</p>
+        <a class="text-link" href="https://github.com/XXiaer/source-first/blob/main/docs/results.md">查看五组对照和局限 ↗</a>
+      </div>
+      <table>
+        <caption>核心文本预试 · 两种模型合计</caption>
+        <thead><tr><th scope="col">指标</th><th scope="col">原生</th><th scope="col">v4</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">含关键错误或无依据断言</th><td>18/44</td><td>21/44</td></tr>
+          <tr><th scope="row">可答题完整答对</th><td>11/22</td><td>7/22</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="install" id="install" aria-labelledby="install-title">
+      <div class="wrap install-inner">
+        <div class="install-intro">
+          <h2 id="install-title">装进你的 Agent</h2>
+          <p>4.0.0-rc.1 预发布 · MIT 开源</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/XXiaer/source-first/releases/download/v4.0.0-rc.1/source-first-4.0.0-rc.1.zip">下载核心包 ↓</a>
+            <a class="quiet-link" href="https://github.com/XXiaer/source-first/releases/tag/v4.0.0-rc.1">增强包与校验值 ↗</a>
+          </div>
+        </div>
+        <ol class="steps">
+          <li><strong>解压核心包</strong><p>将整个 <code>source-first/</code> 目录放入宿主支持的技能目录。升级前先备份，避免同时加载两个版本。</p></li>
+          <li><strong>开启新会话</strong><p>显式指定 source-first，试问上面的 K17 示例。可选的离线检查脚本使用 Python 3.8+ 标准库。</p></li>
+          <li><strong>按需启用增强组件</strong><p>需要事件提醒时，查阅<a href="https://github.com/XXiaer/source-first/blob/main/integrations/README.md">六端接入与实测范围</a>，先预览配置。自动触发由宿主决定。</p></li>
+        </ol>
+      </div>
+    </section>
+  </main>
   <footer class="footer">
     <div class="wrap footer-inner">
-      <a class="brand" href="#main">
-        <img src="assets/citation-seal.svg" width="25" height="25" alt="">
-        <span>source-first</span>
-      </a>
+      <a class="brand" href="#main"><img src="assets/citation-seal.svg" width="25" height="25" alt="">source-first</a>
       <nav aria-label="项目资源">
         <a href="assets/source-first-qr.png" download>下载二维码</a>
-        <a href="https://github.com/XXiaer/source-first/blob/main/LICENSE">MIT 许可证</a>
-        <a href="https://github.com/XXiaer/source-first">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/XXiaer/source-first/blob/main/README.en.md" lang="en">English</a>
+        <a href="https://github.com/XXiaer/source-first/blob/main/LICENSE">MIT 许可</a>
+        <a href="https://github.com/XXiaer/source-first">GitHub ↗</a>
       </nav>
     </div>
   </footer>

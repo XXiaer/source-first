@@ -13,7 +13,7 @@ cd ..
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-- `app.jsx` 维护页面、示例、实测数字与跳转地址。版本变化时同步 [预试数据](https://github.com/XXiaer/source-first/blob/main/docs/pilot-summary.json) 和下载链接。
+- `app.jsx` 维护页面、示例、实测数字与跳转地址。版本变化时同步 [独立复现](https://github.com/XXiaer/source-first/blob/main/docs/replication.md)、[成对任务和模型补测](https://github.com/XXiaer/source-first/blob/main/docs/paired-delivery.md)和下载链接。将主分支 docs/experiment-view.html 原样复制为站点根目录 comparison.html。
 - `folio.js` 逐帧投影 46 张曲面纸页。沿宽度积分切线，封面印刷与纸面共用坐标。`motion.js` 编排滚动、入场和退场，`../style.css` 管理布局与微交互。
 - `layout.html` 和 `server.jsx` 生成首页。提交时包含构建后的 `index.html`、`assets/app.js` 和字体、图像、许可。不要提交依赖目录和临时截图。
 - 字体使用本地 Public Sans 和 Noto Serif SC 子集。修改标题时检查新增字符和回退字体。字体及组件许可见 `../assets` 中的 OFL 文件、react-bits-LICENSE.txt 和 notices.txt。

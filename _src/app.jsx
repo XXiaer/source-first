@@ -12,8 +12,8 @@ if (client) gsap.registerPlugin(useGSAP, ScrollTrigger);
 const Motion = createContext(false);
 const repo = "https://github.com/XXiaer/source-first";
 const manual = repo + "/blob/main/";
-const release = repo + "/releases/tag/v4.0.0-rc.1";
-const pkg = repo + "/releases/download/v4.0.0-rc.1/source-first-4.0.0-rc.1.zip";
+const release = repo + "/releases/tag/v4.2.0-rc.2";
+const pkg = repo + "/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2-delivery.zip";
 const href = (x) =>
   x.startsWith("https:") || x.startsWith("#") ? x : manual + x;
 function Icon({ type = "arrow", size = 20 }) {
@@ -343,7 +343,7 @@ function Hero() {
           向下滚动
         </a>
         <a href={release}>
-          4.0.0-rc.1 <span>预发布</span>
+          4.2.0-rc.2 <span>预发布</span>
         </a>
       </div>
     </section>
@@ -724,10 +724,18 @@ function Risk() {
     </section>
   );
 }
+// Per condition, errors A/T, complete A/T. See docs/replication.md and docs/paired-delivery.md.
 const results = [
-  [44, 18, 21, 22, 11, 7],
-  [22, 7, 6, 11, 4, 1],
-  [22, 11, 15, 11, 7, 6],
+  [240, 9, 3, 231, 237],
+  [192, 8, 4, 184, 187],
+  [320, 184, 194, 61, 57],
+  [160, 121, 111, 20, 28],
+];
+const findings = [
+  "240 道新题中，含错回答从 9 份降到 3 份，完整正确从 231 份增至 237 份。改善主要来自信息不全的任务。",
+  "96 对任务只改变一处关键证据。两题都答对的从 89 对增至 91 对，差异仍可能来自样本波动。",
+  "两款 Qwen2.5 小模型各答 160 道旧题。使用入口 T 后，含错回答多了 10 份，完整正确少了 4 份。",
+  "LFM2.5 1.2B 补测 160 道旧题。含错回答少了 10 份，完整正确多了 8 份。旧题仅供诊断。",
 ];
 function Count({ value, total }) {
   const ref = useRef(),
@@ -768,23 +776,22 @@ function Results() {
             <Letters text="效果如何？" />
           </h2>
           <p>
-            两种 Qwen2.5 小模型各答 22 题。合计来看，加载 v4
-            全文后错误增多，完整答对的题数减少。
-            <b>目前尚未证明能普遍降低幻觉率。</b>
+            {findings[i]}
           </p>
         </div>
         <div className="filter">
           <Choices
-            name="选择模型"
-            labels={["合计", "0.5B", "1.5B"]}
+            name="选择对照试验"
+            labels={["独立复现", "成对任务", "Qwen", "LFM"]}
             index={i}
             setIndex={choose}
           />
         </div>
       </div>
       <div className="plots pair" aria-live="polite" aria-atomic="true">
-        {["含关键错误或无依据断言", "可答题完整答对"].map((k, p) => {
-          const [n, a, b] = results[i].slice(3 * p);
+        {["含关键错误或无依据断言", "完整正确交付"].map((k, p) => {
+          const [n, h0, h1, o0, o1] = results[i];
+          const [a, b] = p ? [o0, o1] : [h0, h1];
           return (
             <div className="plot" key={k}>
               <h3>
@@ -792,7 +799,7 @@ function Results() {
               </h3>
               {[a, b].map((m, j) => (
                 <div className="bar" key={j}>
-                  <span>{j ? "v4" : "原生"}</span>
+                  <span>{j ? "入口 T" : "原生"}</span>
                   <div>
                     <i style={{ "--v": m / n }} />
                   </div>
@@ -804,8 +811,9 @@ function Results() {
         })}
       </div>
       <div className="footnote">
-        <p>本地文本预试，无联网与工具反馈。以上结果仅适用于这组样本。</p>
-        <Link to="docs/results.md">五组对照及局限</Link>
+        <p>4.2 RC2 · 每题每组只答一次，未调用其他模型复核。结果仅适用于该组样本。</p>
+        <a className="link" href="comparison.html">交互对照图 ↗</a>
+        <Link to={i === 0 ? "docs/replication.md" : "docs/paired-delivery.md"}>实测报告与局限</Link>
       </div>
     </section>
   );
@@ -883,12 +891,12 @@ function Install() {
           <h2 className="title" aria-label="开始使用">
             <Letters text="开始使用" />
           </h2>
-          <p>4.0.0-rc.1 预发布 · MIT 开源</p>
+          <p>4.2.0-rc.2 预发布 · MIT 开源</p>
           <div className="actions">
             <CTA to={pkg} icon="download">
-              下载核心包
+              下载入口 T
             </CTA>
-            <Link to={release}>增强包与校验值</Link>
+            <Link to={release}>全部版本与校验值</Link>
           </div>
         </div>
         <div className="how">

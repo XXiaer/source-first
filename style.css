@@ -1803,3 +1803,15 @@ footer nav {
 .motion .idle .track button[aria-pressed="true"] i:after {
   animation-play-state: paused;
 }
+
+/* RC2 comparison: reserve room for three-digit counts at phone widths. */
+.results .filter .choices { width: min(100%, 420px); }
+.results .bar { grid-template-columns: 3.4em minmax(0, 1fr) 112px; }
+.results .bar strong { white-space: nowrap; }
+.results .title + p { min-height: 5.1em; }
+.results .footnote p { flex: 1 1 440px; }
+@media (max-width: 900px) {
+  .results .bar { grid-template-columns: 3.2em minmax(0, 1fr) 91px; gap: 8px; }
+  .results .bar strong { font-size: 21px; }
+  .results .choices button { font-size: 13px; padding-inline: 0; }
+}

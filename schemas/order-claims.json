@@ -1,0 +1,68 @@
+{
+  "schema_version": "4.0",
+  "run_id": "invoice",
+  "turn_id": "demo",
+  "draft_revision": "44b94d0643a7a55ad51e269f5c2272ef101f2983f1977bb91275232ddf49077f",
+  "required": [
+    "total"
+  ],
+  "observations": [
+    {
+      "observation_id": "order",
+      "origin": "material",
+      "location": "订单明细",
+      "observed_at": "2026-12-01T00:00:00Z",
+      "text": "订了4本画册，每本18元。整单运费9元，没有其他费用。",
+      "outcome": "verified"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "total",
+      "kind": "calculation",
+      "span": [
+        0,
+        10
+      ],
+      "subject": "画册订单",
+      "predicate": "含运费应付金额",
+      "evidence_refs": [
+        "order"
+      ],
+      "value": "81",
+      "unit": "元",
+      "steps": [
+        {
+          "operation": "product",
+          "unit": "元",
+          "inputs": [
+            {
+              "ref": "order",
+              "value": "4",
+              "unit": "本"
+            },
+            {
+              "ref": "order",
+              "value": "18",
+              "unit": "元"
+            }
+          ]
+        },
+        {
+          "operation": "sum",
+          "unit": "元",
+          "inputs": [
+            {
+              "step": 0
+            },
+            {
+              "ref": "order",
+              "value": "9",
+              "unit": "元"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

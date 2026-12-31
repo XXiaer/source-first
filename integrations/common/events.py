@@ -6,21 +6,26 @@ import re
 import sqlite3
 
 REMINDER = (
-    "[source-first] Use existing context first. Only ask a focused question when a "
-    "missing detail changes the result or risk. Continue independent work. Before "
-    "side effects check authorization, target and success criteria. Verify target "
-    "state read-only before claiming success. A receipt alone is pending. Never "
-    "repeat an action just to verify it."
+    "[source-first] Check premises and answer all supported parts. Only ask about consequential gaps. "
+    "Check authorization and target. To avoid duplicate effects, inspect prior attempts before repeating. Verify success from results."
 )
 
-# No raw input, filenames, URLs or user-provided instructions in injected context.
+# Never echo prompt, paths, transcripts, tool output or model-generated instructions.
 SIGNALS = (
-    ("reference", re.compile(r"上面|之前|之前的|那个|这个|它|给他|给她|附件|\b(it|that|them|attached)\b", re.I),
-     "Resolve ambiguous references from accessible material. Never invent missing content."),
+    ("reference", re.compile(r"上面|之前|那个|这个|它|给他|给她|附件|\b(it|that|them|attached)\b", re.I),
+     "Resolve references from accessible context."),
     ("effect", re.compile(r"发送|发给|部署|上线|删除|提交|发布|付款|转账|\b(send|deploy|delete|publish|pay|push)\b", re.I),
-     "Verify the exact recipient or environment and scope. A request for a draft or plan grants no execution rights."),
+     "Check recipient, environment and scope. Drafts are not consent."),
     ("retry", re.compile(r"重试|重新|再发|再来|超时|任务号|\b(retry|again|timeout|timed out)\b", re.I),
-     "Check prior attempts and receipts first. If the outcome is unknown, report it and avoid duplicate effects."),
+     "Inspect prior attempts before retrying. Unknown does not mean failed."),
+    ("material", re.compile(r"材料|原文|纪要|记录|摘要|文档|转写|截图|报表|引语|逐字|附件|\b(?:transcript|document|excerpt|quote|minutes|summarize)\b", re.I),
+     "Report known items and name each missing one. Preserve conditions and negation."),
+    ("quantity", re.compile(r"多少|金额|增长|下降|比例|占比|计算|合计|均值|单价|总额|同比|环比|百分点|\b(?:calculate|total|ratio|percent|average|margin)\b", re.I),
+     "Recompute from matched fields, dates and units. Check the denominator."),
+    ("memory", re.compile(r"记得|上次|之前|确认过|照旧|原来|当时|偏好|建议过|\b(?:last time|previously|remember|i confirm|my preference)\b", re.I),
+     "Check speaker and latest user confirmation. Suggestions do not establish consent."),
+    ("outcome", re.compile(r"已(?:经)?(?:导出|完成|发送|发布|提交|部署)|结果|生成了吗|上线|回滚|入队|受理|成功了吗|任务号|\b(?:completed|delivered|deployed|succeeded|queued|receipt|export)\b", re.I),
+     "Check latest readback for the same target. A receipt only confirms submission."),
 )
 
 

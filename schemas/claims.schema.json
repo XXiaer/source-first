@@ -101,6 +101,171 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 12
+          },
+          "operand_units": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z%\\u4e00-\\u9fff/²³]{1,16}$"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "operand_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "required": [
+                "operation",
+                "unit",
+                "inputs"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "operation": {
+                  "enum": [
+                    "sum",
+                    "difference",
+                    "ratio",
+                    "ratio_percent",
+                    "growth_percent",
+                    "percentage_points",
+                    "product",
+                    "convert"
+                  ]
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z%\\u4e00-\\u9fff/²³]{1,16}$"
+                },
+                "inputs": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "ref",
+                          "value",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "ref": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+                          },
+                          "value": {
+                            "type": "string",
+                            "pattern": "^-?[0-9]{1,24}(?:\\.[0-9]{1,12})?$"
+                          },
+                          "unit": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z%\\u4e00-\\u9fff/²³]{1,16}$"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "step"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "step": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 10
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "minItems": 1,
+                  "maxItems": 2
+                }
+              },
+              "if": {
+                "properties": {
+                  "operation": {
+                    "const": "convert"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "inputs": {
+                    "maxItems": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "inputs": {
+                    "minItems": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "if": {
+          "required": [
+            "steps"
+          ]
+        },
+        "then": {
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "kind": {
+              "const": "calculation"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^-?[0-9]{1,24}(?:\\.[0-9]{1,12})?$"
+            },
+            "unit": {
+              "type": "string",
+              "pattern": "^[A-Za-z%\\u4e00-\\u9fff/²³]{1,16}$"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "operation"
+                ]
+              },
+              {
+                "required": [
+                  "operands"
+                ]
+              },
+              {
+                "required": [
+                  "operand_units"
+                ]
+              },
+              {
+                "required": [
+                  "operand_refs"
+                ]
+              }
+            ]
           }
         }
       },

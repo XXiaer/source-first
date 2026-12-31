@@ -1,0 +1,20 @@
+{
+  "run_id": "r42",
+  "turn_id": "turn1",
+  "fields": [
+    "人物",
+    "数量",
+    "物品"
+  ],
+  "records": [
+    {
+      "id": "m1",
+      "text": "Ro: If rain holds, I can lend six lamps."
+    },
+    {
+      "id": "m2",
+      "text": "Roe: I gave four."
+    }
+  ],
+  "shared": []
+}

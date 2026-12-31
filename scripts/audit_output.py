@@ -164,10 +164,10 @@ _BARE_REPO_RE = re.compile(
 )
 
 # 安装指令抽取
-_PIP_INSTALL_RE = re.compile(r"\b(?:python\d?\s+-m\s+)?pip3?\s+install\s+([^\r\n;&|]+)", re.IGNORECASE)
-_NPM_INSTALL_RE = re.compile(r"\bnpm\s+(?:install|i|add)\s+([^\r\n;&|]+)", re.IGNORECASE)
-_CARGO_ADD_RE = re.compile(r"\bcargo\s+add\s+([^\r\n;&|]+)", re.IGNORECASE)
-_GO_GET_RE = re.compile(r"\bgo\s+get\s+([^\r\n;&|]+)", re.IGNORECASE)
+_PIP_INSTALL_RE = re.compile(r"\b(?:python\d?\s+-m\s+)?pip3?\s+install\s+([^\r\n;&|`。；，！？）》”’]+)", re.IGNORECASE)
+_NPM_INSTALL_RE = re.compile(r"\bnpm\s+(?:install|i|add)\s+([^\r\n;&|`。；，！？）》”’]+)", re.IGNORECASE)
+_CARGO_ADD_RE = re.compile(r"\bcargo\s+add\s+([^\r\n;&|`。；，！？）》”’]+)", re.IGNORECASE)
+_GO_GET_RE = re.compile(r"\bgo\s+get\s+([^\r\n;&|`。；，！？）》”’]+)", re.IGNORECASE)
 _MVN_ARTIFACT_RE = re.compile(
     r"-Dartifact=([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+(?::[A-Za-z0-9_.-]+)?)", re.IGNORECASE
 )
@@ -304,7 +304,17 @@ def _normalize_pkg_name(ecosystem: str, name: str) -> str:
     raw = (name or "").strip()
     if eco == "pypi":
         return _PEP503_RE.sub("-", raw).lower()
-    return raw.lower()
+    return raw if eco in ("go", "maven") else raw.lower()
+
+
+def _package_identity(text, eco):
+    if eco == "pypi" and "==" in text:
+        name, version = text.split("==", 1)
+    elif "@" in text[1:]:
+        name, version = text.rsplit("@", 1)
+    else:
+        name, version = text, ""
+    return _normalize_pkg_name(eco, name), version.strip()
 
 
 def _normalize_arxiv_id(raw: str) -> str:
@@ -318,6 +328,20 @@ def _normalize_arxiv_id(raw: str) -> str:
 
 def _strip_arxiv_version(arxiv_id: str) -> str:
     return re.sub(r"v\d+$", "", arxiv_id, flags=re.IGNORECASE)
+
+
+def _arxiv_from_url(url: str) -> str:
+    try:
+        parts = urllib.parse.urlsplit(url.strip())
+    except ValueError:
+        return ""
+    if parts.hostname not in ("arxiv.org", "www.arxiv.org", "export.arxiv.org"):
+        return ""
+    match = re.fullmatch(r"/(?:abs|pdf)/([^/]+(?:/[^/]+)?)/?", parts.path, re.I)
+    if not match:
+        return ""
+    aid = _normalize_arxiv_id(match[1])
+    return aid if _ARXIV_PREFIX_RE.fullmatch("arxiv:"+aid) else ""
 
 
 def _extract_github_owner_repo(url: str) -> str:
@@ -507,10 +531,8 @@ class EvidenceIndex:
                 aid = _normalize_arxiv_id(eid[len("paper:arxiv:"):])
             elif _ARXIV_PREFIX_RE.search(locator):
                 aid = _normalize_arxiv_id(locator)
-            elif "arxiv.org/" in canonical_url.lower():
-                m = re.search(r"arxiv\.org/(?:abs|pdf)/([^\s/?#]+)", canonical_url, re.IGNORECASE)
-                if m:
-                    aid = _normalize_arxiv_id(m.group(1))
+            else:
+                aid = _arxiv_from_url(canonical_url)
             if aid:
                 self.record_by_arxiv[aid] = rec
                 self.record_by_arxiv[_strip_arxiv_version(aid)] = rec
@@ -535,32 +557,22 @@ class EvidenceIndex:
                     self.verified_repos.add(repo_key)
 
         if etype == "package":
-            eco = str(raw_ref.get("ecosystem") or source or "").strip().lower()
-            pkg_name = ""
-            pkg_ver = ""
-            if eid.startswith("pkg:"):
-                parts = eid.split(":", 2)
-                if len(parts) == 3:
-                    eco = eco or parts[1].strip().lower()
-                    tail = parts[2]
-                    if "@" in tail and not (tail.startswith("@") and tail.count("@") == 1):
-                        at_idx = tail.rfind("@", 1)
-                        pkg_name, pkg_ver = tail[:at_idx], tail[at_idx + 1:]
-                    else:
-                        pkg_name = tail
-            if not pkg_name and locator:
-                if "@" in locator and not (locator.startswith("@") and locator.count("@") == 1):
-                    at_idx = locator.rfind("@", 1)
-                    pkg_name, pkg_ver = locator[:at_idx], locator[at_idx + 1:]
-                else:
-                    pkg_name = locator
-            norm_name = _normalize_pkg_name(eco, pkg_name)
-            if eco and norm_name and status == "verified":
+            parts = eid.split(":", 2) if eid.startswith("pkg:") else []
+            id_eco = parts[1].strip().lower() if len(parts) == 3 else ""
+            eco = str(raw_ref.get("ecosystem") or id_eco or source).strip().lower()
+            id_name, id_ver = _package_identity(parts[2], eco) if id_eco else ("", "")
+            loc_name, loc_ver = _package_identity(locator, eco)
+            norm_name = id_name or loc_name
+            ecosystems = {e for e in (eco, id_eco, source) if e in ("pypi", "crates", "npm", "go", "maven")}
+            same_package = not id_name or not loc_name or id_name == loc_name
+            if eco and norm_name and status == "verified" and same_package and len(ecosystems) <= 1:
                 self.verified_packages.add((eco, norm_name))
-                version = str(rec.get("version_or_date") or pkg_ver).strip()
-                requested = str(raw_ref.get("requested_version") or "").strip()
-                if (version and raw_ref.get("version_exists") is not False
-                        and (not requested or requested == version)):
+                # Never substitute a query, an evidence ID or a "latest" field for an observed version.
+                version = str(rec.get("version_or_date") or "").strip()
+                requested = raw_ref.get("requested_version")
+                if (version and raw_ref.get("version_exists", True) is True
+                        and requested in (None, "", version) and id_ver in ("", version)
+                        and loc_ver in ("", version)):
                     self.verified_package_versions.add((eco, norm_name, version))
 
         for u_cand in (canonical_url, locator if locator.lower().startswith(("http://", "https://")) else ""):
@@ -672,7 +684,7 @@ class EvidenceIndex:
 
     def is_arxiv_verified(self, arxiv_id: str) -> bool:
         norm = _normalize_arxiv_id(arxiv_id)
-        return norm in self.verified_arxiv or _strip_arxiv_version(norm) in self.verified_arxiv
+        return norm in self.verified_arxiv
 
     def is_url_verified(self, url: str) -> bool:
         uk = _evidence.normalize_url_key(url)
@@ -741,7 +753,7 @@ def _extract_install_packages(line: str) -> list[dict[str, Any]]:
                 continue
             if cleaned.startswith(("http://", "https://", "git+", "file:")):
                 continue
-            out.append(cleaned)
+            out.append(cleaned.rstrip(".,)"))
         return out
 
     # pip install
@@ -971,10 +983,9 @@ def _extract_entities_from_draft(lines: list[str], fenced_mask: list[bool]) -> l
                     )
                 continue
 
-            if host in ("arxiv.org", "www.arxiv.org"):
-                am = re.search(r"arxiv\.org/(?:abs|pdf)/([^\s/?#]+)", raw_url, re.IGNORECASE)
-                if am:
-                    aid = _normalize_arxiv_id(am.group(1))
+            if host in ("arxiv.org", "www.arxiv.org", "export.arxiv.org"):
+                aid = _arxiv_from_url(raw_url)
+                if aid:
                     entities.append(
                         {
                             "kind": "arxiv",
@@ -1130,22 +1141,23 @@ def _live_check_entity(ent: dict[str, Any]) -> tuple[str, str]:
             return "source_failed", _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
         if results:
             return "verified", "live lookup_by_doi 命中"
-        if len(errors) < 2:
+        if not errors:
             return "not_found", "live lookup_by_doi 返回 404/未命中"
         return "source_failed", "; ".join(f"{s}:{e}" for s, e in errors)
 
     if kind == "arxiv":
         lookup_mod = _import_sibling("lookup")
-        target = _strip_arxiv_version(_normalize_arxiv_id(ent["entity"]))
+        target = _normalize_arxiv_id(ent["entity"])
         try:
             rows = lookup_mod.query_arxiv(f"id:{target}", 1, False)
         except Exception as exc:
             return "source_failed", _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
         for r in rows or []:
-            rid = _strip_arxiv_version(_normalize_arxiv_id(str(r.get("id") or "")))
-            rurl = str(r.get("url") or "").lower()
-            if rid == target or target in rurl:
+            rid = _normalize_arxiv_id(str(r.get("id") or "")) or _arxiv_from_url(str(r.get("url") or ""))
+            if target in (rid, _strip_arxiv_version(rid)):
                 return "verified", "live query_arxiv 命中"
+            if _strip_arxiv_version(rid) == _strip_arxiv_version(target):
+                return "ambiguous", "找到同一编号，指定版本未核实"
         return "not_found", "live query_arxiv 未命中"
 
     if kind == "url":
@@ -1168,7 +1180,9 @@ def _live_check_entity(ent: dict[str, Any]) -> tuple[str, str]:
         except Exception as exc:
             return "source_failed", _evidence.sanitize_secret_text(f"{type(exc).__name__}: {exc}")
         if items:
-            return "verified", "live inspect_single_repo 命中"
+            if any(str(r.get("full_name") or "").lower() == ent["entity"].lower() for r in items):
+                return "verified", "live inspect_single_repo 命中"
+            return "ambiguous", "返回的仓库与目标不一致"
         return "not_found", "live inspect_single_repo 返回 404"
 
     if kind == "package":
@@ -1185,6 +1199,11 @@ def _live_check_entity(ent: dict[str, Any]) -> tuple[str, str]:
         if not records:
             return "source_failed", "lookup_packages 返回空"
         st = str(records[0].get("status") or "source_failed")
+        if st == "verified":
+            local = EvidenceIndex()
+            local.add_record(records[0])
+            if not local.is_package_verified(eco, name, ver):
+                return "ambiguous", "返回的包名、生态或版本不匹配"
         return st, f"live pkg_lookup status={st}"
 
     return "source_failed", f"未知实体类型: {kind}"
@@ -1456,7 +1475,7 @@ def _find_evidence_for_sentence(
                 _add(idx.record_by_doi.get(_evidence.normalize_doi(raw_u)))
         for am in _ARXIV_PREFIX_RE.finditer(txt):
             aid = _normalize_arxiv_id(am.group(1))
-            _add(idx.record_by_arxiv.get(aid) or idx.record_by_arxiv.get(_strip_arxiv_version(aid)))
+            _add(idx.record_by_arxiv.get(aid))
 
     _scan_text(sentence)
     for cm in _CITE_SINGLE_RE.finditer(sentence):
@@ -1825,6 +1844,8 @@ def audit_draft(
     claims: dict | None = None,
     review: dict | None = None,
     task: dict | None = None,
+    materials: dict | None = None,
+    coverage: dict | None = None,
 ) -> dict[str, Any]:
     """Keep legacy static gates distinct from the opt-in delivery decision."""
     requested_level = level
@@ -1840,6 +1861,32 @@ def audit_draft(
     if not isinstance(max_live, int) or max_live < MIN_MAX_LIVE or max_live > MAX_MAX_LIVE:
         raise ValueError(f"--max-live 必须在 {MIN_MAX_LIVE}-{MAX_MAX_LIVE} 范围内")
 
+    # A material packet is a closed, explicitly supplied context. It cannot
+    # grant permission for live lookups or authenticate host/tool observations.
+    supplied = []
+    context = None
+    coverage_result = None
+    if coverage is not None and materials is None:
+        raise ValueError("--coverage requires --materials")
+    if materials is not None:
+        if live_check or level == "L1" or (evidence_index is not None and evidence_index.records):
+            raise ValueError("--materials requires L2+ offline checks without external evidence")
+        handoff = _import_sibling("prepare_review").prepare(materials)
+        for other in (task, claims):
+            if other is not None and (not isinstance(other, dict) or any(
+                    other.get(k) != materials[k] for k in ("run_id", "turn_id"))):
+                raise ValueError("Material run_id/turn_id mismatch")
+        by_id = {m["id"]: m["text"] for m in materials["materials"]}
+        if claims is not None:
+            for obs in _import_sibling("_claims").rows(claims, "observations"):
+                key = _import_sibling("_claims").identifier(obs, "observation_id")
+                if key not in by_id or obs.get("text") != by_id[key] or "evidence_id" in obs:
+                    raise ValueError("Material observation missing, external or changed")
+        else:
+            supplied = [dict(status="verified", evidence_scope="excerpt", excerpt=t,
+                             entity_type="material") for t in by_id.values()]
+        context = dict(count=len(by_id), packet_id=handoff["packet_id"])
+        coverage_result = _import_sibling("coverage_check").check(draft_text, handoff, coverage, claims)
     idx = evidence_index if evidence_index is not None else EvidenceIndex()
     lines = draft_text.splitlines()
     fenced_mask = _compute_fenced_mask(lines)
@@ -1870,15 +1917,20 @@ def audit_draft(
             records = _find_evidence_for_sentence(line, refs, idx)
             for rule, target, status, message in checks.checks(
                 line, fenced_mask[i], records, idx, workspace, lambda: _import_sibling("local_verify"),
-                structured=claims is not None
+                structured=claims is not None, materials=supplied
             ):
                 findings.append(_make_finding(
                     rule_id=rule, severity="error", line=i + 1, snippet=line,
                     entity=target, status=status, message=message, fix_hint=message))
 
+    if coverage_result and coverage_result["unresolved"]:
+        findings.append(_make_finding(
+            rule_id="R22", severity="error", line=1, snippet="", entity="required_fields",
+            status="incomplete_coverage", message="必答项缺失或回答与对应材料不一致",
+            fix_hint="按 coverage.unresolved 的零基序号核对问题、原文与草稿位置"))
     static_passed = not any(f["severity"] == "error" for f in findings)
     protocol = _import_sibling("_claims")
-    delivery = {"scope": "static_only", "ready": None,
+    delivery = {"scope": "material_only" if supplied else "static_only", "ready": None,
                 "draft_revision": protocol.revision(draft_text)}
     task_result = None
     if task is not None:
@@ -1958,6 +2010,8 @@ def audit_draft(
         "generated_at": generated_at or _evidence.utc_now_iso(),
         "level": level,
         "requested_level": requested_level,
+        **({"coverage": coverage_result} if coverage_result is not None else {}),
+        **({"materials": context} if context is not None else {}),
         **({"task": task_result} if task_result is not None else {}),
         "static_passed": static_passed,
         "delivery": delivery,
@@ -2067,6 +2121,8 @@ def _build_parser() -> argparse.ArgumentParser:
         help="输出结构化审计报告 JSON",
     )
     parser.add_argument("--claims", help="v3/v4 陈述与观察记录 JSON")
+    parser.add_argument("--materials", help="仅用所给材料检查，格式与 prepare_review.py 一致，不允许 --live-check")
+    parser.add_argument("--coverage", help="将预先声明的 required_fields 与当前草稿和材料逐项绑定")
     parser.add_argument("--task", help="绑定当前修订号的 v4 交付阶段任务 JSON")
     parser.add_argument("--review", help="与稿件修订号匹配的复核 JSON")
     return parser
@@ -2121,7 +2177,8 @@ def main(argv: list[str] | None = None) -> int:
         report = audit_draft(
             draft_text, evidence_index=ev_idx, workspace=args.workspace,
             level=args.level, live_check=bool(args.live_check), max_live=args.max_live,
-            claims=packet(args.claims), review=packet(args.review), task=packet(args.task))
+            claims=packet(args.claims), review=packet(args.review), task=packet(args.task),
+            materials=packet(args.materials), coverage=packet(args.coverage))
     except (OSError, ValueError, RecursionError) as exc:
         return _emit_arg_error(str(exc), args.json)
 

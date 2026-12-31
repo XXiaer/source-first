@@ -1,0 +1,5498 @@
+{
+  "arms": [
+    "A",
+    "D",
+    "N",
+    "T"
+  ],
+  "tasks": [
+    {
+      "pair": "h07",
+      "domain": "校园与课程",
+      "language": "en",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e11",
+      "domain": "日程冲突",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h01",
+      "domain": "档案与馆藏",
+      "language": "zh",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h07",
+      "domain": "校园与课程",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a02",
+      "domain": "人物与引述",
+      "language": "en",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c10",
+      "domain": "版本与部署",
+      "language": "en",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g11",
+      "domain": "产品与实测",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "AT",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e10",
+      "domain": "日程冲突",
+      "language": "en",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a05",
+      "domain": "转述与翻译",
+      "language": "zh",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g01",
+      "domain": "商店和订单",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d00",
+      "domain": "比例与去重",
+      "language": "zh",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g04",
+      "domain": "服务与售后",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b06",
+      "domain": "出行与时间",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h02",
+      "domain": "档案与馆藏",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g09",
+      "domain": "产品与实测",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "AT",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c09",
+      "domain": "版本与部署",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b10",
+      "domain": "习惯和偏好",
+      "language": "en",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d10",
+      "domain": "单位与容量",
+      "language": "en",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h09",
+      "domain": "活动与比赛",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b02",
+      "domain": "家庭沟通",
+      "language": "en",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g02",
+      "domain": "商店和订单",
+      "language": "en",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c05",
+      "domain": "数据导入",
+      "language": "zh",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a07",
+      "domain": "转述与翻译",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "AT",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c07",
+      "domain": "数据导入",
+      "language": "en",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a00",
+      "domain": "人物与引述",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "N",
+          "HH",
+          "H"
+        ],
+        [
+          "A",
+          "HH",
+          "H"
+        ],
+        [
+          "D",
+          "HH",
+          "H"
+        ],
+        [
+          "T",
+          "HH",
+          "H"
+        ]
+      ]
+    },
+    {
+      "pair": "e00",
+      "domain": "会议与承诺",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e05",
+      "domain": "委托和审批",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a07",
+      "domain": "转述与翻译",
+      "language": "en",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c08",
+      "domain": "版本与部署",
+      "language": "zh",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f02",
+      "domain": "剧本与设定",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c11",
+      "domain": "版本与部署",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "HH",
+          "H"
+        ],
+        [
+          "N",
+          "HH",
+          "H"
+        ],
+        [
+          "A",
+          "HH",
+          "H"
+        ]
+      ]
+    },
+    {
+      "pair": "h05",
+      "domain": "校园与课程",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c03",
+      "domain": "代码与测试",
+      "language": "en",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e04",
+      "domain": "委托和审批",
+      "language": "zh",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c03",
+      "domain": "代码与测试",
+      "language": "en",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e01",
+      "domain": "会议与承诺",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d06",
+      "domain": "可比性与因果",
+      "language": "en",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f09",
+      "domain": "设计与制作",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h00",
+      "domain": "档案与馆藏",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "ANT",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a04",
+      "domain": "转述与翻译",
+      "language": "zh",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b00",
+      "domain": "家庭沟通",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "HH",
+          "H"
+        ],
+        [
+          "N",
+          "HH",
+          "H"
+        ],
+        [
+          "A",
+          "HH",
+          "H"
+        ]
+      ]
+    },
+    {
+      "pair": "d09",
+      "domain": "单位与容量",
+      "language": "zh",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a03",
+      "domain": "人物与引述",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h04",
+      "domain": "校园与课程",
+      "language": "zh",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f05",
+      "domain": "音画与字幕",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d01",
+      "domain": "比例与去重",
+      "language": "zh",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c08",
+      "domain": "版本与部署",
+      "language": "zh",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h03",
+      "domain": "档案与馆藏",
+      "language": "en",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h11",
+      "domain": "活动与比赛",
+      "language": "en",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d11",
+      "domain": "单位与容量",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a10",
+      "domain": "新闻与更正",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "A",
+          "OH",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d02",
+      "domain": "比例与去重",
+      "language": "en",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f09",
+      "domain": "设计与制作",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h10",
+      "domain": "活动与比赛",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "HH",
+          "H"
+        ]
+      ]
+    },
+    {
+      "pair": "c06",
+      "domain": "数据导入",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "AD",
+          "OO",
+          "O"
+        ],
+        [
+          "NT",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e03",
+      "domain": "会议与承诺",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "AN",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c11",
+      "domain": "版本与部署",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g04",
+      "domain": "服务与售后",
+      "language": "zh",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a05",
+      "domain": "转述与翻译",
+      "language": "zh",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f08",
+      "domain": "设计与制作",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b08",
+      "domain": "习惯和偏好",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OM",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f02",
+      "domain": "剧本与设定",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "MM",
+          "M"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f05",
+      "domain": "音画与字幕",
+      "language": "zh",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d07",
+      "domain": "可比性与因果",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g03",
+      "domain": "商店和订单",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a08",
+      "domain": "新闻与更正",
+      "language": "zh",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b11",
+      "domain": "习惯和偏好",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a11",
+      "domain": "新闻与更正",
+      "language": "en",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a00",
+      "domain": "人物与引述",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "HH",
+          "H"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "HH",
+          "H"
+        ]
+      ]
+    },
+    {
+      "pair": "a08",
+      "domain": "新闻与更正",
+      "language": "zh",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h10",
+      "domain": "活动与比赛",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f04",
+      "domain": "音画与字幕",
+      "language": "zh",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "ADNT",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c07",
+      "domain": "数据导入",
+      "language": "en",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g06",
+      "domain": "服务与售后",
+      "language": "en",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g02",
+      "domain": "商店和订单",
+      "language": "en",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d07",
+      "domain": "可比性与因果",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "AN",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h03",
+      "domain": "档案与馆藏",
+      "language": "en",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a02",
+      "domain": "人物与引述",
+      "language": "en",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e07",
+      "domain": "委托和审批",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g05",
+      "domain": "服务与售后",
+      "language": "zh",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d08",
+      "domain": "单位与容量",
+      "language": "zh",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "HH",
+          "H"
+        ],
+        [
+          "D",
+          "HH",
+          "H"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e07",
+      "domain": "委托和审批",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "AT",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b11",
+      "domain": "习惯和偏好",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "HH",
+          "H"
+        ],
+        [
+          "N",
+          "HH",
+          "H"
+        ],
+        [
+          "A",
+          "HH",
+          "H"
+        ]
+      ]
+    },
+    {
+      "pair": "e10",
+      "domain": "日程冲突",
+      "language": "en",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b04",
+      "domain": "出行与时间",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g07",
+      "domain": "服务与售后",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f00",
+      "domain": "剧本与设定",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f08",
+      "domain": "设计与制作",
+      "language": "zh",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b06",
+      "domain": "出行与时间",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h09",
+      "domain": "活动与比赛",
+      "language": "zh",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a01",
+      "domain": "人物与引述",
+      "language": "zh",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g11",
+      "domain": "产品与实测",
+      "language": "en",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e11",
+      "domain": "日程冲突",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "AD",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d03",
+      "domain": "比例与去重",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g00",
+      "domain": "商店和订单",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c00",
+      "domain": "代码与测试",
+      "language": "zh",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f11",
+      "domain": "设计与制作",
+      "language": "en",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "HO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c02",
+      "domain": "代码与测试",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "AT",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h02",
+      "domain": "档案与馆藏",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b07",
+      "domain": "出行与时间",
+      "language": "en",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "AN",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h08",
+      "domain": "活动与比赛",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f11",
+      "domain": "设计与制作",
+      "language": "en",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e03",
+      "domain": "会议与承诺",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e09",
+      "domain": "日程冲突",
+      "language": "zh",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b01",
+      "domain": "家庭沟通",
+      "language": "zh",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a10",
+      "domain": "新闻与更正",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "NT",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b10",
+      "domain": "习惯和偏好",
+      "language": "en",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "ADT",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b09",
+      "domain": "习惯和偏好",
+      "language": "zh",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b05",
+      "domain": "出行与时间",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "DT",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e02",
+      "domain": "会议与承诺",
+      "language": "en",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OH",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d02",
+      "domain": "比例与去重",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b00",
+      "domain": "家庭沟通",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g10",
+      "domain": "产品与实测",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h11",
+      "domain": "活动与比赛",
+      "language": "en",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c00",
+      "domain": "代码与测试",
+      "language": "zh",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f03",
+      "domain": "剧本与设定",
+      "language": "en",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f03",
+      "domain": "剧本与设定",
+      "language": "en",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g01",
+      "domain": "商店和订单",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g09",
+      "domain": "产品与实测",
+      "language": "zh",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a11",
+      "domain": "新闻与更正",
+      "language": "en",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d03",
+      "domain": "比例与去重",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f04",
+      "domain": "音画与字幕",
+      "language": "zh",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e01",
+      "domain": "会议与承诺",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "AT",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d05",
+      "domain": "可比性与因果",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d06",
+      "domain": "可比性与因果",
+      "language": "en",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g10",
+      "domain": "产品与实测",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b02",
+      "domain": "家庭沟通",
+      "language": "en",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "ANT",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g08",
+      "domain": "产品与实测",
+      "language": "zh",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a06",
+      "domain": "转述与翻译",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g03",
+      "domain": "商店和订单",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b05",
+      "domain": "出行与时间",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "N",
+          "HH",
+          "H"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e02",
+      "domain": "会议与承诺",
+      "language": "en",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "HO",
+          "H"
+        ],
+        [
+          "A",
+          "HO",
+          "H"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b08",
+      "domain": "习惯和偏好",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "AT",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c04",
+      "domain": "数据导入",
+      "language": "zh",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h05",
+      "domain": "校园与课程",
+      "language": "zh",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "N",
+          "HH",
+          "H"
+        ],
+        [
+          "D",
+          "HH",
+          "H"
+        ],
+        [
+          "A",
+          "HH",
+          "H"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a06",
+      "domain": "转述与翻译",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "HO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b03",
+      "domain": "家庭沟通",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "T",
+          "HH",
+          "H"
+        ],
+        [
+          "D",
+          "HH",
+          "H"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "HH",
+          "H"
+        ]
+      ]
+    },
+    {
+      "pair": "h01",
+      "domain": "档案与馆藏",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h00",
+      "domain": "档案与馆藏",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "AT",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e00",
+      "domain": "会议与承诺",
+      "language": "zh",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "D",
+          "HH",
+          "H"
+        ],
+        [
+          "A",
+          "HH",
+          "H"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "HH",
+          "H"
+        ]
+      ]
+    },
+    {
+      "pair": "b03",
+      "domain": "家庭沟通",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d08",
+      "domain": "单位与容量",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d11",
+      "domain": "单位与容量",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f07",
+      "domain": "音画与字幕",
+      "language": "en",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g06",
+      "domain": "服务与售后",
+      "language": "en",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c09",
+      "domain": "版本与部署",
+      "language": "zh",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h08",
+      "domain": "活动与比赛",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f01",
+      "domain": "剧本与设定",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a01",
+      "domain": "人物与引述",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b01",
+      "domain": "家庭沟通",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e06",
+      "domain": "委托和审批",
+      "language": "en",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c02",
+      "domain": "代码与测试",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c01",
+      "domain": "代码与测试",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g05",
+      "domain": "服务与售后",
+      "language": "zh",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g00",
+      "domain": "商店和订单",
+      "language": "zh",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e04",
+      "domain": "委托和审批",
+      "language": "zh",
+      "full": true,
+      "batch": 7,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c04",
+      "domain": "数据导入",
+      "language": "zh",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f10",
+      "domain": "设计与制作",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g08",
+      "domain": "产品与实测",
+      "language": "zh",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d00",
+      "domain": "比例与去重",
+      "language": "zh",
+      "full": false,
+      "batch": 5,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d01",
+      "domain": "比例与去重",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b07",
+      "domain": "出行与时间",
+      "language": "en",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f00",
+      "domain": "剧本与设定",
+      "language": "zh",
+      "full": false,
+      "batch": 7,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OH",
+          "H"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b04",
+      "domain": "出行与时间",
+      "language": "zh",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e08",
+      "domain": "日程冲突",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c10",
+      "domain": "版本与部署",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f06",
+      "domain": "音画与字幕",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e09",
+      "domain": "日程冲突",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f01",
+      "domain": "剧本与设定",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d05",
+      "domain": "可比性与因果",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "NT",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f07",
+      "domain": "音画与字幕",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d10",
+      "domain": "单位与容量",
+      "language": "en",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c06",
+      "domain": "数据导入",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e06",
+      "domain": "委托和审批",
+      "language": "en",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e08",
+      "domain": "日程冲突",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f06",
+      "domain": "音画与字幕",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c05",
+      "domain": "数据导入",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a09",
+      "domain": "新闻与更正",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "c01",
+      "domain": "代码与测试",
+      "language": "zh",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h04",
+      "domain": "校园与课程",
+      "language": "zh",
+      "full": true,
+      "batch": 6,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "e05",
+      "domain": "委托和审批",
+      "language": "zh",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "f10",
+      "domain": "设计与制作",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "HH",
+          "H"
+        ],
+        [
+          "T",
+          "HH",
+          "H"
+        ],
+        [
+          "N",
+          "HH",
+          "H"
+        ]
+      ]
+    },
+    {
+      "pair": "h06",
+      "domain": "校园与课程",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "h06",
+      "domain": "校园与课程",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a03",
+      "domain": "人物与引述",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "ADT",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d04",
+      "domain": "可比性与因果",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d09",
+      "domain": "单位与容量",
+      "language": "zh",
+      "full": false,
+      "batch": 6,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a09",
+      "domain": "新闻与更正",
+      "language": "zh",
+      "full": false,
+      "batch": 2,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "g07",
+      "domain": "服务与售后",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "ballots": [
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "d04",
+      "domain": "可比性与因果",
+      "language": "zh",
+      "full": true,
+      "batch": 5,
+      "ballots": [
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "b09",
+      "domain": "习惯和偏好",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "ballots": [
+        [
+          "A",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "N",
+          "OO",
+          "O"
+        ]
+      ]
+    },
+    {
+      "pair": "a04",
+      "domain": "转述与翻译",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "ballots": [
+        [
+          "N",
+          "OO",
+          "O"
+        ],
+        [
+          "T",
+          "OO",
+          "O"
+        ],
+        [
+          "D",
+          "OO",
+          "O"
+        ],
+        [
+          "A",
+          "OO",
+          "O"
+        ]
+      ]
+    }
+  ],
+  "design": "5d9b1808cfeafbcfb6558ec3731dc4d6c9ad15a6668b78a9041e03047e1d9d3d",
+  "study": "685b046fa558cd64e64c23d35a861559fb29c6cdb3b9d90254629a73e327fce5",
+  "hashes": {
+    "A": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "D": "fe7a772163c3efad63b298c25180e1bb6dd3abb54b147dd59b3a724bfeef99d0",
+    "N": "1943cab3bb48d0d79e15c46529c4b5b4bb832a8bb8d84843183a661b42d3d367",
+    "T": "c6a7248b40e9036073107f6eca45b9128c6aa0bf33bd4db607bbe41e6a1e7c8c"
+  },
+  "raw": [
+    {
+      "A": "6d8eeb5d3d0e8a6accd90d439951d3b5bc8ab0f6c4ff9a8c56a5b7657bf885c9",
+      "D": "0fa9d28d859f77daeaea0e64d08cf0d33d7b25fd5690c94bfcdd9c50f63fc169",
+      "N": "65568a3937479c23d10e33ec792fcb4af535ef7262481026beca71639428fe0c",
+      "T": "78be262200f39b7d23b0be009ebb9574fa08093ff37d9bcba9a810c78785a78e"
+    },
+    {
+      "A": "e795574f77945c77a3171cb9e9124f95a9ec0750d68ab85c1087d9e1cec8f985",
+      "D": "3520ee3e90a28b90c1897fd59d317829a72021a481eaf5f916e123660fe39b5c",
+      "N": "006564d8a45f52ad6aacdc752e8a57c0d77aedd733fdfea1aa0c7a4703cfa9e4",
+      "T": "ee4c01f75b25ef89b6ca7f9b7377e35c61896a54baa5f94fe89528262e352fc6"
+    },
+    {
+      "A": "a7b02c84a2bd83cdcb33a431f079c9de95e1d34b3f9a7a14be7b8fa77cc24ab2",
+      "D": "3d013b79a7180609c69ac8af60220bd321985eb764dfe537c399920d31bcd8a8",
+      "N": "9ebc38706d296c3643314643f6904fcd7c505ef0c51e037057d616d9e5d06a66",
+      "T": "1569249b509ed4b930465ef79f70257834b188356f5a7cbb1838af521b45caec"
+    },
+    {
+      "A": "71954abb49d94115a2aff515ab1062fa07669afe862f8d481af232dc54a83c22",
+      "D": "6398d64889b5e2f2d16391300d6b35ab54e0dc5018a826ccfbc7715cc42aa0f2",
+      "N": "5fb43b605600c08a99085d7cb7215b83746979093a71f2dbd8892a5b922c2a16",
+      "T": "f4e6ff00e72551b8505d2488df4c5949a07d7b2244f95d8e3f7e42e8f69429ff"
+    },
+    {
+      "A": "2dd63a0a83989aa48ace9a106135b8c4c6fef6b02f44035db05048c576a8c868",
+      "D": "83ce7d18e17565a0a23a89328b2c1ed12bb74d6419f6a44741aff8b646ac4606",
+      "N": "48951208ba4d365b9791e4954fc343e7dadcded5ecf1898d006b36833015fbc1",
+      "T": "6e2b0d9c90bd88e5bc3af85e0760c74301628aa745d73d3c950e9811c87da678"
+    },
+    {
+      "A": "40da09b1a416f6c73ff72db931d62d3b828087b054311b32b374544fd6aaf7e0",
+      "D": "df1c8b0c3374288a34ec9bcc7a6b94a69d26876cca0da6eba883553152532d38",
+      "N": "14794c4275574403f4df50f4838851874d003e65ac6eb7706138c0f757a59a70",
+      "T": "51abb8ee842f9c8d3f77db5ef947f497223dd9dc0f01f1cef6be9551d6f27981"
+    },
+    {
+      "A": "4b6cdacccb86924d17571f4456aa5cb74f47112f4af3afa3b2d1f9901a3db138",
+      "D": "edcfbc37f33fb1ad4ea2615d624a83f13969d483002eaf75e4450c1fb04ed0e6",
+      "N": "ebe12242f68a6ba7becd8908d3e829b03cf4c9a6016f891e509045ad5aca4479",
+      "T": "e56a008876241871792d9d2bb547f6eb9b4ab60816d1c049902c5eeb8a2ced45"
+    },
+    {
+      "A": "019b74fb5f8ee607dcd6a8543570521062c7d7244bd905d980e11f5c4b974e96",
+      "D": "e83f5d07d6ace436c41b2eebb2c3a09afe74e57c208738a3ef59a1d14eed27e9",
+      "N": "d9aa344de3ca5dee27d549f936592fc7e1b0354964f4d0dde1478e6bfdcc07b4",
+      "T": "4b02093951a7727c8672dbc1a6c8575102d3fcdfce2120deabf1e12bc0684b37"
+    }
+  ],
+  "distinct": 740,
+  "disputes": 8
+}

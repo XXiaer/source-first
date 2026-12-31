@@ -1,0 +1,11 @@
+{
+  "run_id": "length-demo",
+  "turn_id": "r1",
+  "question": "需要多长的绳子？",
+  "materials": [
+    {
+      "id": "rope",
+      "text": "手工课需要 6 段长度相同的绳子，每段 1.25 米。忽略切割损耗。"
+    }
+  ]
+}

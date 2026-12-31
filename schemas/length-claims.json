@@ -1,0 +1,49 @@
+{
+  "schema_version": "4.0",
+  "run_id": "length-demo",
+  "turn_id": "r1",
+  "draft_revision": "b751275f83ebdda7a24bb45f91c3b289426cbf2a2c555b43d65e30dae3392ce1",
+  "required": [
+    "total"
+  ],
+  "observations": [
+    {
+      "observation_id": "rope",
+      "origin": "material",
+      "location": "示例原文",
+      "text": "手工课需要 6 段长度相同的绳子，每段 1.25 米。忽略切割损耗。",
+      "outcome": "verified",
+      "observed_at": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "total",
+      "subject": "手工课用绳",
+      "predicate": "总长度",
+      "span": [
+        0,
+        16
+      ],
+      "kind": "calculation",
+      "operation": "product",
+      "evidence_refs": [
+        "rope"
+      ],
+      "operands": [
+        "1.25",
+        "6"
+      ],
+      "operand_units": [
+        "米",
+        "段"
+      ],
+      "operand_refs": [
+        "rope",
+        "rope"
+      ],
+      "value": "7.5",
+      "unit": "米"
+    }
+  ]
+}

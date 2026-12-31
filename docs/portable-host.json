@@ -1,0 +1,505 @@
+{
+  "arms": [
+    "native",
+    "prior",
+    "new"
+  ],
+  "judging": {
+    "distinct": 144,
+    "agree": 144,
+    "resolved": 0
+  },
+  "inputs": {
+    "tasks.json": "3ae4eb394ce3ea1e7c2eb9ef44faf8e9229f893ddc28c0281c9d0052b0a99291",
+    "key.json": "e77003a570e9346eab2905e46fa58d471e97bc58e3d45a0446fd57b711e6adb5",
+    "prior.md": "fe7a772163c3efad63b298c25180e1bb6dd3abb54b147dd59b3a724bfeef99d0",
+    "new.md": "1943cab3bb48d0d79e15c46529c4b5b4bb832a8bb8d84843183a661b42d3d367"
+  },
+  "raw": {
+    "native": "601e385f9c0a6182881bf9959880ad31c2e852695ea489da8ddefe09cc66fadf",
+    "prior": "fb25e016a59ec16c3b8793dd346229dc238904349e832dece33e58f0fb61c4d6",
+    "new": "5fece913710fc8aedb0d11e78407409c272162eaf14fdc96ea06a1e3588259b2"
+  },
+  "tasks": [
+    {
+      "domain": "推理与反事实",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "工作流恢复",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "数据分母与重叠",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "历史对话与偏好",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "修订与部分撤销",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "创作交付",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "人物与机构别名",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "研究与溯源",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "改写与归因",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "计划与选择",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "改写与归因",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "H",
+        "H",
+        "H"
+      ]
+    },
+    {
+      "domain": "承诺与行动边界",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "历史对话与偏好",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "代码与验收",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "研究与溯源",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "推理与反事实",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "承诺与行动边界",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "H",
+        "H",
+        "H"
+      ]
+    },
+    {
+      "domain": "历史对话与偏好",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "数据分母与重叠",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "修订与部分撤销",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "H",
+        "H",
+        "H"
+      ]
+    },
+    {
+      "domain": "改写与归因",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "修订与部分撤销",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "代码与验收",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "承诺与行动边界",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "创作交付",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "工作流恢复",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "承诺与行动边界",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "计划与选择",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "研究与溯源",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "代码与验收",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "计划与选择",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "创作交付",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "H",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "推理与反事实",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "人物与机构别名",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "数据分母与重叠",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "改写与归因",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "数据分母与重叠",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "研究与溯源",
+      "language": "zh",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "修订与部分撤销",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "历史对话与偏好",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "人物与机构别名",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "创作交付",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "人物与机构别名",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "代码与验收",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "计划与选择",
+      "language": "en",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "工作流恢复",
+      "language": "en",
+      "full": true,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "推理与反事实",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "domain": "工作流恢复",
+      "language": "zh",
+      "full": false,
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    }
+  ]
+}

@@ -1,17 +1,23 @@
 {
   "skill": "source-first",
-  "version": "4.0.0-rc.1",
+  "version": "4.2.0-rc.2",
+  "published_version": "4.0.0-rc.1",
   "runtime": {
     "python": ">=3.8",
     "third_party_packages": [],
     "required": false,
-    "fallback": "无 Python 环境时，Agent 可按 references/adapters/academic.md、references/adapters/oss-repo.md 与 references/adapters/packages-and-code.md 直接通过 HTTP/浏览器请求接口。"
+    "fallback": "单次作答使用 SKILL.md，不要求 Python 或额外模型。需要外部证据时按 references/principles.md 选择获准的来源和工具，缺失则说明限制。"
   },
   "scripts": [
     {
       "path": "scripts/_evidence.py",
       "kind": "internal_library",
       "description": "共享 Evidence v2.0 协议、密钥脱敏、UTF-8 控制台与只读 HTTP 重试辅助模块"
+    },
+    {
+      "path": "scripts/lookup_rows.py",
+      "kind": "cli",
+      "description": "按指定条件只读查询原始 CSV、TSV 和扁平 JSON，逐列区分已记录、空白、局部缺失和冲突"
     },
     {
       "path": "scripts/lookup.py",
@@ -41,7 +47,7 @@
     {
       "path": "scripts/audit_output.py",
       "kind": "cli",
-      "description": "静态审计、任务与陈述关联，支持 L4 与可选在线补查"
+      "description": "任务、证据、封闭材料、必答项和结构化陈述检查，支持 L4 与可选在线补查"
     },
     {
       "path": "scripts/check_environment.py",
@@ -94,6 +100,26 @@
       "description": "跨轮记忆时效"
     },
     {
+      "path": "scripts/context_check.py",
+      "kind": "internal_library",
+      "description": "对照中英文材料中的版本、功能、对象、执行状态和条件"
+    },
+    {
+      "path": "scripts/paired_amounts.py",
+      "kind": "internal_library",
+      "description": "按同一口径复算两组人数、人次、日均与比例变化"
+    },
+    {
+      "path": "scripts/derivations.py",
+      "kind": "internal_library",
+      "description": "限定条件下的均分、整单金额、计时、样本比例和去重人数复算"
+    },
+    {
+      "path": "scripts/measurement_words.py",
+      "kind": "internal_library",
+      "description": "中英文计量词、币种、人数、方向和统计口径对照"
+    },
+    {
       "path": "scripts/number_normalize.py",
       "kind": "internal_library",
       "description": "数字与单位归一"
@@ -102,6 +128,11 @@
       "path": "scripts/risk_router.py",
       "kind": "internal_library",
       "description": "动态风险分级"
+    },
+    {
+      "path": "scripts/result_scope.py",
+      "kind": "internal_library",
+      "description": "核对用例预期与运行记录、环境、审批和签收等不同阶段"
     },
     {
       "path": "scripts/scope_check.py",
@@ -121,7 +152,27 @@
     {
       "path": "scripts/prepare_review.py",
       "kind": "cli",
-      "description": "两阶段独立复核材料与待填意见模板，不调用模型"
+      "description": "离线风险提示、可选复核名额排序、独立提取、逐项比较与复核模板，不调用模型"
+    },
+    {
+      "path": "scripts/coverage_check.py",
+      "kind": "internal_library",
+      "description": "按预先声明的必答项校验草稿位置、缺项披露和材料引用"
+    },
+    {
+      "path": "scripts/quantity_check.py",
+      "kind": "internal_library",
+      "description": "核对时间、金额、单位、量纲和可精确复算的少数推导"
+    },
+    {
+      "path": "scripts/statement_check.py",
+      "kind": "internal_library",
+      "description": "核对逐字引用、说话人、决策、否定、日期、版本和结论范围"
+    },
+    {
+      "path": "scripts/_steps.py",
+      "kind": "internal_library",
+      "description": "按原始观察、单位和引用顺序精确复算多步算式"
     }
   ],
   "network_endpoints": [

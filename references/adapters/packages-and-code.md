@@ -1,14 +1,10 @@
-# 软件包与本地代码实证适配器（`packages-and-code.md`）
+# 软件包与本地代码核对
 
-适用场景（**L1 快核 / L2 标准 / L3 严审**）：推荐第三方包、编写或修改依赖清单（`requirements.txt` / `package.json` / `pom.xml` / `Cargo.toml` / `go.mod`）、排查 Slopsquatting 幻觉包名，以及引用/分析/修改本地工作区文件、行号与代码符号。
+检查依赖名称和版本、函数行为、文件引用与运行结果时，分别核对原始依据。可在没有 Python 的宿主中使用等效的原始记录。[证据范围](../primitives.md)和[字段定义](../evidence-schema.md)说明了什么可以作为依据。
 
-> **通用底座协同**：本适配器遵循 `references/primitives.md` 三大原语；字段枚举见 `references/evidence-schema.md`。
+## 核实依赖
 
----
-
-## 1. 五大包生态核验规程（`pkg_lookup.py`）
-
-**核心铁律**：只要向用户输出安装指令（`pip install`、`npm i`、`cargo add`、`go get`、Maven GAV）或写入依赖版本约束，**必须先运行 `pkg_lookup.py` 拿回 `status == "verified"`**。即使是 `requests`、`lodash`、`serde` 等常用库也不豁免。
+先看项目清单、锁文件和实际加载的版本。推荐用户安装前，还要核实目标生态中的包、发布者和指定版本。仅出现在对话里的名称不能当成真实依赖。可运行 `pkg_lookup.py` 时逐条检查结果。离线时仍可确认项目引用了什么，未能核实发布信息就不承诺可安装。
 
 ### 生态核验顺序与特殊编码说明
 
@@ -20,29 +16,35 @@
 | `crates` | crate 名 | `python <skill_dir>/scripts/pkg_lookup.py serde --ecosystem crates --json` | crates.io 要求合规 `User-Agent`（可用 `SOURCE_FIRST_CONTACT` 附加联系方式）；关注 `yanked` |
 | `go` | module path | `python <skill_dir>/scripts/pkg_lookup.py github.com/BurntSushi/toml --ecosystem go --json` | Go Proxy 强制将大写字母转义为 `!`+小写（脚本已自动处理）；`canonical_url` 指向 `pkg.go.dev` |
 
-- **批量核验**：支持 `--batch` 一次最多并发核验 10 个包；输出为 `exit_code: 0` 时仍需逐条检查 `evidence[].status`（批量中可能同时含 `verified` 与 `not_found`）。
-- **退出码区分**：`1`（注册表正常返回 404/0 命中）方可告知“在 `<生态>` 未找到该包”；`3`（网络/超时/429/5xx）只能标 `[未核验/检索失败]`，**严禁**宣称“包不存在”。
+一次最多查询 10 个包。`--batch` 中一项成功就可能返回 0，仍须逐项检查 `evidence[].status`。指定版本未找到时结论只限于该版本。网络故障、身份不符、版本响应缺失或记录不完整，都无法证明包不存在。
 
-### Slopsquatting（幻觉抢注包）风险信号解读
+### 版本的三个来源
+
+- `requested_version` 是请求值。`status` 为 `verified` 时，`version_or_date` 才能作为本条已核版本。用户写下的版本号本身不能用来验证版本存在。
+- `latest_version` 需要独立的最新版本信息。只核验了指定旧版时，最新版本可能未知。即使都已核实，也不能用另一版本的文档推断当前 API。
+- 先对照 [PyPI 项目和发布元数据](https://docs.pypi.org/api/json/)及[项目名规范](https://packaging.python.org/en/latest/specifications/name-normalization/)。[Go 模块代理记录](https://go.dev/ref/mod#go-proxy-protocol)的版本响应与版本列表承担不同作用。脚本对指定版本按字符串严格比较。遇到同义版本写法时，先查清生态的规范化规则，不能自行放宽匹配。
+- `unknown_risk_flags` 说明还缺信息。缺少撤回标记、发布时间或完整版本列表时，不要宣称未撤回、刚发布或只有一个版本。
+
+### 风险提示
 
 `evidence[].risk_flags` 出现以下任意标签时，**严禁默认推荐“直接安装”**，必须在回复中点名警示：
 
 | `risk_flags` | 风险含义 | 应对动作 |
 |---|---|---|
 | `yanked` | PyPI / crates.io 已撤回该版本 | 拒绝推荐该版本；核查最新稳定非 yanked 版本 |
-| `deprecated` | npm 官方标明已废弃 | 提示弃用原因（见 `raw_ref`），核查替代包 |
-| `single_release` | 历史总发布版本数 `<= 1` | 提示“单次发布”，不等于必然是假包，但需人工核对作者与官网 |
-| `new_package` | 首次发布距今 `< 30` 天 | 结合拼写相似度警示可能的抢注/幻觉包风险 |
+| `deprecated` | 注册表元数据标示已弃用 | 提示弃用原因（见 `raw_ref`），核查替代包 |
+| `single_release` | 本次获取的版本列表中至多一项 | 提示“单次发布”，不等于必然是假包，但需人工核对作者与官网 |
+| `new_package` | 现有记录提示近期首次发布 | 结合拼写相似度警示可能的抢注/幻觉包风险 |
 | `no_repo_url` | 缺少公开源码仓库链接 | 提示无法溯源源码，生产环境谨慎引入 |
 
-### 版本号对齐约束
-- **先查再写**：写出具体版本号（如 `pydantic==2.10.0`）前，必须传 `--version 2.10.0` 确认 `raw_ref.version_exists == true` 且非 `yanked`/`deprecated`。
+### 使用指定版本
+- 核对指定版本时传 `--version`。结合 `raw_ref.version_exists`、撤回和弃用标记判断。报告旧环境实际用过的版本时如实注明，别将它自动当作新项目的推荐版本。
 - **不凭记忆拼主版本 API**：不同大版本破坏性变更明显（如 Pydantic v1 vs v2、Spring Boot 2 vs 3），引用 API 行为须结合版本与已核验文档/源码。
 - **时效锚点**：输出包版本结论时必须附带核验日期（来自 `checked_at`）。
 
 ---
 
-## 2. 本地工作区代码实证规程（`local_verify.py`）
+## 本地文件与代码
 
 **核心铁律**：**先读再改，先核再引。** 凡在报告、Review 意见、排错步骤中点名某个本地文件路径、`:L1-L2` 行号范围或类/函数/符号，必须通过当前会话实际读取或运行 `local_verify.py` 实证。
 
@@ -59,7 +61,11 @@ python <skill_dir>/scripts/local_verify.py --workspace . --symbols "scripts/look
 python <skill_dir>/scripts/local_verify.py --workspace . --from-markdown draft.md --json
 ```
 
-> 若脚本支持独立 `--lines` 参数，亦可配合路径校验行号范围；具体参数以 `--help` 为准。
+`--lines` 可以独立指定文件与行号，和 `--paths` 一起传入时合并检查。在技能根目录运行下面的示例。
+
+```sh
+python scripts/local_verify.py --workspace . --lines "SKILL.md:1-3" --json
+```
 
 ### 安全边界与结果解读
 - **严格防穿越**：越界路径（如 `../../etc/passwd`）会被 `resolve()` + workspace 边界校验拦截并标 `status: "blocked"`，绝不读取。
@@ -72,12 +78,12 @@ python <skill_dir>/scripts/local_verify.py --workspace . --from-markdown draft.m
 
 ---
 
-## 3. 常见错误前提反顺从提示
+## 先核对前提
 
-- 用户要求“用 `pandas.read_magic()` 读取”→ 先查真实文档/当前环境版本，若不存在第一时间纠正（参考 `references/primitives.md` 模板 A），给出已核实的真实函数。
+- 用户要求“用 `pandas.read_magic()` 读取”→ 先查真实文档/当前环境版本，若不存在第一时间纠正，说明实际核对的版本和依据，给出已核实的真实函数。
 - 用户给一个拟新建文件的规划表 → 在表内明确标注“拟新建/示例路径”，避免 R07 误判为幻觉引用。
 
-## 3. 3.0 的回退策略
+## 查询回退与记录范围
 
 npm 响应超限或超时后，按请求目标取单版本。历史发布时间、发布总数等可能未知，应检查 `raw_ref.unknown_risk_flags`。精确版本只能由相同版本的核验记录支持，不能用 latest 替代。Maven 优先辨别稳定版与预发布版，参考 `latest_stable_version`、`latest_version`、`is_prerelease`、`fallback_reason` 和 `source_url`。不明标签不能冒充稳定版。
 

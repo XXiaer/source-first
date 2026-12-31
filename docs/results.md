@@ -1,8 +1,12 @@
 # 4.0.0-rc.1 的证据与限制
 
+本页保留 4.0 预试。新版试验见[单次回答对照图](experiment-view.html)、[独立复现](replication.md)、[成对压力测试和旧题补测](paired-delivery.md)、 [4.2 RC2 单次回答](portable-results.md)、[补充实验](portable-checks.md)及 [4.2 RC1](standalone-results.md)。
+
 [项目首页](../README.md) · [分组计数 JSON](pilot-summary.json) · [公开题面](../evals/v4/pilot.questions.json) · [五组评测协议](../evals/v4/README.md)
 
 **现有预试没有证明通用降幻觉效果。** 如果只把完整规则放进两个小模型的系统提示，预试中出现的错误更多，可答题完整答对的数量更少。建议先用目标宿主和真实工作负载做对照。
+
+另见 [4.1 RC1 的材料复核对照](review-results.md)、[RC2 的名额实验](priority-results.md)、[RC3 的中英文对照](draft-results.md)和 [RC4 的跨领域盲测](context-results.md)。下文完整保留 4.0 时的预试。
 
 ## 同题对照
 

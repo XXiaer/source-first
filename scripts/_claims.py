@@ -11,9 +11,9 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation, localcontext
 
 if __package__:
-    from . import _checks, _review, scope_check as scope, number_normalize
+    from . import _checks, _review, scope_check as scope, number_normalize, quantity_check, statement_check
 else:
-    import _checks, _review, scope_check as scope, number_normalize
+    import _checks, _review, scope_check as scope, number_normalize, quantity_check, statement_check
 
 ID = re.compile(r"[\w.-]{1,96}")
 KINDS = {"fact", "quote", "calculation", "execution", "field", "inference", "lookup_failure"}
@@ -107,6 +107,7 @@ def validate(text, p, review):
             require(timestamp(o["valid_from"]) < timestamp(o["valid_until"]), "Empty validity window")
     for c in claims.values():
         require(string(c, "kind") in KINDS, "Unknown kind")
+        require("steps" not in c or c["kind"] == "calculation", "Only calculations accept steps")
         string(c, "subject")
         string(c, "predicate")
         span = c.get("span")
@@ -151,12 +152,89 @@ def validate(text, p, review):
     return obs, claims, votes
 
 
-def number_in(value, text):
-    return re.search(r"(?<![\w.%-])" + re.escape(value) + r"(?!\d|\.\d)", text, re.ASCII)
+def _pair(items):
+    return isinstance(items, list) and len(items) == 2 and all(
+        isinstance(x, str) and x.strip() for x in items)
 
 
-def calculation(c, text, sources):
+def _occurrences(value, unit, text):
+    """Locate a decimal and the optional unit without matching IDs or unit prefixes."""
+    if unit and not re.fullmatch(r"[A-Za-z%\u4e00-\u9fff/²³]{1,16}", unit):
+        return ()
+    suffix = r"\s*" + re.escape(quantity_check.normalize(unit))
+    if unit and unit[-1].isascii():
+        suffix += r"(?![A-Za-z0-9_/])"
+    suffix += {"元": r"(?!素|件|组|数据)", "单": r"(?!位|独|据|价)",
+               "人": r"(?!民|口|员|均)", "家": r"(?!庭)", "秒": r"(?!表)"}.get(unit, "")
+    # Keep the literal scale of typed quantities ("2 万元" is not "2 元").
+    clean = quantity_check.normalize(text)
+    if unit and not re.fullmatch(r"[%倍人名家例次件台份]|个百分点", unit):
+        normalized = clean
+    else:
+        normalized = number_normalize.normalize(clean)
+    return re.finditer(r"(?<![\w.%-])" + re.escape(value) + r"(?!\d|\.\d)" + suffix,
+                       normalized, re.ASCII)
+
+
+def _bound_inputs(c, args, evidence, op, result_unit):
+    """Check explicit units, compatible operations and one source occurrence per input."""
+    units = c.get("operand_units", ["", ""])
+    if "operand_units" in c:
+        if not _pair(units):
+            return False
+        left, right = units
+        if op in ("sum", "difference") and not (left == right == result_unit):
+            return False
+        if op in ("growth_percent", "ratio_percent", "percentage_points") and left != right:
+            return False
+        if op == "percentage_points" and left != "%":
+            return False
+        if op == "product" and not quantity_check.product_unit(left, right, result_unit):
+            return False
+        if op == "ratio" and result_unit not in ("", left, left + "/" + right):
+            return False
+    elif result_unit and op in ("sum", "difference"):
+        units = [result_unit, result_unit]
+    by_id = {o["observation_id"]: o.get("text", "") for o in evidence}
+    refs = c.get("operand_refs")
+    if "operand_refs" in c and (not _pair(refs) or not set(refs) <= by_id.keys()):
+        return False
+    infer = "operand_units" not in c and op in ("ratio_percent", "growth_percent", "percentage_points", "product")
+    options = []
+    for i, (value, unit) in enumerate(zip(args, units)):
+        locations = {}
+        for key in ([refs[i]] if refs is not None else by_id):
+            for match in _occurrences(value, unit, by_id[key]):
+                token = quantity_check.INPUT_UNIT.match(match.string, match.end()) if infer else None
+                label = token[0] if token else ""
+                locations.setdefault(label, set()).add((key, match.start()))
+        options.append(locations)
+    # A repeated value still needs two observations. A ratio of typed counts
+    # cannot silently use a year, an order ID or a different physical unit.
+    if infer and op == "product":
+        # Omitted annotations cannot turn a typed product into an arbitrary result.
+        if any(len(group) != 1 for group in options):
+            return False
+        left, right = (next(iter(group)) for group in options)
+        if not (left or right or result_unit):
+            return len(options[0][left] | options[1][right]) >= 2
+        return (bool(left and right and result_unit)
+                and quantity_check.product_unit(left, right, result_unit)
+                and len(options[0][left] | options[1][right]) >= 2)
+    labels = options[0].keys() & options[1].keys()
+    if infer and op == "percentage_points":
+        labels = labels & {"%"}
+    return any(len(options[0][key] | options[1][key]) >= 2 for key in labels)
+
+
+def calculation(c, text, evidence):
     """Closed operation list, decimal arithmetic and finite literal inputs."""
+    if "steps" in c:
+        if __package__:
+            from . import _steps
+        else:
+            import _steps
+        return _steps.verify(c, text, evidence, _occurrences)
     args = c.get("operands")
     answer = c.get("value")
     unit = c.get("unit", "")
@@ -165,11 +243,14 @@ def calculation(c, text, sources):
     if not all(isinstance(x, str) and re.fullmatch(r"-?\d{1,24}(?:\.\d{1,12})?", x)
                for x in args + [answer]):
         return "insufficient"
-    if not all(number_in(x, number_normalize.normalize(sources)) for x in args) or not number_in(
-            number_normalize.normalize(answer + unit), number_normalize.normalize(text)):
-        return "insufficient"
     op = c.get("operation")
-    if not isinstance(op, str):
+    if not isinstance(op, str) or not _bound_inputs(c, args, evidence, op, unit):
+        return "insufficient"
+    if not any(_occurrences(answer, unit, text)):
+        return "insufficient"
+    stated = [value for _, value in quantity_check.amounts(quantity_check.normalize(text))]
+    intended = [value for _, value in quantity_check.amounts(answer + unit)]
+    if stated != intended:
         return "insufficient"
     a, b = map(Decimal, args)
     with localcontext() as ctx:
@@ -257,9 +338,7 @@ def failure_disclosure(c, text, evidence):
 
 def execution(c, text, evidence, observations):
     target, state = c["target"], c["state"]
-    if state == "confirmed" and scope.PENDING.search(text) and not scope.asserted(text, scope.COMPLETE):
-        return "insufficient"
-    if state != "confirmed" and scope.asserted(text, scope.COMPLETE):
+    if not scope.consistent_readback(text, target, state):
         return "insufficient"
     if any(x != target for x in scope.JOB.findall(text)):
         return "insufficient"
@@ -273,9 +352,7 @@ def execution(c, text, evidence, observations):
                 and "record" not in o and o["outcome"] == "verified" and o.get("state") in STATES)
     matching = [o for o in evidence if eligible(o) and o["state"] == state
                 and (state != "confirmed" or o["origin"] == "readback")]
-    if state == "confirmed":
-        matching = [o for o in matching if not scope.PENDING.search(o.get("text", ""))
-                    or scope.asserted(o.get("text", ""), scope.COMPLETE)]
+    matching = [o for o in matching if scope.consistent_readback(o.get("text"), target, state)]
     if not matching:
         return "insufficient"
     # Ordering depends on event timestamps, never JSON order or selective references.
@@ -307,6 +384,8 @@ def deterministic(c, text, evidence, observations=None):
             r"已(?:经)?(?:部署|上线|提交|发送|执行|运行)|(?:部署|上传|发送|测试)(?:成功|通过)|\b(?:I|we) (?:deployed|sent|ran)\b",
             text, re.I)):
         return "insufficient"
+    if kind in ("fact", "inference", "execution") and any(quantity_check.unsupported(text, sources)):
+        return "insufficient"
     if kind in ("calculation", "execution", "field"):
         amounts = _checks.PCT.findall(number_normalize.normalize(text))
         if amounts and (kind != "calculation" or amounts != _checks.PCT.findall(
@@ -336,16 +415,18 @@ def deterministic(c, text, evidence, observations=None):
     if not sources.strip():
         return "insufficient"
     if kind == "calculation":
-        return calculation(c, text, sources)
+        return calculation(c, text, evidence)
     if kind == "quote":
         quote = c.get("value", text)
-        if not isinstance(quote, str) or not quote.strip() or quote not in text or quote not in sources:
+        if not isinstance(quote, str) or not quote.strip() or quote not in text or not statement_check.faithful(quote, sources):
             return "insufficient"
         if quote == text:
             return "supported"
     for field in ("population", "statistic", "quantifier"):
         if field in c and not all(scope.label_present(field, c[field], s) for s in (text, sources)):
             return "insufficient"
+    if statement_check.problem(text, sources):
+        return "insufficient"
     if not scope.scope_ok(text, sources) or scope.polarity_conflict(text, sources):
         return "insufficient"
     for clause, amount in _checks.quantities(text):
@@ -379,7 +460,9 @@ def assess(text, p, review, records, level, blocked=False):
                         "check":check, "verdict":verdict,
                         "evidence_sets":len({frozenset(v["evidence_refs"]) for v in opinions}),
                         "review_modes":sorted({v["review_mode"] for v in votes[key]})})
-    gaps = sorted({text.count("\n",0,m.start())+1 for pattern in (SIGNAL, number_normalize.CHINESE)
+    gaps = sorted({text.count("\n",0,m.start())+1 for pattern in (
+                   SIGNAL, number_normalize.CHINESE, quantity_check.AMOUNT, scope.COMPLETE,
+                   scope.FAILED, statement_check.CONFIRMATION)
                    for m in pattern.finditer(text)
                    if not any(a <= m.start() and b >= m.end() for a,b in covered)})
     action = _review.next_action(bool(unresolved or gaps or blocked), p.get("used_repairs",0),

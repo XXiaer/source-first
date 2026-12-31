@@ -1,0 +1,38 @@
+[
+  {
+    "record_id": "item1",
+    "packet_id": "4b3076e9aa8ecbdbe26da28882426dcd133effbdd7e3446e174ad452e77fda72",
+    "fields": {
+      "项目": {
+        "ref": "item1",
+        "quote": "装订费"
+      },
+      "金额": {
+        "ref": "item1",
+        "quote": "12.80"
+      },
+      "币种": {
+        "ref": "price_header",
+        "quote": "EUR"
+      }
+    }
+  },
+  {
+    "record_id": "item2",
+    "packet_id": "2aee338fa5c085c2458c69475a27dd685ec32a3dc0516906861984b3af6eb399",
+    "fields": {
+      "项目": {
+        "ref": "item2",
+        "quote": "邮寄费"
+      },
+      "金额": {
+        "ref": "item2",
+        "quote": "7.50"
+      },
+      "币种": {
+        "ref": "price_header",
+        "quote": "EUR"
+      }
+    }
+  }
+]

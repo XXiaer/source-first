@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/XXiaer/source-first/actions/workflows/api-health.yml"><img src="https://github.com/XXiaer/source-first/actions/workflows/api-health.yml/badge.svg?branch=main" alt="主分支自动检查"></a>
-  <a href="https://github.com/XXiaer/source-first/releases/tag/v4.0.0-rc.1"><img src="https://img.shields.io/badge/4.0.0--rc.1-preview-08634c" alt="4.0.0-rc.1 预发布"></a>
+  <a href="https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2"><img src="https://img.shields.io/badge/4.2.0--rc.2-preview-08634c" alt="4.2.0-rc.2 预发布"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-334155" alt="MIT"></a>
 </p>
 
@@ -25,7 +25,48 @@
 
 source-first 帮助 Agent 区分已知事实、推断和缺失信息。用户坚持错误前提时，指出具体矛盾并给出可行方案。遇到影响结果的歧义，先查已有材料，再问用户才能回答的问题，同时继续处理其余部分。
 
+## 4.2.0-rc.2 预发布版
+
+[下载 4.2 RC2](https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2) · 在 Assets 中选择 `source-first-4.2.0-rc.2-delivery.zip` 可试用入口 T。
+
+**试用单模型入口 T**　[240 道独立任务](docs/replication.md)中，含关键错误的回答由 9 份减至 3 份，完整正确由 231 份增至 237 份。改进集中在资料缺失的题目。只有 8 道题的含错判定出现变化，分组方式也会影响结果。请先在自己的常用任务上试用。
+
+[离线交互对照](docs/experiment-view.html) · [入口全文](evals/v42/profiles/delivery.txt) · [首轮 192 题及模型差异](docs/paired-delivery.md) · [安装与回滚](docs/quickstart.md)
+
+解压 `-delivery.zip` 即可获得完整技能。从本仓库也能导出同一入口。下面的命令只在仓库外创建新的 `source-first/`，不改已有安装。
+
+```sh
+python -B extras/export_skill.py ../source-first-trial
+```
+
+根目录的 [SKILL.md](SKILL.md) 是较短的试验入口 N。[两款 Qwen 的原始试验](docs/portable-results.md)中，N 每 320 份回答比原生少错 16 份，也少答全 10 份。T 在同一批旧题补测中比原生多错 10 份、少答全 4 份。没有观察到跨模型的一致改善。见[格式与工具测试](docs/portable-checks.md)及[RC1 结果](docs/standalone-results.md)。
+
+**默认只用当前模型的一次回答。** 交付前对照每个必答项，先给能确认或能算出的结果，再具体说明哪一项缺什么。能从原始记录查到就自行核实。只有缺口会影响结论、需要用户作决定时才追问。核查过程无需打印，普通问答不用脚本、第二个模型或追加一轮改稿。
+
+- 一次只启用一个入口。复杂情况按需查看[核验流程](references/workflow.md)和[场景索引](references/principles.md)。
+- 例如只给出一笔定金，先写明已付多少。订单总额未知时，不要重复填成余额。用户补充含全部费用的总价后，就能直接算出剩余应付款。
+- 检查实际版本、执行结果和最新事实时，仍需可核对的直接依据。高风险任务所需的审批和独立审查不能由自检替代。
+
+### 哪些检查是可选的
+
+有原始 CSV、TSV 或 JSON 表时，用[按条件查原表](references/lookup-rows.md)区分精确匹配、部分空白和多条冲突的值。日常问答不用运行脚本。[按记录提取](extras/README.md)可限制相似订单或不同说话人的字段引用。[多步复算](references/claims.md)保留输入、单位和运算。旧版的[独立复核](references/review.md)只在适用且获准时使用。脚本不能授予权限，也不会自动请求模型。可用[96 道成对题](evals/evidence-pairs.md)和[24 道多字段题](evals/v42/README.md)在自己的宿主上做配对测试。
+
+历史结果见[入口与跨记录比较](docs/host-results.md)、[复核名额对照](docs/allocation-results.md)和[第五轮](docs/context-results.md)。带额外复核改稿的成绩与单次作答分别计算。
+
+在本版目录内试用材料审计和复核提示。命令只在本机处理样例，无需模型密钥。处理多项问题时可[登记必答项](references/coverage.md)。
+
+```sh
+python scripts/audit_output.py --level L2 --draft schemas/material-draft.md --materials schemas/materials.json --json
+python scripts/prepare_review.py schemas/materials.json --screen --draft schemas/material-draft.md
+python scripts/prepare_review.py schemas/screen-reports.json --rank 1
+python scripts/audit_output.py --level L2 --draft schemas/order.md --materials schemas/order-materials.json --claims schemas/order-claims.json --json
+```
+
+第三条按一个可选名额排序，返回 `selected=[1]`，即第二份。最后一条验证 4 本画册各 18 元，另收 9 元运费，合计 81 元。是否已付款仍需凭证。脚本不会自动调用模型。使用独立上下文前按[复核流程](references/review.md)确认权限、范围与成本。
+
 ## 安装与试用
+
+下表为已有的 4.0.0-rc.1 公开下载。使用 4.2 时选择上方预发布包，核心和增强组件应同版。
 
 | 选择 | 适用情况 |
 |---|---|
@@ -57,7 +98,7 @@ python scripts/audit_output.py --draft schemas/demo.md --level L3 --task schemas
 
 纯创作和忠实改写保持简洁。复杂任务逐项追踪证据，高风险任务需要独立复核。脚本只能检查已提供的材料与记录，不能认证来源或授予执行权限。
 
-## 这版效果如何
+## 4.0 历史预试
 
 **4.0.0-rc.1 仍是预发布版，尚未证明普遍降低幻觉率。** 两种 Qwen2.5 小模型在相同的 22 题上分别作答。直接加载完整规则后，关键错误增多，可答题完整答对的数量减少。
 

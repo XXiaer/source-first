@@ -150,15 +150,16 @@ def is_rate_limit_error(exc, body_text=None):
 
 
 def classify_license(license_obj):
-    """规范化许可证名称并返回 (license_label, license_risk)。"""
-    spdx = ((license_obj or {}).get("spdx_id") or "").strip()
-    if not spdx:
-        return "无", "none_prohibited"
-    if spdx.upper() == "NOASSERTION":
-        return "自定义/需人工核对", "manual_check"
-    if "GPL" in spdx.upper():
+    """Keep the API identifier separate from a conservative sorting hint."""
+    if license_obj is None:
+        return None, "none_prohibited"  # Legacy flag: no license identified by the API.
+    value = license_obj.get("spdx_id") if isinstance(license_obj, dict) else None
+    spdx = value.strip() if isinstance(value, str) else ""
+    if spdx in {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", "Zlib"}:
+        return spdx, "permissive"
+    if re.fullmatch(r"(?:A?GPL|LGPL)-(?:1\.0|2\.0|2\.1|3\.0)(?:-only|-or-later)?", spdx):
         return spdx, "copyleft"
-    return spdx, "permissive"
+    return spdx or None, "manual_check"
 
 
 def inspect_repo_files(full_name, default_branch="main"):
@@ -224,21 +225,20 @@ def _parse_readme_text(text):
 
 def fetch_raw_readme(full_name, default_branch="main"):
     """通过 raw.githubusercontent.com 免配额读取仓库 README 文本。"""
-    branches = [default_branch or "main"]
-    if "master" not in branches:
-        branches.append("master")
-    for branch in branches:
-        for fname in ("README.md", "readme.md", "README_zh.md"):
-            raw_url = f"https://raw.githubusercontent.com/{full_name}/{urllib.parse.quote(branch, safe='')}/{fname}"
-            req = urllib.request.Request(raw_url, headers={"User-Agent": UA})
-            try:
-                with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-                    text = r.read().decode("utf-8", errors="replace")
-                    return _parse_readme_text(text)
-            except urllib.error.HTTPError as exc:
-                if exc.code == 404:
-                    continue
-                raise
+    if not default_branch:
+        raise ValueError("缺少默认分支，未核验原始 README")
+    branch = default_branch
+    for fname in ("README.md", "readme.md", "README_zh.md"):
+        raw_url = f"https://raw.githubusercontent.com/{full_name}/{urllib.parse.quote(branch, safe='')}/{fname}"
+        req = urllib.request.Request(raw_url, headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                text = r.read().decode("utf-8", errors="replace")
+                return _parse_readme_text(text)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                continue
+            raise
     return {"readme_excerpt": "", "has_run_guide": False, "middleware_hints": []}
 
 
@@ -260,7 +260,7 @@ def fetch_repo_readme(full_name, default_branch="main", prefer_raw=False):
 
 
 def compute_suitability_score(item):
-    """按课设可运行性、体量黄金区间与许可证合规度计算启发式评分。"""
+    """按仓库元数据给出排序提示，不判定可运行性或授权范围。"""
     score = 0
     size_kb = item.get("size_kb") or 0
     if 200 <= size_kb <= 35840:
@@ -297,22 +297,30 @@ def compute_suitability_score(item):
 
 def normalize_repo_item(repo):
     """将 GitHub 仓库 JSON 规范化为课设适配字典。"""
-    lic_label, lic_risk = classify_license(repo.get("license"))
-    size_kb = repo.get("size") or 0
+    if not isinstance(repo, dict) or not REPO_NAME_RE.fullmatch(repo.get("full_name") or ""):
+        raise ValueError("GitHub 仓库元数据缺少有效名称")
+    lic_label, lic_risk = classify_license(repo["license"]) if "license" in repo else (None, "manual_check")
+
+    def count(name):
+        value = repo.get(name)
+        return value if type(value) is int and value >= 0 else None
+
+    size_kb = count("size")
+    branch = repo.get("default_branch")
     item = {
-        "full_name": repo.get("full_name") or "",
-        "default_branch": repo.get("default_branch") or "main",
+        "full_name": repo["full_name"],
+        "default_branch": branch if isinstance(branch, str) and branch.strip() else None,
         "url": repo.get("html_url") or "",
         "description": (repo.get("description") or "").strip(),
         "language": repo.get("language") or "未知",
-        "stars": repo.get("stargazers_count") or 0,
+        "stars": count("stargazers_count"),
         "pushed_at": (repo.get("pushed_at") or "")[:10],
         "size_kb": size_kb,
-        "size_mb": round(size_kb / 1024, 2),
-        "too_small": size_kb < 100,
-        "oversize": size_kb > 51200,
-        "archived": bool(repo.get("archived")),
-        "fork": bool(repo.get("fork")),
+        "size_mb": round(size_kb / 1024, 2) if size_kb is not None else None,
+        "too_small": size_kb < 100 if size_kb is not None else None,
+        "oversize": size_kb > 51200 if size_kb is not None else None,
+        "archived": repo.get("archived") if type(repo.get("archived")) is bool else None,
+        "fork": repo.get("fork") if type(repo.get("fork")) is bool else None,
         "license": lic_label,
         "license_risk": lic_risk,
     }
@@ -327,7 +335,9 @@ def enrich_repo_items(items, check_files, fetch_readme, check_limit):
     targets = items[: max(1, min(check_limit, 5))]
     for row in targets:
         rate_limited = False
-        if check_files:
+        if check_files and not row.get("default_branch"):
+            row["key_files_error"] = "缺少默认分支，未核对文件"
+        elif check_files:
             try:
                 row["key_files"] = inspect_repo_files(row["full_name"], row["default_branch"])
             except urllib.error.HTTPError as exc:
@@ -343,7 +353,7 @@ def enrich_repo_items(items, check_files, fetch_readme, check_limit):
 
         if fetch_readme:
             try:
-                row.update(fetch_repo_readme(row["full_name"], row.get("default_branch", "main")))
+                row.update(fetch_repo_readme(row["full_name"], row.get("default_branch")))
             except urllib.error.HTTPError as exc:
                 if is_rate_limit_error(exc):
                     row["readme_error"] = f"HTTP {exc.code} 限流，已熔断后续检查"
@@ -387,6 +397,8 @@ def inspect_single_repo(full_name, check_files=True, fetch_readme=True):
     try:
         repo = fetch_json(url)
         items = [normalize_repo_item(repo)]
+        if items[0]["full_name"].lower() != full_name.lower():
+            raise ValueError("返回的仓库名称与请求不同，需另核重命名或转移记录")
         enrich_repo_items(items, check_files, fetch_readme, check_limit=1)
         return 1, items
     except urllib.error.HTTPError as exc:
@@ -400,12 +412,7 @@ def inspect_single_repo(full_name, check_files=True, fetch_readme=True):
         "https://api.github.com/search/repositories?"
         + urllib.parse.urlencode({"q": f"repo:{full_name}"})
     )
-    try:
-        data = fetch_json(search_url)
-    except urllib.error.HTTPError as exc:
-        if exc.code == 422:
-            return 0, []
-        raise
+    data = fetch_json(search_url)
     matched = next(
         (
             r for r in data.get("items", [])
@@ -414,8 +421,10 @@ def inspect_single_repo(full_name, check_files=True, fetch_readme=True):
         None,
     )
     if matched is None:
-        return 0, []
+        raise ValueError("仓库查询限流，备用搜索未确认目标仓库，无法判定其是否存在")
     row = normalize_repo_item(matched)
+    if data.get("incomplete_results"):
+        row["incomplete_results"] = True
     row["degraded_from_rate_limit"] = True
     if check_files:
         row["key_files_error"] = "核心接口限流，已降级走 Search API + Raw README 通道"
@@ -471,8 +480,16 @@ def search_repos(
         )
     )
     data = fetch_json(url)
-    total = data.get("total_count", 0)
-    items = [normalize_repo_item(repo) for repo in data.get("items", [])]
+    total = data.get("total_count")
+    records = data.get("items")
+    incomplete = data.get("incomplete_results", False)
+    if (type(total) is not int or not isinstance(records, list) or type(incomplete) is not bool
+            or total < len(records) or (not records and (total or incomplete))):
+        raise ValueError("GitHub 搜索响应不完整，无法确认结果范围")
+    items = [normalize_repo_item(repo) for repo in records]
+    if incomplete:
+        for item in items:
+            item["incomplete_results"] = True
     if sort == "capstone":
         items.sort(key=lambda r: r.get("suitability_score", 0), reverse=True)
         items = items[:limit]
@@ -523,6 +540,7 @@ def _repo_item_to_evidence(item):
         "has_run_guide",
         "middleware_hints",
         "degraded_from_rate_limit",
+        "incomplete_results",
         "key_files_error",
         "readme_error",
     ):
@@ -630,14 +648,14 @@ def main():
         help="直接体检单个 GitHub 仓库（支持 owner/repo 或完整 GitHub URL，自动探测关键文件与 README）",
     )
     p.add_argument("--language", default="", help="限定主语言，如 Java / Python / Vue")
-    p.add_argument("--pushed-after", default="", help="限定最近提交日期，如 2025-01-01")
+    p.add_argument("--pushed-after", default="", help="限定最近推送日期，如 2025-01-01")
     p.add_argument("--min-size", type=int, default=10, help="最小仓库体积（KB，默认 10 过滤空壳仓，传 0 关闭）")
     p.add_argument("--min-stars", type=int, default=0, help="最小 Star 数（默认 0）")
     p.add_argument(
         "--sort",
         default="capstone",
         choices=["capstone", "updated", "stars", "forks"],
-        help="排序方式，默认 capstone（按课设可运行与合规评分综合排序）",
+        help="排序方式，默认 capstone（按仓库元数据启发式排序）",
     )
     p.add_argument("--limit", type=int, default=5, help="返回条数（1-10），默认 5")
     p.add_argument("--check-files", action="store_true", help="探测前 N 个候选的关键文件与 src/ 目录")
@@ -744,6 +762,8 @@ def main():
     )
     exit_code = _evidence.EXIT_OK if items else _evidence.EXIT_NOT_FOUND
     warnings = []
+    if any(it.get("incomplete_results") for it in items):
+        warnings.append("GitHub 标记结果不完整，命中数仅覆盖本次已返回的结果。")
     if total > 10000:
         warnings.append("提示：关键词过宽（命中超 1 万条），建议补充技术栈或核心业务词缩小范围。")
 
@@ -789,8 +809,8 @@ def main():
             print(not_found_msg)
         else:
             print(f"命中总数：{total}（展示前 {len(items)} 条）")
-        if total > 10000:
-            print("提示：关键词过宽（命中超 1 万条），建议补充技术栈或核心业务词缩小范围。")
+        for warning in warnings:
+            print(warning)
         print()
         for it in items:
             flags = []
@@ -805,18 +825,19 @@ def main():
 
             risk = it.get("license_risk")
             if risk == "none_prohibited":
-                lic_note = "[无许可证-仅参考思路]"
+                lic_note = "[接口未识别许可证，需核对原文]"
             elif risk == "manual_check":
-                lic_note = "[自定义许可证-需人工核对]"
+                lic_note = f"[许可证 {it.get('license') or '未知'}，需核对原文]"
             elif risk == "copyleft":
-                lic_note = f"[{it['license']}-Copyleft强传染协议]"
+                lic_note = f"[{it['license']}，需核对适用条款]"
             else:
                 lic_note = f"[{it['license']}]"
             flags.append(lic_note)
 
-            print(
-                f"- {it['full_name']} | {it['language']} | {it['size_mb']}MB | 提交:{it['pushed_at']} | 星:{it['stars']} {' '.join(flags)}"
-            )
+            size = f"{it['size_mb']}MB" if it["size_mb"] is not None else "大小未知"
+            stars = it["stars"] if it["stars"] is not None else "未知"
+            print(f"- {it['full_name']} | {it['language']} | {size} | 最近推送 {it['pushed_at'] or '未知'}"
+                  f" | 星 {stars} {' '.join(flags)}")
             print(f"  地址: {it['url']}")
             if it["description"]:
                 print(f"  简介: {it['description'][:100]}")

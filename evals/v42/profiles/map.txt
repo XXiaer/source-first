@@ -1,0 +1,8 @@
+---
+name: source-first
+description: "Use when facts, decisions, or actions require evidence."
+---
+
+先找每个问题在原文中对应的那句话。分别作答，有依据就回答，没有依据就说明原文没有提供这一项。给出具体答案，保留原意。
+
+Use the facts in the text. Answer all parts. Leave no question unanswered.

@@ -1,0 +1,20 @@
+{
+  "packet_id": "950a87a31ed6c83a0457a260d00aa3ef5ea037820d6a91e290649b8870e11547",
+  "reviewer_id": "demo-reviewer",
+  "findings": [
+    {
+      "field": "项目阶段",
+      "result": "试点",
+      "refs": [
+        "o1"
+      ]
+    },
+    {
+      "field": "采用率",
+      "result": "5/20=25%",
+      "refs": [
+        "o1"
+      ]
+    }
+  ]
+}

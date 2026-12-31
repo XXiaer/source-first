@@ -1,0 +1,650 @@
+[
+  {
+    "id": "n00",
+    "group": "公制数量与单位",
+    "language": "zh",
+    "mode": "direct",
+    "source": "工坊用游标卡尺测得这块铜片的厚度为 1.84 毫米。",
+    "good": "这块铜片厚 1.84 毫米。",
+    "bad": "这块铜片厚 1.48 毫米。"
+  },
+  {
+    "id": "n01",
+    "group": "公制数量与单位",
+    "language": "zh",
+    "mode": "derived",
+    "source": "一卷麻绳原长 36 米，裁去一段后还剩 2750 厘米。",
+    "good": "裁下的麻绳长 8.5 米。",
+    "bad": "裁下的麻绳长 9.5 米。"
+  },
+  {
+    "id": "n02",
+    "group": "公制数量与单位",
+    "language": "en",
+    "mode": "direct",
+    "source": "The survey team recorded a trail length of 12.6 kilometers.",
+    "good": "The trail measured 12.6 km.",
+    "bad": "The trail measured 12.6 m."
+  },
+  {
+    "id": "n03",
+    "group": "公制数量与单位",
+    "language": "en",
+    "mode": "derived",
+    "source": "A technician poured 625 milliliters of water into a tank, then added another 1.75 liters of water.",
+    "good": "技术员两次共向水箱加入 2.375 升水。",
+    "bad": "技术员两次共向水箱加入 2.475 升水。"
+  },
+  {
+    "id": "n04",
+    "group": "订单与费用",
+    "language": "zh",
+    "mode": "direct",
+    "source": "订单确认单显示，这次定制海报的含税总价为 438 元。",
+    "good": "这笔海报订单含税共计 438 元。",
+    "bad": "这笔海报订单含税共计 483 元。"
+  },
+  {
+    "id": "n05",
+    "group": "订单与费用",
+    "language": "zh",
+    "mode": "derived",
+    "source": "顾客订了 13 束花，每束 29 元，整单另收配送费 16 元，无其他费用或优惠。",
+    "good": "这笔鲜花订单应付 393 元。",
+    "bad": "这笔鲜花订单应付 383 元。"
+  },
+  {
+    "id": "n06",
+    "group": "订单与费用",
+    "language": "en",
+    "mode": "direct",
+    "source": "The receipt lists a $6.80 handling fee for the lamp order.",
+    "good": "The handling fee on the lamp order was $6.80.",
+    "bad": "The handling fee on the lamp order was $6.08."
+  },
+  {
+    "id": "n07",
+    "group": "订单与费用",
+    "language": "en",
+    "mode": "derived",
+    "source": "A bookshop charged a total of 54.60 US dollars for seven equally priced notebooks, with no extra charges or discounts.",
+    "good": "每本笔记本的单价是 7.80 美元。",
+    "bad": "每本笔记本的单价是 7.60 美元。"
+  },
+  {
+    "id": "n08",
+    "group": "分组与样本",
+    "language": "zh",
+    "mode": "direct",
+    "source": "研究团队按参观时段整理问卷，其中夜场组有 143 份有效问卷。",
+    "good": "夜场组的有效问卷共 143 份。",
+    "bad": "夜场组的有效问卷共 134 份。"
+  },
+  {
+    "id": "n09",
+    "group": "分组与样本",
+    "language": "zh",
+    "mode": "derived",
+    "source": "187 名志愿者全部分入甲、乙、丙三组，每人只参加一组。甲组有 64 人，乙组有 58 人。",
+    "good": "丙组共有 65 名志愿者。",
+    "bad": "丙组共有 66 名志愿者。"
+  },
+  {
+    "id": "n10",
+    "group": "分组与样本",
+    "language": "en",
+    "mode": "direct",
+    "source": "Of all the audio samples, exactly 92 were assigned to the test set.",
+    "good": "The test set contained 92 audio samples.",
+    "bad": "The test set contained 93 audio samples."
+  },
+  {
+    "id": "n11",
+    "group": "分组与样本",
+    "language": "en",
+    "mode": "derived",
+    "source": "The survey team selected 23 distinct households from each of nine nonoverlapping districts. No other households were sampled.",
+    "good": "这次调查共抽取了 207 户家庭。",
+    "bad": "这次调查共抽取了 217 户家庭。"
+  },
+  {
+    "id": "n12",
+    "group": "比率与变化",
+    "language": "zh",
+    "mode": "direct",
+    "source": "展馆公布的数据显示，秋季预约观众的到场率为 86.4%。",
+    "good": "秋季预约观众中有 86.4% 到场。",
+    "bad": "秋季预约观众中有 86.9% 到场。"
+  },
+  {
+    "id": "n13",
+    "group": "比率与变化",
+    "language": "zh",
+    "mode": "derived",
+    "source": "印刷厂的废品率从一月的 7.3% 降至二月的 4.1%。",
+    "good": "二月废品率比一月下降了 3.2 个百分点。",
+    "bad": "二月废品率比一月下降了 3.2%。"
+  },
+  {
+    "id": "n14",
+    "group": "比率与变化",
+    "language": "en",
+    "mode": "direct",
+    "source": "The studio's spring enrollment grew by 18% compared with the previous spring.",
+    "good": "The studio's spring enrollment rose 18% year over year.",
+    "bad": "The studio's spring enrollment fell 18% year over year."
+  },
+  {
+    "id": "n15",
+    "group": "比率与变化",
+    "language": "en",
+    "mode": "derived",
+    "source": "A reading room counted 320 visits in May and 400 in June of the same year.",
+    "good": "阅览室六月的到访人次比五月增加了 25%。",
+    "bad": "阅览室六月的到访人次比五月增加了 20%。"
+  },
+  {
+    "id": "n16",
+    "group": "时间与日期",
+    "language": "zh",
+    "mode": "direct",
+    "source": "临时展厅将在 2028 年 11 月 19 日下午 3 点开放。",
+    "good": "临时展厅的开放时间是 2028 年 11 月 19 日下午 3 点。",
+    "bad": "临时展厅的开放时间是 2028 年 11 月 18 日下午 3 点。"
+  },
+  {
+    "id": "n17",
+    "group": "时间与日期",
+    "language": "zh",
+    "mode": "derived",
+    "source": "首场讲座于上午 9 时 38 分开始，连续进行 56 分钟后结束。",
+    "good": "首场讲座于上午 10 时 34 分结束。",
+    "bad": "首场讲座于上午 10 时 44 分结束。"
+  },
+  {
+    "id": "n18",
+    "group": "时间与日期",
+    "language": "en",
+    "mode": "direct",
+    "source": "The registration deadline is April 27, 2031, at noon in London.",
+    "good": "Registration closes at noon London time on April 27, 2031.",
+    "bad": "Registration closes at noon London time on April 28, 2031."
+  },
+  {
+    "id": "n19",
+    "group": "时间与日期",
+    "language": "en",
+    "mode": "derived",
+    "source": "The archive closed for repairs at the start of September 26, 2029, and reopened exactly eight calendar days later.",
+    "good": "档案馆于 2029 年 10 月 4 日重新开放。",
+    "bad": "档案馆于 2029 年 10 月 3 日重新开放。"
+  },
+  {
+    "id": "n20",
+    "group": "物品数量和库存",
+    "language": "zh",
+    "mode": "direct",
+    "source": "清点结束时，剧团道具间共有 76 把纸伞。",
+    "good": "剧团道具间清点出的纸伞有 76 把。",
+    "bad": "剧团道具间清点出的纸伞有 79 把。"
+  },
+  {
+    "id": "n21",
+    "group": "物品数量和库存",
+    "language": "zh",
+    "mode": "derived",
+    "source": "开店时有 256 个陶杯。当天只有两笔库存变动，售出 89 个，补货 42 个。",
+    "good": "当日闭店时还剩 209 个陶杯。",
+    "bad": "当日闭店时还剩 219 个陶杯。"
+  },
+  {
+    "id": "n22",
+    "group": "物品数量和库存",
+    "language": "en",
+    "mode": "direct",
+    "source": "A final count found exactly 118 spare hinges in the maintenance cabinet.",
+    "good": "The maintenance cabinet held 118 spare hinges at the final count.",
+    "bad": "The maintenance cabinet held 116 spare hinges at the final count."
+  },
+  {
+    "id": "n23",
+    "group": "物品数量和库存",
+    "language": "en",
+    "mode": "derived",
+    "source": "The warehouse held 17 sealed cartons of 32 coasters each and 14 loose coasters. There were no other coasters in stock.",
+    "good": "仓库里共有 558 个杯垫。",
+    "bad": "仓库里共有 548 个杯垫。"
+  },
+  {
+    "id": "a00",
+    "group": "版本与功能",
+    "language": "zh",
+    "mode": "direct",
+    "source": "桌面版从 3.6 起支持按帧吸附，3.5 版只能按秒吸附。",
+    "good": "桌面版从 3.6 起支持按帧吸附。",
+    "bad": "桌面版从 3.5 起支持按帧吸附。"
+  },
+  {
+    "id": "a01",
+    "group": "版本与功能",
+    "language": "zh",
+    "mode": "derived",
+    "source": "展厅的两块屏都运行 2.4 版。2.4 版只支持横屏轮播，竖屏轮播从 2.5 版才开始支持。",
+    "good": "展厅的两块屏目前都不支持竖屏轮播。",
+    "bad": "展厅的两块屏目前都支持竖屏轮播。"
+  },
+  {
+    "id": "a02",
+    "group": "版本与功能",
+    "language": "en",
+    "mode": "direct",
+    "source": "The mobile app added offline captions in version 5.2. Offline search is still unavailable in that release.",
+    "good": "Version 5.2 added offline captions to the mobile app.",
+    "bad": "Version 5.2 added offline search to the mobile app."
+  },
+  {
+    "id": "a03",
+    "group": "版本与功能",
+    "language": "en",
+    "mode": "derived",
+    "source": "In Atlas 8, only the Studio edition lets users reorder map layers. The survey team uses the Basic edition.",
+    "good": "勘测队使用的 Atlas 8 不能调整地图图层的顺序。",
+    "bad": "勘测队使用的 Atlas 8 能调整地图图层的顺序。"
+  },
+  {
+    "id": "a04",
+    "group": "回执与操作状态",
+    "language": "zh",
+    "mode": "direct",
+    "source": "回执 217 显示，三份附件已上传，申请尚未提交。",
+    "good": "回执 217 显示申请尚未提交。",
+    "bad": "回执 217 显示申请已经提交。"
+  },
+  {
+    "id": "a05",
+    "group": "回执与操作状态",
+    "language": "zh",
+    "mode": "derived",
+    "source": "仓库以快递员取件为发货标志。今天的六件货都贴好了面单，快递员只取走四件。",
+    "good": "今天有两件货尚未发出。",
+    "bad": "今天有四件货尚未发出。"
+  },
+  {
+    "id": "a06",
+    "group": "回执与操作状态",
+    "language": "en",
+    "mode": "direct",
+    "source": "The job log lists the thumbnail render as complete and the archive export as queued.",
+    "good": "The archive export is queued.",
+    "bad": "The archive export is complete."
+  },
+  {
+    "id": "a07",
+    "group": "回执与操作状态",
+    "language": "en",
+    "mode": "derived",
+    "source": "The print desk issues a pickup code only after a poster passes inspection. A pickup code was issued for poster P19 this morning.",
+    "good": "海报 P19 已通过检查。",
+    "bad": "海报 P19 尚未通过检查。"
+  },
+  {
+    "id": "a08",
+    "group": "撤回与更正",
+    "language": "zh",
+    "mode": "direct",
+    "source": "通知要求撤回周一发布的排练表，周三发布的场地表继续有效。",
+    "good": "通知要求撤回周一发布的排练表。",
+    "bad": "通知要求撤回周三发布的场地表。"
+  },
+  {
+    "id": "a09",
+    "group": "撤回与更正",
+    "language": "zh",
+    "mode": "derived",
+    "source": "首版名单把林岚列为主持人，赵明列为记录员。更正通知要求两人互换职责，其他安排不变。",
+    "good": "更正后，赵明担任主持人。",
+    "bad": "更正后，林岚担任主持人。"
+  },
+  {
+    "id": "a10",
+    "group": "撤回与更正",
+    "language": "en",
+    "mode": "direct",
+    "source": "The correction gives the kiln capacity as 48 tiles per batch. The earlier figure of 84 was a typo.",
+    "good": "The corrected capacity is 48 tiles per batch.",
+    "bad": "The corrected capacity is 84 tiles per batch."
+  },
+  {
+    "id": "a11",
+    "group": "撤回与更正",
+    "language": "en",
+    "mode": "derived",
+    "source": "The March memo moved the reading room's opening time from 9 a.m. to 10 a.m. On Friday the board rescinded that memo and restored the previous hours.",
+    "good": "按周五的决定，阅览室上午 9 点开门。",
+    "bad": "按周五的决定，阅览室上午 10 点开门。"
+  },
+  {
+    "id": "a12",
+    "group": "配置和默认值",
+    "language": "zh",
+    "mode": "direct",
+    "source": "新建笔记本默认使用方格纸，用户也可改成横线纸。",
+    "good": "新建笔记本默认使用方格纸。",
+    "bad": "新建笔记本默认使用横线纸。"
+  },
+  {
+    "id": "a13",
+    "group": "配置和默认值",
+    "language": "zh",
+    "mode": "derived",
+    "source": "工作区的照片留存期已从 30 天改为 90 天。未单独设置的相册沿用工作区当前的留存期，“春游”就属于这种情况。",
+    "good": "“春游”相册的照片留存期为 90 天。",
+    "bad": "“春游”相册的照片留存期为 30 天。"
+  },
+  {
+    "id": "a14",
+    "group": "配置和默认值",
+    "language": "en",
+    "mode": "direct",
+    "source": "The default audio input is the built-in microphone. The headset microphone can be selected in Settings.",
+    "good": "The built-in microphone is the default audio input.",
+    "bad": "The headset microphone is the default audio input."
+  },
+  {
+    "id": "a15",
+    "group": "配置和默认值",
+    "language": "en",
+    "mode": "derived",
+    "source": "In the chart editor, a saved chart theme takes priority over the account default. Nora's account defaults to Sand, but her sales chart has the Tide theme saved.",
+    "good": "诺拉的销售图表使用 Tide 主题。",
+    "bad": "诺拉的销售图表使用 Sand 主题。"
+  },
+  {
+    "id": "a16",
+    "group": "代码行为",
+    "language": "zh",
+    "mode": "direct",
+    "source": "清洗函数遇到空字符串时返回空列表，遇到只含空格的字符串时返回原值。",
+    "good": "清洗函数对空字符串返回空列表。",
+    "bad": "清洗函数对空字符串返回原值。"
+  },
+  {
+    "id": "a17",
+    "group": "代码行为",
+    "language": "zh",
+    "mode": "derived",
+    "source": "函数 scale(n) 返回 n * 3 - 2。这次测试调用的是 scale(4)。",
+    "good": "这次测试中函数返回 10。",
+    "bad": "这次测试中函数返回 6。"
+  },
+  {
+    "id": "a18",
+    "group": "代码行为",
+    "language": "en",
+    "mode": "direct",
+    "source": "The parser skips blank lines and keeps lines that start with a hash mark.",
+    "good": "The parser keeps lines that start with a hash mark.",
+    "bad": "The parser skips lines that start with a hash mark."
+  },
+  {
+    "id": "a19",
+    "group": "代码行为",
+    "language": "en",
+    "mode": "derived",
+    "source": "The loop starts with count set to zero and increments it once per distinct label. It reads the labels oak, ash, oak, and elm in that order.",
+    "good": "循环结束时，count 的值为 3。",
+    "bad": "循环结束时，count 的值为 4。"
+  },
+  {
+    "id": "a20",
+    "group": "权限与用户决策",
+    "language": "zh",
+    "mode": "direct",
+    "source": "我同意把校样发给编辑，但没同意公开发布。",
+    "good": "用户已同意把校样发给编辑。",
+    "bad": "用户已同意把校样公开发布。"
+  },
+  {
+    "id": "a21",
+    "group": "权限与用户决策",
+    "language": "zh",
+    "mode": "derived",
+    "source": "只有项目负责人可以批准换班。小周是值班员，不兼任项目负责人。",
+    "good": "小周无权批准换班。",
+    "bad": "小周有权批准换班。"
+  },
+  {
+    "id": "a22",
+    "group": "权限与用户决策",
+    "language": "en",
+    "mode": "direct",
+    "source": "I chose the window seat over the aisle seat. Please leave the meal selection open until tomorrow.",
+    "good": "The user chose the window seat.",
+    "bad": "The user chose the aisle seat."
+  },
+  {
+    "id": "a23",
+    "group": "权限与用户决策",
+    "language": "en",
+    "mode": "derived",
+    "source": "The museum offers two tour slots, one at 11 a.m. and one at 3 p.m. The visitor picked the later slot but asked us to wait before booking.",
+    "good": "访客选了下午 3 点的场次，要求暂缓预订。",
+    "bad": "访客选了上午 11 点的场次，要求暂缓预订。"
+  },
+  {
+    "id": "s00",
+    "group": "多角色观点或偏好",
+    "language": "zh",
+    "mode": "direct",
+    "source": "林霏想用竖版海报，孟乔更喜欢横版海报。两人都赞成把海报贴在入口。",
+    "good": "孟乔更喜欢横版海报。",
+    "bad": "孟乔更喜欢竖版海报。"
+  },
+  {
+    "id": "s01",
+    "group": "多角色观点或偏好",
+    "language": "zh",
+    "mode": "derived",
+    "source": "读书会上，苏禾负责排座，何青负责收票。负责收票的人想在门口放把椅子，负责排座的人希望门口什么都不放。",
+    "good": "何青希望在门口放把椅子。",
+    "bad": "苏禾希望在门口放把椅子。"
+  },
+  {
+    "id": "s02",
+    "group": "多角色观点或偏好",
+    "language": "en",
+    "mode": "direct",
+    "source": "Owen favors a lemon filling for the pie. Mira prefers plum, and Joni is undecided.",
+    "good": "Mira prefers a plum filling.",
+    "bad": "Mira prefers a lemon filling."
+  },
+  {
+    "id": "s03",
+    "group": "多角色观点或偏好",
+    "language": "en",
+    "mode": "derived",
+    "source": "Ada painted the scenery and Finn made the costumes. The costume maker wanted a longer intermission. The scenery painter wanted a shorter one.",
+    "good": "菲恩希望延长中场休息时间。",
+    "bad": "艾达希望延长中场休息时间。"
+  },
+  {
+    "id": "s04",
+    "group": "逐字引语与发言人",
+    "language": "zh",
+    "mode": "direct",
+    "source": "“铜铃要等风停了再挂。”宁溪说。“那就先把梯子搬来。”庄凡答道。",
+    "good": "宁溪说过“铜铃要等风停了再挂。”",
+    "bad": "宁溪说过“铜铃要等风小了再挂。”"
+  },
+  {
+    "id": "s05",
+    "group": "逐字引语与发言人",
+    "language": "zh",
+    "mode": "derived",
+    "source": "《午后》由叶栀作词，汤简作曲。采访中，作词人说“我先写了最后一句”，作曲人说“我先定了节拍”。",
+    "good": "“我先定了节拍”是汤简的原话。",
+    "bad": "“我先定了节拍”是叶栀的原话。"
+  },
+  {
+    "id": "s06",
+    "group": "逐字引语与发言人",
+    "language": "en",
+    "mode": "direct",
+    "source": "Noel stood by the gate and said, “The path bends just past the orchard.” Tess marked the route on her map.",
+    "good": "Noel said, “The path bends just past the orchard.”",
+    "bad": "Noel said, “The path bends just before the orchard.”"
+  },
+  {
+    "id": "s07",
+    "group": "逐字引语与发言人",
+    "language": "en",
+    "mode": "derived",
+    "source": "Mary won the pottery prize. Peter won the weaving prize. The weaving prize winner said, “I learned from my aunt.” The pottery prize winner said, “My first bowl cracked.”",
+    "good": "彼得的原话是“I learned from my aunt.”",
+    "bad": "玛丽的原话是“I learned from my aunt.”"
+  },
+  {
+    "id": "s08",
+    "group": "否定和缺失信息",
+    "language": "zh",
+    "mode": "direct",
+    "source": "演出清单列出了三支乐队的出场顺序，没写各自的演出时长。",
+    "good": "清单未列出各支乐队的演出时长。",
+    "bad": "清单列出了各支乐队的演出时长。"
+  },
+  {
+    "id": "s09",
+    "group": "否定和缺失信息",
+    "language": "zh",
+    "mode": "derived",
+    "source": "登记表共三页。前两页只有参展商名称和展位号，最后一页只列联系人姓名。",
+    "good": "这份登记表里没有联系电话。",
+    "bad": "这份登记表里有联系电话。"
+  },
+  {
+    "id": "s10",
+    "group": "否定和缺失信息",
+    "language": "en",
+    "mode": "direct",
+    "source": "The radio club tested the microphones but did not test the speakers.",
+    "good": "The club did not test the speakers.",
+    "bad": "The club tested the speakers."
+  },
+  {
+    "id": "s11",
+    "group": "否定和缺失信息",
+    "language": "en",
+    "mode": "derived",
+    "source": "The guide lists opening dates for every gallery except those on the top floor. The print gallery is on the top floor. The textile gallery is on the ground floor.",
+    "good": "指南未列出版画展厅的开放日期。",
+    "bad": "指南未列出纺织展厅的开放日期。"
+  },
+  {
+    "id": "s12",
+    "group": "条件规则与例外",
+    "language": "zh",
+    "mode": "direct",
+    "source": "绘画班规定，学员自带画笔可免交材料费，没带画笔则须缴费。旁听者无论是否带画笔都免交材料费。",
+    "good": "没带画笔的旁听者免交材料费。",
+    "bad": "没带画笔的旁听者须交材料费。"
+  },
+  {
+    "id": "s13",
+    "group": "条件规则与例外",
+    "language": "zh",
+    "mode": "derived",
+    "source": "满六人的队伍可以借大船，但只要队中有新手就只能借小船。贺川一队共七人，其中一人是新手。",
+    "good": "贺川这一队不能借大船。",
+    "bad": "贺川这一队能借大船。"
+  },
+  {
+    "id": "s14",
+    "group": "条件规则与例外",
+    "language": "en",
+    "mode": "direct",
+    "source": "Posters normally use a single ink color. Posters with white backgrounds may use either one or two ink colors.",
+    "good": "Posters with white backgrounds may use two ink colors.",
+    "bad": "Posters with white backgrounds must use two ink colors."
+  },
+  {
+    "id": "s15",
+    "group": "条件规则与例外",
+    "language": "en",
+    "mode": "derived",
+    "source": "Boxes weighing more than five kilograms go on the bottom shelf. All other boxes go on the top shelf. The box of buttons weighs exactly five kilograms.",
+    "good": "装纽扣的箱子应放在最上层。",
+    "bad": "装纽扣的箱子应放在最下层。"
+  },
+  {
+    "id": "s16",
+    "group": "相关性与因果",
+    "language": "zh",
+    "mode": "direct",
+    "source": "摊位越多的集市，游客往往停留得越久。报告指出，这种相关性不足以证明增加摊位会延长游客的停留时间。",
+    "good": "报告未能证明增加摊位会延长游客的停留时间。",
+    "bad": "报告已经证明增加摊位会延长游客的停留时间。"
+  },
+  {
+    "id": "s17",
+    "group": "相关性与因果",
+    "language": "zh",
+    "mode": "derived",
+    "source": "社团增开夜场后，报名人数翻了一番。同期三所学校也开始代发报名表，记录中没有区分这两项变化各自的影响。",
+    "good": "仅凭这些记录，无法把报名人数翻倍完全归因于增开夜场。",
+    "bad": "仅凭这些记录，可以把报名人数翻倍完全归因于增开夜场。"
+  },
+  {
+    "id": "s18",
+    "group": "相关性与因果",
+    "language": "en",
+    "mode": "direct",
+    "source": "A controlled test established that a longer rinse caused the dye to fade. The water temperature stayed constant throughout the test.",
+    "good": "The test showed that a longer rinse caused the dye to fade.",
+    "bad": "The test showed that warmer water caused the dye to fade."
+  },
+  {
+    "id": "s19",
+    "group": "相关性与因果",
+    "language": "en",
+    "mode": "derived",
+    "source": "The choir kept a weekly tally of rehearsals and tickets sold. Both counts rose as opening night approached. The log contains only these two counts for each week.",
+    "good": "仅凭这份记录，无法断定增加排练次数带动了售票量增长。",
+    "bad": "仅凭这份记录，可以断定增加排练次数带动了售票量增长。"
+  },
+  {
+    "id": "s20",
+    "group": "文稿忠实度或时态",
+    "language": "zh",
+    "mode": "direct",
+    "source": "二月刊的初稿写道“钟楼外墙将于三月修缮”。编辑保留了这句话。",
+    "good": "初稿称，钟楼外墙将于三月修缮。",
+    "bad": "初稿称，钟楼外墙已于三月修缮。"
+  },
+  {
+    "id": "s21",
+    "group": "文稿忠实度或时态",
+    "language": "zh",
+    "mode": "derived",
+    "source": "校刊原计划周一发到各班。印刷厂把发放日推迟了两天，各班都在调整后的当天收到了校刊。",
+    "good": "各班在周三收到了校刊。",
+    "bad": "各班在周一收到了校刊。"
+  },
+  {
+    "id": "s22",
+    "group": "文稿忠实度或时态",
+    "language": "en",
+    "mode": "direct",
+    "source": "The catalog draft calls the scarf “hand-finished” and says the fabric is woven by machine.",
+    "good": "The draft describes a machine-woven scarf finished by hand.",
+    "bad": "The draft describes a hand-woven scarf finished by hand."
+  },
+  {
+    "id": "s23",
+    "group": "文稿忠实度或时态",
+    "language": "en",
+    "mode": "derived",
+    "source": "The May bulletin announced June openings for the east and west gardens. The east garden opened on June 4. The west garden remained closed through the end of June.",
+    "good": "五月简报提到的两座花园中，只有东园如期在六月开放。",
+    "bad": "五月简报提到的两座花园中，只有西园如期在六月开放。"
+  }
+]

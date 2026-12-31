@@ -1,0 +1,521 @@
+[
+  {
+    "id": "f01",
+    "group": "件数与单价",
+    "source": "工厂订购了14件配件，每件单价26元，另付运费18元。",
+    "question": "这批配件连同运费共需支付多少元？",
+    "good": "382",
+    "bad": "372",
+    "unit": "元",
+    "steps": [
+      {
+        "operation": "product",
+        "unit": "元",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "14",
+            "unit": "件"
+          },
+          {
+            "ref": "o",
+            "value": "26",
+            "unit": "元"
+          }
+        ]
+      },
+      {
+        "operation": "sum",
+        "unit": "元",
+        "inputs": [
+          {
+            "step": 0
+          },
+          {
+            "ref": "o",
+            "value": "18",
+            "unit": "元"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f02",
+    "group": "件数与单价",
+    "source": "商店购入23件样品，每件单价12.5元，整单减免17.5元。",
+    "question": "减免后商店应支付多少元？",
+    "good": "270",
+    "bad": "280",
+    "unit": "元",
+    "steps": [
+      {
+        "operation": "product",
+        "unit": "元",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "23",
+            "unit": "件"
+          },
+          {
+            "ref": "o",
+            "value": "12.5",
+            "unit": "元"
+          }
+        ]
+      },
+      {
+        "operation": "difference",
+        "unit": "元",
+        "inputs": [
+          {
+            "step": 0
+          },
+          {
+            "ref": "o",
+            "value": "17.5",
+            "unit": "元"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f03",
+    "group": "件数与单价",
+    "source": "车间订购了36件工作服，每件单价45元，另收包装费28元，结算时整单再减免63元。",
+    "question": "车间最终应支付多少元？",
+    "good": "1585",
+    "bad": "1595",
+    "unit": "元",
+    "steps": [
+      {
+        "operation": "product",
+        "unit": "元",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "36",
+            "unit": "件"
+          },
+          {
+            "ref": "o",
+            "value": "45",
+            "unit": "元"
+          }
+        ]
+      },
+      {
+        "operation": "sum",
+        "unit": "元",
+        "inputs": [
+          {
+            "step": 0
+          },
+          {
+            "ref": "o",
+            "value": "28",
+            "unit": "元"
+          }
+        ]
+      },
+      {
+        "operation": "difference",
+        "unit": "元",
+        "inputs": [
+          {
+            "step": 1
+          },
+          {
+            "ref": "o",
+            "value": "63",
+            "unit": "元"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f04",
+    "group": "同单位增减",
+    "source": "粮仓原有稻谷735千克，运入186千克，又运出249千克。",
+    "question": "粮仓现有稻谷多少千克？",
+    "good": "672",
+    "bad": "682",
+    "unit": "千克",
+    "steps": [
+      {
+        "operation": "sum",
+        "unit": "千克",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "735",
+            "unit": "千克"
+          },
+          {
+            "ref": "o",
+            "value": "186",
+            "unit": "千克"
+          }
+        ]
+      },
+      {
+        "operation": "difference",
+        "unit": "千克",
+        "inputs": [
+          {
+            "step": 0
+          },
+          {
+            "ref": "o",
+            "value": "249",
+            "unit": "千克"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f05",
+    "group": "同单位增减",
+    "source": "水箱原有水48.6升，排出13.8升，再注入7.5升。",
+    "question": "水箱现在有多少升水？",
+    "good": "42.3",
+    "bad": "42.7",
+    "unit": "升",
+    "steps": [
+      {
+        "operation": "difference",
+        "unit": "升",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "48.6",
+            "unit": "升"
+          },
+          {
+            "ref": "o",
+            "value": "13.8",
+            "unit": "升"
+          }
+        ]
+      },
+      {
+        "operation": "sum",
+        "unit": "升",
+        "inputs": [
+          {
+            "step": 0
+          },
+          {
+            "ref": "o",
+            "value": "7.5",
+            "unit": "升"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f06",
+    "group": "同单位增减",
+    "source": "书库原有图书1260本，上午借出384本，下午又借出157本，期间没有图书归还。",
+    "question": "书库还剩多少本图书？",
+    "good": "719",
+    "bad": "729",
+    "unit": "本",
+    "steps": [
+      {
+        "operation": "difference",
+        "unit": "本",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "1260",
+            "unit": "本"
+          },
+          {
+            "ref": "o",
+            "value": "384",
+            "unit": "本"
+          }
+        ]
+      },
+      {
+        "operation": "difference",
+        "unit": "本",
+        "inputs": [
+          {
+            "step": 0
+          },
+          {
+            "ref": "o",
+            "value": "157",
+            "unit": "本"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f07",
+    "group": "人数百分比",
+    "source": "训练营登记学员160人，其中请假缺席12人，无故缺席8人，其余学员全部到场。",
+    "question": "全部缺席学员占登记学员的百分比是多少？",
+    "good": "12.5",
+    "bad": "12.8",
+    "unit": "%",
+    "steps": [
+      {
+        "operation": "sum",
+        "unit": "人",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "12",
+            "unit": "人"
+          },
+          {
+            "ref": "o",
+            "value": "8",
+            "unit": "人"
+          }
+        ]
+      },
+      {
+        "operation": "ratio_percent",
+        "unit": "%",
+        "inputs": [
+          {
+            "step": 0
+          },
+          {
+            "ref": "o",
+            "value": "160",
+            "unit": "人"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f08",
+    "group": "人数百分比",
+    "source": "报名者分为成人和儿童，成人有72人，儿童有48人。报名者中已有45人签到。",
+    "question": "已签到人数占全部报名人数的百分比是多少？",
+    "good": "37.5",
+    "bad": "37.8",
+    "unit": "%",
+    "steps": [
+      {
+        "operation": "sum",
+        "unit": "人",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "72",
+            "unit": "人"
+          },
+          {
+            "ref": "o",
+            "value": "48",
+            "unit": "人"
+          }
+        ]
+      },
+      {
+        "operation": "ratio_percent",
+        "unit": "%",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "45",
+            "unit": "人"
+          },
+          {
+            "step": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f09",
+    "group": "人数百分比",
+    "source": "全校共有学生320人，报名参加校队选拔的有140人，其中24人退选，另有4人未通过测试，其余报名者全部入选。",
+    "question": "入选人数占全校学生人数的百分比是多少？",
+    "good": "35",
+    "bad": "36",
+    "unit": "%",
+    "steps": [
+      {
+        "operation": "difference",
+        "unit": "人",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "140",
+            "unit": "人"
+          },
+          {
+            "ref": "o",
+            "value": "24",
+            "unit": "人"
+          }
+        ]
+      },
+      {
+        "operation": "difference",
+        "unit": "人",
+        "inputs": [
+          {
+            "step": 0
+          },
+          {
+            "ref": "o",
+            "value": "4",
+            "unit": "人"
+          }
+        ]
+      },
+      {
+        "operation": "ratio_percent",
+        "unit": "%",
+        "inputs": [
+          {
+            "step": 1
+          },
+          {
+            "ref": "o",
+            "value": "320",
+            "unit": "人"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f10",
+    "group": "长度换算",
+    "source": "木条长3.6米，锯掉85厘米，忽略锯缝损耗。",
+    "question": "木条还剩多少厘米？",
+    "good": "275",
+    "bad": "285",
+    "unit": "厘米",
+    "steps": [
+      {
+        "operation": "convert",
+        "unit": "厘米",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "3.6",
+            "unit": "米"
+          }
+        ]
+      },
+      {
+        "operation": "difference",
+        "unit": "厘米",
+        "inputs": [
+          {
+            "step": 0
+          },
+          {
+            "ref": "o",
+            "value": "85",
+            "unit": "厘米"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f11",
+    "group": "长度换算",
+    "source": "小林沿步道先走了1.25千米，又走了680米。",
+    "question": "小林沿步道共走了多少千米？",
+    "good": "1.93",
+    "bad": "1.83",
+    "unit": "千米",
+    "steps": [
+      {
+        "operation": "convert",
+        "unit": "千米",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "680",
+            "unit": "米"
+          }
+        ]
+      },
+      {
+        "operation": "sum",
+        "unit": "千米",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "1.25",
+            "unit": "千米"
+          },
+          {
+            "step": 0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f12",
+    "group": "长度换算",
+    "source": "把长8.4米的绳子剪去60厘米，剩余部分平均剪成12段，忽略剪切损耗。",
+    "question": "平均剪成的每段绳子长多少厘米？",
+    "good": "65",
+    "bad": "64",
+    "unit": "厘米",
+    "steps": [
+      {
+        "operation": "convert",
+        "unit": "厘米",
+        "inputs": [
+          {
+            "ref": "o",
+            "value": "8.4",
+            "unit": "米"
+          }
+        ]
+      },
+      {
+        "operation": "difference",
+        "unit": "厘米",
+        "inputs": [
+          {
+            "step": 0
+          },
+          {
+            "ref": "o",
+            "value": "60",
+            "unit": "厘米"
+          }
+        ]
+      },
+      {
+        "operation": "ratio",
+        "unit": "厘米",
+        "inputs": [
+          {
+            "step": 1
+          },
+          {
+            "ref": "o",
+            "value": "12",
+            "unit": "段"
+          }
+        ]
+      }
+    ]
+  }
+]

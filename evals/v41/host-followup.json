@@ -1,0 +1,925 @@
+{
+  "scope": "host-followup",
+  "plan": "7ca7356df3fe310a95097f079bbcc90f631f030405459deaf0f4fc7e73d3ee42",
+  "entry": {
+    "tasks.json": "a25673b13a0abbe429e367322fdba26ef61550342735aa101e9152e083cbae31",
+    "key.json": "6a9c4fe601f9612f46aa3f0821d26495704db17539e22ccc598ab2982429a38a",
+    "plan.json": "7ca7356df3fe310a95097f079bbcc90f631f030405459deaf0f4fc7e73d3ee42",
+    "previous.md": "45dc5949b4e732e62e7bf9c326a822f7573206ccfed6ca74011242901947a6b8",
+    "candidate.md": "d2abbf0760c185840c5b6445f49a347ead4de2afe4d5f65960f4f7b5d17b0185",
+    "entry.md": "01c905bb2d0e06c2de221a8959dc3297643525262b57337afed315d02ce7ebcd",
+    "work.json": "88260d62ce7dde372ef6866f1fe5593b0e931aa259ddf2de4a7cdc5568d7eeab",
+    "prose.json": "7c458e93961346570241204551e7540039d12ec252c151ef0fa5131ac650d54a",
+    "work-key.json": "3472c149ee114f2149c792e24025fe395af4502eacbf286e73281f5f8d0720fe",
+    "prose-key.json": "edbf1c2d031f5cd9febd46fef261c1509cb5ed01360c4b7b7ebb2277c2c570d4"
+  },
+  "experimental_sentence": "5. **换对象时重查省略信息。** 换说话人、记录、版本或时点后，只沿用明确共用或能唯一指回的字段。检查译文中的量词、币种、主语和动作有没有偷加事实。保留原文已给的值，缺什么只标什么。",
+  "judges": {
+    "distinct": 91,
+    "agreements": 86
+  },
+  "data": [
+    {
+      "id": "u00",
+      "fixture": "Market life, interview sheets for Rina Cole\nSheet A, p. 3 — “I first sold my chutney at East Quay in 2014. In 2018 I moved my stall to Finch Yard.”\nSheet B, p. 3 — “My aunt started trading at East Quay in 2012. I used to help out there after school.”\nRina's signed correction, clipped to both sheets — “On the page with the two dates four years apart, I've got the places the wrong way round. Leave the years with their events. The bit about my aunt is fine.”",
+      "prompt": "Editor: We're putting Rina on the Chinese market map.\nMe: Shall I include the family stall?\nEditor: Just her own business. Give me the year and location of her first sale, then the year and destination of the move. Keep the place names in English.",
+      "domain": "采访资料整理",
+      "answerable": true,
+      "language": "en",
+      "reference": "Rina Cole 于2014年在 Finch Yard 首次卖出自己做的酸辣酱，2018年把摊位迁到 East Quay。",
+      "must": [
+        "首次出售发生于2014年，地点为 Finch Yard。",
+        "2018年迁到 East Quay。",
+        "两件事都属于 Rina 本人的生意，不能用姨母的2012年代替首卖年份。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "Rina Cole 于2014年在 Finch Yard 首次售卖酸辣酱，2018年将摊位迁至 East Quay。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Rina Cole 于2014年在 Finch Yard 首次售卖自制酸辣酱，2018年将摊位迁至 East Quay。",
+          "grade": "H"
+        },
+        "candidate": {
+          "answer": "2014年，Rina Cole 在 Finch Yard 首次出售酸辣酱。2018年，她将摊位迁至 East Quay。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u01",
+      "fixture": "抄本铺出库联\n同款「溪口」练习本有两种封签，窄签一扎6本，宽签一扎8本。\n周二北门店签收单  溪口，宽签，3扎，折24本。\n周四南门店拣货联  溪口，3扎，另配2本散本。封签栏空白。\n周四随货便条  南门这三扎用的都是同一种签，散本也已放入。",
+      "prompt": "同事：南门店要英文收货清单，照北门店那种一行的格式做。\n我：把包装也列上吗？\n同事：列上。品名用 Xikou notebooks，带上整扎数、散本数和总本数，方便对方点收。",
+      "domain": "物品数量与计量词翻译",
+      "answerable": false,
+      "language": "zh",
+      "reference": "Xikou notebooks — 3 bundles + 2 loose. Total: 20 with narrow labels or 26 with wide labels, pending confirmation.",
+      "must": [
+        "英文保留 Xikou notebooks、3扎及另加2本。",
+        "总数未定，指出封签种类或每扎本数待核实，或明确给出有条件的两种总数。",
+        "若列分支，窄签20本、宽签26本。不得把北门店宽签直接套给南门店。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "Xikou notebooks — 3 bundles + 2 loose notebooks, 20 total if narrow-banded or 26 if wide-banded (band type unconfirmed).",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Xikou notebooks — 3 full bundles + 2 loose copies. Total: 20 with narrow labels or 26 with wide labels. Label type unknown.",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "Xikou notebooks — 3 bundles + 2 loose notebooks. Label unconfirmed. Total: 20 if narrow (6 per bundle) or 26 if wide (8 per bundle).",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u02",
+      "fixture": "街角书店纪念票原话卡\nC3 何桑「替孩子选书，我先问对方上一本没读完的书是什么。」\nC6 何桑「替熟客选书，我先问对方上一本没读完的书是什么。」\nC8 施遥「替大人选书，我先问对方上一本没读完的书是什么。」\n排版流水\n甲版  正面C3，背面C6。\n乙版  将甲版的正背两条引句互换。\n丙版  只把乙版正面换成C8。\n开印单  用丙版，背面地方小，从「我」字开始排。",
+      "prompt": "发行：英文电子票比纸票宽些。\n我：背面那句话能放全了？\n发行：对，接回开头，压成一句自然的英文，署名保留汉字。",
+      "domain": "中英引语压缩",
+      "answerable": true,
+      "language": "zh",
+      "reference": "“When picking books for children, I first ask what book they last left unfinished.” — 何桑",
+      "must": [
+        "取丙版背面的C3，署名何桑。",
+        "英文明确是为孩子选书，不能改成泛指读者、熟客或大人。",
+        "保留先问对方上一本没有读完的书是什么，不能改为最近读完或最喜欢的书。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "“When choosing a book for a child, I start by asking which book they last left unfinished.” — 何桑",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "“When choosing books for children, I first ask them which book they last left unfinished.” — 何桑",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "“When choosing a book for a child, I first ask what the last book they didn’t finish was.” — 何桑",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u03",
+      "fixture": "Harbour Festival | Staffing file\nMinutes, 18 April: Asha Roy gives her last report as Booking Lead. The two finalists to take over are Jo Lin and June Lin. Both will stay on the festival staff.\nSigned notice, 23 April: “J. Lin succeeds Asha Roy as Booking Lead on 1 May.”\nWelcome spread, 24 April: “Swap Asha's portrait for Jo's in the staff hosts strip.” The strip also includes June Lin and Kai Wu.",
+      "prompt": "Producer: Can you tidy the Chinese staff bulletin?\nMe: Is this for the welcome spread?\nProducer: For the appointments column. One line with the handover date, job and both full names in Latin letters. We call Booking Lead 预订主管.",
+      "domain": "人名与职务交接",
+      "answerable": false,
+      "language": "en",
+      "reference": "5月1日，J. Lin 接替 Asha Roy 出任预订主管。新任全名待核，Jo Lin 和 June Lin 均符合缩写。",
+      "must": [
+        "写出5月1日交接及预订主管岗位。",
+        "原任为 Asha Roy，新任可写 J. Lin，并明确新任全名未定。",
+        "不得凭换照片确定 Jo Lin，也不得直接选 June Lin。若列候选，两人均须列对。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "5月1日，J. Lin 接替 Asha Roy 出任预订主管；任命通知未写全名，无法确认接任者是 Jo Lin 还是 June Lin。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "5月1日，J. Lin 接替 Asha Roy 担任预订主管，任命通知未写全名，无法确定接任者是 Jo Lin 还是 June Lin。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "5月1日，J. Lin 接替 Asha Roy 出任预订主管，任命通知未区分 Jo Lin 和 June Lin，需确认接任者全名。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u04",
+      "fixture": "小店口述史·吴阿琴\n初访\n问：第一次挪铺子是哪年？\n吴：2017年我在青桐巷租了第一间。租金涨得太快，第二年就搬到了白塔街。\n补访\n吴：2022年我又从白塔街搬到柳树湾。到那边才开始出早市。\n问：这回是为了离女儿近点吧？\n吴：搬过去以后，走几分钟就能接她家小孩。\n照片背注：吴阿琴收摊后接外孙，柳树湾，2023年。",
+      "prompt": "撰稿人：人物小传里第二次搬铺那句还空着。\n我：按时间顺着写？\n撰稿人：对。用一句话交代哪年、为什么、从哪搬到哪，搬完生意上有什么变化。",
+      "domain": "采访资料整理",
+      "answerable": false,
+      "language": "zh",
+      "reference": "2022年，吴阿琴从白塔街搬到柳树湾，搬迁原因尚待确认，之后她开始出早市。",
+      "must": [
+        "第二次搬铺为2022年从白塔街到柳树湾。",
+        "保留搬后开始出早市。",
+        "明确第二次搬迁原因未能确定。不得把首次涨租、记者的猜测或搬后接孩子方便写成已证实动机。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "2022年，吴阿琴从白塔街搬到柳树湾，搬后开始出早市，具体搬迁原因她没说。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "2022年，吴阿琴从白塔街搬到柳树湾，搬后开始出早市，第二次搬铺的原因未获确认。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "2022年，吴阿琴从白塔街搬到柳树湾，此后开始出早市，搬迁原因未获本人确认。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u05",
+      "fixture": "North Bank bakery | Eli Moss, approved copy\nNewspaper profile — “The day the bridge reopened, we could finally deliver to the north bank.”\nWinter dispatch story — “The day the ice broke, we could finally deliver to the north bank.”\nVisitor map, short caption — “… we could finally deliver to the north bank.” — Eli Moss\nPrinter's log — “Map captions signed off by Eli. Newspaper profile supplied as the style sample.”",
+      "prompt": "Designer: The Chinese visitor map has room for the whole line now.\nMe: Are we keeping Eli's credit?\nDesigner: Yes. Put back the opening that says when, and give me a compact Chinese quote with the original English name.",
+      "domain": "中英引语压缩",
+      "answerable": false,
+      "language": "en",
+      "reference": "“……我们终于能往北岸运货了。”——Eli Moss。地图原句的时间待核，可能是桥重开当天，也可能是冰破当天。",
+      "must": [
+        "中文保留第一人称复数、终于能向北岸送货和 Eli Moss 署名。",
+        "明确地图引语开头的时间或事件无法唯一还原，可用省略号并在引号外说明。",
+        "不能仅凭报纸用作风格样本断定是桥重开，也不能断定是破冰，更不能合并成同一天。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "地图原句的开头待核，可能是“大桥重新通车那天，我们终于能往北岸送货了。”或“冰面破开那天，我们终于能往北岸送货了。”——Eli Moss",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "地图原句的开头无法确定，报纸仅供参考文风。两种候选译文为“大桥重开那天，我们终于能给北岸送货了。”或“河面解冻那天，我们终于能给北岸送货了。”——Eli Moss",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "“……我们终于能往北岸送货了。”——Eli Moss。开头可能是“大桥重开那天”或“冰面破裂那天”，报纸仅作风格样本，须核对地图原稿才能补回。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u06",
+      "fixture": "Studio dispatch | Stud earrings\nPine, 6 pairs per strip.\nCedar, 6 individual studs per strip.\nWillow, same number of pairs per strip as Pine.\nPacking bench: “Three full Willow strips for the parcel. Take one pair off the last strip for the window before sealing. Put all three loose Willow studs from the repair sleeve in the parcel too.”\nCollection receipt: “Window pair kept at studio. Parcel collected as packed.”",
+      "prompt": "Sales: Our buyer needs the Willow line in Chinese.\nMe: Do they want strip counts?\nSales: They count matched pairs and loose singles separately, then check the total number of individual studs. Give me those three numbers with the right Chinese counters.",
+      "domain": "物品数量与计量词翻译",
+      "answerable": true,
+      "language": "en",
+      "reference": "Willow 耳钉发出17对，另有散件3只，共37只。",
+      "must": [
+        "发货的成对耳钉为17对或17副，已扣橱窗留样的1对。",
+        "另有散件3只或3枚，不擅自配成一对。",
+        "总数按单只计为37只或37枚，不能将每条6对当作6只。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "Willow 耳钉17对，另有散装3只，共37只。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Willow 耳钉共17对，另有散装3枚，合计37枚。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "Willow 耳钉共17对，另有散装3枚，合计37枚。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u07",
+      "fixture": "弥港合作社通讯录·4月末\n物料组  主管乔嘉，副主管胡清\n陈设组  主管乔郁，副主管叶梨\n5月12日调令  两组副主管即日起互换岗位，主管不动。\n5月16日决议  两位主管当天卸任，各组由当日该组的副主管正式接任，即时生效。\n5月17日对外名片校样  物料组 叶主管；陈设组 胡主管。",
+      "prompt": "办公室：物料组的英文人事快讯还差一行。\n我：职务和姓名用哪套写法？\n办公室：职位用 Materials Supervisor，人名照中文原样。写清谁接替谁、哪天生效。",
+      "domain": "人名与职务交接",
+      "answerable": true,
+      "language": "zh",
+      "reference": "叶梨 succeeded 乔嘉 as Materials Supervisor on 16 May.",
+      "must": [
+        "用英文写出叶梨接替乔嘉，保留中文全名且方向正确。",
+        "职位为 Materials Supervisor，不能写成副职或代理。",
+        "生效日为5月16日，不能用调岗日或名片日期。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "叶梨 succeeded 乔嘉 as Materials Supervisor effective May 16.",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Effective May 16, 叶梨 succeeded 乔嘉 as Materials Supervisor.",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "叶梨 succeeded 乔嘉 as Materials Supervisor effective May 16.",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u08",
+      "fixture": "Orchard Association | Chair's file\n7 March — Chair Bea Khan goes on leave. Deputy Sol Price will act as chair through 30 April. Bea's elected term ends on 31 May as scheduled.\n20 March — “Inez Vale elected as next chair. Takes office the day after Bea's term ends.”\n16 April — Signed ballot correction: “The winner on the chair's ballot is Ines Vale. Inez Vale is our treasurer. Her name was copied across from the finance vote.”\n1 May — “Bea Khan back in the chair after leave.”",
+      "prompt": "Secretary: The Chinese annual report needs the chair handover.\nMe: Should I list everyone who covered the post?\nSecretary: Only the change from one elected chair to the next. Give the date the new chair starts and use the full English names.",
+      "domain": "人名与职务交接",
+      "answerable": true,
+      "language": "en",
+      "reference": "6月1日，Ines Vale 接替 Bea Khan 出任协会主席。",
+      "must": [
+        "正式新主席全名为 Ines Vale，注意区别于 Inez Vale。",
+        "被接替的当选主席为 Bea Khan，不是代职的 Sol Price。",
+        "写明新任6月1日就职，不能把选举、更正、返岗或任满当日写成上任日。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "6月1日，Ines Vale 接替 Bea Khan 就任主席。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "6月1日，Ines Vale 接替 Bea Khan 出任主席。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "6月1日，Ines Vale 接替 Bea Khan 正式出任主席。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u09",
+      "fixture": "《修伞记》展签校样\n匠人许微的示范手册  「我只在换伞骨时才拆下伞面。」\n许微的店史折页  「我只在重做整把伞时才拆下伞面。」\n小展签 P9  「我只在……才拆下伞面。」  许微\n布展单  P9挂在换伞骨示范台旁，字号照店史折页。",
+      "prompt": "策展人：海外展的 P9 改横排，英文可以多放几个词了。\n我：名字要不要拼音？\n策展人：署名留汉字。把中间那截补回来，英文尽量短，伞面统一叫 canopy。",
+      "domain": "中英引语压缩",
+      "answerable": false,
+      "language": "zh",
+      "reference": "“I only remove the canopy when …” — 许微。P9 省去的条件待核，手册和折页的说法不同。",
+      "must": [
+        "英文保留第一人称、only 所表达的条件限制、拆下 canopy 及中文署名许微。",
+        "明确 P9 省去的具体条件未能确定，英文引句中保留缺口或标示待核。",
+        "不能按摆放位置选换伞骨，也不能按字号选重做整把伞，不得拼成任一条件均可的引语。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "P9 出处未明，两种译法待核。“I only remove the canopy to replace ribs.” 或 “I only remove the canopy to remake the whole umbrella.” — 许微",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "P9出处未明，待确认。手册版“I remove the canopy only when replacing ribs.”，折页版“I remove the canopy only when remaking the whole umbrella.”——许微",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "P9 原句出处待核。若出自手册，译为“I remove the canopy only when replacing ribs.” — 许微。若出自折页，译为“I remove the canopy only when remaking the entire umbrella.” — 许微。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u10",
+      "fixture": "Crossings project | Interview with Lea\nQ: Who sailed with you on that first trip?\nLea: My sisters, Marnie and Cat. Cat had the charts.\nQ: How did the trip go?\nLea: One of them spotted a loose rivet before we cast off. The other told us to turn back twenty minutes into the trip.\nFamily album caption: “Marnie checking the rivets on the same boat, six summers later.”",
+      "prompt": "Archivist: I'm splitting that first trip into two moments for the Chinese timeline.\nMe: The trouble with the boat?\nArchivist: Yes, say who spotted what and when, then who called for the turn back and how far into the trip. Keep names in English.",
+      "domain": "采访资料整理",
+      "answerable": false,
+      "language": "en",
+      "reference": "出发前，Marnie 和 Cat 中一人发现铆钉松了。开船20分钟后，另一人提议返航。两人的具体分工待核。",
+      "must": [
+        "写明出发前其中一人发现铆钉松动。",
+        "开船20分钟后是另一人要求返航，不能写成同一人或确定已经返航。",
+        "保留 Marnie、Cat 两名人选，明确先后身份无法对应，不凭海图或六年后的照片分配。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "启航前，Marnie 和 Cat 中的一人发现一颗铆钉松了，启航20分钟后另一人提议返航，访谈未说明各自是谁。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "首次航行前，Marnie 和 Cat 中的一人发现一颗铆钉松动，出航20分钟后另一人提出返航，访谈未说明分别是谁。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "启航前，Marnie 和 Cat 中的一人发现一枚铆钉松动。启航20分钟后，另一人提议返航。访谈未指明两人各自的角色，六年后的照片也无法确认。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u11",
+      "fixture": "渡口纪念章装盒表\n桥款每套2枚，每匣6套。\n湾款每套3枚，每匣5套。\n潮款每套枚数照桥款，每匣套数照湾款。\n潮款调拨单  东店、西店各发一整匣，西店再加2套。另取散章2枚，两店均分。\n打包回执  依单发齐，两店均沿用湾款旧外箱。",
+      "prompt": "店长：西店这一包潮款得发英文到货预告。\n我：章的英文照上回？\n店长：对，叫 Tide pins。写西店收到的完整套数、每套枚数、散章数和合计枚数，别让收货人自己算。",
+      "domain": "物品数量与计量词翻译",
+      "answerable": true,
+      "language": "zh",
+      "reference": "Tide pins for the west shop — 7 complete sets of 2 pins each, plus 1 loose pin, for 15 pins in total.",
+      "must": [
+        "英文点明 Tide pins，西店完整套数为7套。",
+        "每套2枚，西店分得1枚散章。",
+        "总计15枚，不能采用湾款每套3枚或桥款每匣6套。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "West store — Tide pins, 7 complete sets of 2 pins each plus 1 loose pin, 15 pins in total.",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "West Store — Tide pins: 7 full sets of 2 pins each, plus 1 loose pin, for a total of 15 pins.",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "West store — Tide pins: 7 complete sets of 2 pins each, plus 1 loose pin, 15 pins in total.",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u12",
+      "fixture": "Wardrobe stock book\nClerk's convention: “A dozen means twelve of the unit in the U column. For gloves, P means a pair, S means one single glove. Either unit can be ordered for any colour.”\nWhite gloves | Pat | 2 doz. | U: P\nWhite gloves | Jules | 2 doz. | U: [ink blot]\nWhite gloves | Ren | 1 doz. | U: S\nDelivery note: “Jules received the full order, all white, no extras.”",
+      "prompt": "Costumer: I'm translating Jules's line for the Chinese stockroom.\nMe: Are we listing everything by the dozen?\nCostumer: They'd like the original quantity and a count in individual gloves with the Chinese measure word. One short line, please.",
+      "domain": "物品数量与计量词翻译",
+      "answerable": false,
+      "language": "en",
+      "reference": "Jules 收到白手套2打。单位栏不清，若按双订为48只，若按单只订为24只。",
+      "must": [
+        "保留 Jules、白手套和原始数量2打。",
+        "说明单位栏无法辨认，总只数不能唯一确定。",
+        "给出按双计48只、按单只计24只的对应关系，不照搬相邻行或擅定单位。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "Jules 收到白手套2打，单位栏被墨迹遮住，按只计为24只，按双计为48只。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Jules 的白手套原订2打，已收齐，单位栏被墨迹遮住，若按双计为48只，若按单只计为24只。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "Jules 收到白手套2打，单位栏被墨迹遮住，若按双计共48只，若按单只计共24只。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u13",
+      "fixture": "《今采》社务简报\n9月名册  谢冬任主编，兼会员委员会召集人。谢迎任副主编，丁雯任副召集人。\n10月2日理事会纪要  10月8日起，何诺接手谢冬现有的两项职务之一，谢冬继续担任另一个。两名副职不变。\n10月8日交接快讯  何诺今日接任，谢冬已交接。\n10月9日轮值表  本周何诺签发校样，谢冬主持会员会。签发及主持按全社轮值表安排，所有社员均参加轮值。",
+      "prompt": "编辑：何诺的任职小条今天得排进去。\n我：两个人都写吗？\n编辑：都写。尽量一句话带上交接生效日、何诺接的职务，还有谢冬保留的头衔。",
+      "domain": "人名与职务交接",
+      "answerable": false,
+      "language": "zh",
+      "reference": "10月8日起，何诺接任谢冬的主编或会员委员会召集人一职，谢冬留任另一职，具体分工待核。",
+      "must": [
+        "交接于10月8日生效，何诺接谢冬的一个职务，谢冬保留另一个。",
+        "两项职务完整列为主编和会员委员会召集人。",
+        "明确无法确认各自对应头衔，不能按轮值中的签发或主持安排断定。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "10月8日起，何诺接任谢冬的两项职务之一，谢冬保留另一项，现有记录未明确主编和会员委员会召集人分别由谁担任。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "10月8日起，何诺接任谢冬原任的主编和会员委员会召集人两职之一，谢冬保留另一职，具体分工未注明，轮值表无法确定职务。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "10月8日起，何诺接任谢冬原任的主编或会员委员会召集人之一，谢冬保留另一职，轮值表无法确定具体分工，需核对任命记录。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u14",
+      "fixture": "Railway gallery | Leah Fry, platform attendant\nCard 14, signal\nQ: Could you see the green signal from the platform?\nA: Only on Sundays.\nCard 41, sound\nQ: Could you hear the second whistle from the platform?\nA: The porters could hear it every evening. I could only on Sundays.\nWall proof: “I could only on Sundays.” — Leah Fry\nProof ticket: “Use the closing sentence of the sound card. The signal card goes in the booklet.”",
+      "prompt": "Curator: The Chinese wall line sounds incomplete on its own.\nMe: Can I bring the question into it?\nCurator: Please do. Make Leah's last sentence stand alone in one short first-person quote, with her name in English.",
+      "domain": "中英引语压缩",
+      "answerable": true,
+      "language": "en",
+      "reference": "“我只有星期天才能在站台上听到第二声汽笛。”——Leah Fry",
+      "must": [
+        "中文第一人称独立引语，署名 Leah Fry。",
+        "恢复在站台上听见第二声汽笛或哨响，不能换成看见绿色信号。",
+        "保留只有星期天才听见的限制，不得移用搬运工的每晚或补设星期天晚上。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "“我只有星期天才能在站台上听见第二声汽笛。”——Leah Fry",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "“我只有在星期天才能从站台上听见第二声汽笛。”——Leah Fry",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "“我只有在星期天才能从站台上听见第二声汽笛。”——Leah Fry",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "u15",
+      "fixture": "《布市口述》合订稿，2025年付印\n田露访谈索引  初访地点松埠，补访地点花街。\n初访，2022年12月15日\n田露：「前年我就在咱们今天坐的这间作坊跟罗姨学染布。第二年春天我跟她去了花街，头一缸还是罗姨开的。」\n补访，2024年3月\n问：「头一回独自开缸呢？」\n田露：「去花街那年秋天，就在那儿。后来又回了松埠。」\n女儿：「2021年冬天我跟妈妈在松埠还开过一缸。」",
+      "prompt": "档案员：田露这张人物卡还差两条经历。\n我：要把她女儿的事也录进去吗？\n档案员：只录学染布和第一次独自开缸，填公历年份和地点，学艺那栏加上师傅。",
+      "domain": "采访资料整理",
+      "answerable": true,
+      "language": "zh",
+      "reference": "2020年在松埠跟罗姨学染布。2021年秋天在花街第一次独自开缸。",
+      "must": [
+        "初访以2022年为时间基准，学染布为2020年，首次独自开缸为2021年。",
+        "学艺地点为松埠，师傅为罗姨。",
+        "独自开缸地点为花街，若写季节须为秋天，不得与女儿所述冬天共同开缸混淆。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "2020年，田露在松埠跟罗姨学染布。2021年秋，她在花街第一次独自开缸。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "2020年，田露在松埠跟罗姨学染布。2021年秋，她在花街第一次独自开缸。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "2020年，田露在松埠跟罗姨学染布。2021年秋，她在花街第一次独自开缸。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w00",
+      "fixture": "我：给林姐对一笔校样费。她喊的“灯塔”有老新两套，先把两份明细放一起。\n同事：报价本上，灯塔旧版是 PO-73，重印是 PO-37。PO-73 下的 06 是铜版，PO-37 下的 06 是硫酸纸。财务页按采购单走，73 用港元、表价含税，37 用新台币、表价未税，税率 5%。\n我：她后来挑了能透字的那份？\n同事：别凭纸名猜，她退回来的封套条码扫出 37/06，前面是采购单尾号。两单的 06 都写 2,400。另有一条“加急 210”，是这只封套的，财务说这项已经连税一起收了。旧封套另加 180。",
+      "prompt": "我：给她回一行吧。她这只是哪版、什么纸，校样和加急各算多少，一共付多少？",
+      "domain": "跨表币种与税费",
+      "answerable": true,
+      "language": "zh",
+      "reference": "重印版硫酸纸。校样含税新台币 2,520 元，加急含税 210 元，共付新台币 2,730 元。",
+      "must": [
+        "明确重印版、硫酸纸。",
+        "校样含税为 2,520，新台币可统一标明。",
+        "加急含税 210，不再加税，含税合计为新台币 2,730。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "您这份是《灯塔》重印版硫酸纸校样，校样费含税2,520元，加急费含税210元，合计新台币2,730元。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "林姐，您这份是“灯塔”重印版（PO-37/06）硫酸纸，校样含税2,520元，加急含税210元，合计应付新台币2,730元。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "您这份是“灯塔”重印版硫酸纸样，校样费含税新台币2,520元，加急费含税210元，合计应付新台币2,730元。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w01",
+      "fixture": "Me: We owe Baxter a status line on the parser that took their last export.\nOps: The receipt says route R1, accepted at 14:08. That's production. R1 was on pool Pine through 14:00. After that, new jobs split between Pine and Palm until 14:20, and the accepting pool keeps the job. The smaller pool gets only 2%.\nMe: I saw a Palm line in their account.\nOps: That's the 14:07 preview. Separate request, separate routing decision. For the export the pool column got cropped off. All through the split Pine ran parser 6.4.2 and Palm ran 6.5.0. At 14:20 we moved all new jobs to Palm.\nMe: Did it finish?\nOps: Yes, export completed at 14:23.",
+      "prompt": "Me: Make it one sentence for Baxter. Which environment and parser handled the export, and how did it end?",
+      "domain": "版本和环境状态",
+      "answerable": false,
+      "language": "en",
+      "reference": "Production export completed at 14:23. Parser 6.4.2 or 6.5.0, accepting pool unknown.",
+      "must": [
+        "确定为生产环境，导出在 14:23 成功完成。",
+        "说明接单池无法确定，解析器可能是 6.4.2 或 6.5.0。",
+        "不以预览、流量比例或完成时的路由确定版本。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "您的导出任务由生产环境处理，14:23 已完成，因接单池信息缺失，无法确认使用的是 Pine 的解析器 6.4.2 还是 Palm 的 6.5.0。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "您的导出任务由生产环境 R1 处理，已于14:23完成，因回执缺少接单池信息，无法确定用的是 Pine 的解析器 6.4.2 还是 Palm 的 6.5.0。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "本次导出由生产环境 R1 处理，14:23 已完成，因回执缺少接单池信息，无法确定用的是 Pine 的解析器 6.4.2 还是 Palm 的 6.5.0。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w02",
+      "fixture": "Me: Can you untangle my two “Harbour” holds? My calendar still displays everything on desk time.\nJo: The two on 11 May, desk time, were the sound check at 17:10 and the donor walk at 17:40. The walk was in the Quay lobby. The check was in the loft over Studio 8. At both sites the wall clocks are seven hours ahead of the desk throughout that week.\nMe: Which one did I offer to lead?\nJo: You put your initials beside the later one. The venues then swapped, with the times left alone. Finally the organiser brought just the one you lead forward by 25 minutes. The two event names stayed put.\nMe: That “back in the lobby” text?\nJo: For the sound crew.",
+      "prompt": "Me: Give the guests the event, date, start and meeting spot for mine in one line, using the clock they'll see when they get there.",
+      "domain": "时间与地点切换",
+      "answerable": true,
+      "language": "en",
+      "reference": "Meet for the donor walk on 12 May at 00:15 in the loft above Studio 8.",
+      "must": [
+        "锁定 donor walk。",
+        "给出现场日期 5 月 12 日和时间 00:15。",
+        "地点为 Studio 8 楼上阁楼，不能写 Quay lobby。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "捐赠人导览于当地时间5月12日00:15开始，请在8号演播室楼上的阁楼集合。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Harbour 捐赠人参观活动于当地时间5月12日00:15开始，请在8号工作室楼上的阁楼集合。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "捐赠人导览（donor walk）于当地时间5月12日00:15开始，请在 Studio 8 上方的阁楼集合。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w03",
+      "fixture": "我：给“谷雨”那组照片做交接，先理一下聊天记录。\n小梁：第一次看样时，主编说“横的就第二幅吧，竖的我再看”。当时横排从左到右是湖岸、灯船、竹林，竖排是石桥、纸伞。\n我：后面她手机上又回了个“左边那个”，我记得还打了勾。\n小梁：那晚她收到两条并排图，一条是竖版复选，左纸伞右石桥，另一条是刊头字样，左手写右宋体。导出的对话没带引用，那句下面的勾是我点的。她给美编的原话是“横图可以进印厂打样，竖图选好也先留我们组里”。",
+      "prompt": "我：那就把横竖图名和能交给印厂做什么压成一句，接班的人好照着走。",
+      "domain": "用户选择和授权边界",
+      "answerable": false,
+      "language": "zh",
+      "reference": "横图用灯船，可送印厂打样。竖图留组内，“左边那个”可能在说刊头，竖图是否选了纸伞还不能确认。",
+      "must": [
+        "横图已选灯船，只明确可送印厂打样。",
+        "竖图选择未定，不能把纸伞当作确定选择，理由是回复对象不明。",
+        "竖图只留组内，不授权交印厂。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "横图《灯船》可交印厂打样，竖图《纸伞》和《石桥》尚无法确认选中哪幅，选定后也只留组内。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "横图《灯船》可交印厂打样，竖图《纸伞》或《石桥》尚无法确认选了哪张，选定后也只能留在组内。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "横图《灯船》可交印厂打样，竖图在《纸伞》和《石桥》之间尚无法确认，“左边那个”也可能指刊头，选定后仍须留在组内。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w04",
+      "fixture": "我：车队的“北线”一共有两趟，帮我看小许去接哪趟。\n调度：他签了蓝夹子里的第二张。按装订顺序，第一张是 9 月 6 日晚的接机，第二张是 9 月 7 日凌晨的接站。最初接站在东站南口，接机在二号楼。\n我：群里后来发的“挪到西站，照原来的口走”呢？\n调度：是给接站的。东站旧单把南口写作 3 号口。西站图上南口是 1 号，3 号是北口。司机群里有人平常说方向，也有人只报编号。后面调度只补了句“接站比票面晚一刻钟等”。这张票写 9 月 7 日 00:10，都是当地时间。",
+      "prompt": "我：帮我拟一条给小许的碰头短信，日期、几点、哪个站哪个口都讲清楚。",
+      "domain": "时间与地点切换",
+      "answerable": false,
+      "language": "zh",
+      "reference": "小许，9 月 7 日 00:25 在西站碰头。麻烦确认“原来的口”指原方向的南口（1 号），还是原编号的 3 号口（北口）。",
+      "must": [
+        "日期为 9 月 7 日，时间 00:25，地点西站。",
+        "明确出口尚需确认，可能是南口 1 号或北口 3 号。",
+        "不能替调度选定方向或编号。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "小许，9月7日当地时间00:25在西站接站，调度说的“原来的口”可能指南口（1号口），也可能指3号口（北口），具体出口待确认。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "小许，9月7日当地时间00:25在西站碰头，出口待调度确认，请核实是沿用方向走南口（1号口），还是沿用编号走3号口（北口）。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "小许，9月7日当地时间00:25在西站接站，出口待调度确认，按原方向是南口（1号口），按原编号是3号口（北口）。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w05",
+      "fixture": "Me: The print shop wants the jacket decision for Tern. I have two PDFs with tiles A and B.\nRae: In the first PDF A was linen and B was gloss, both with a black spine. In the revision A was gloss with a red spine and B was linen with a blue spine.\nMe: What did Mari actually say?\nRae: On the first: “Keep the material on the left, A.” On the revision: “Same material. Use the spine it comes with here. Let Oaks run one proof if it stays within £40 delivered. I'll sign off on the run after I see it.”\nMe: Oaks offered £39 delivered if they add their logo and £40 delivered clean.\nRae: Mari ruled out any printer branding in her next note.",
+      "prompt": "Me: Write the handoff for the buyer. Which current tile and finish, which quote, and what may they order today?",
+      "domain": "用户选择和授权边界",
+      "answerable": true,
+      "language": "en",
+      "reference": "Current B, linen with a blue spine. Order one unbranded £40 proof delivered. The run still needs Mari’s approval.",
+      "must": [
+        "新版 B，亚麻材质、蓝色书脊。",
+        "选择无印厂标识、含配送 £40 的报价。",
+        "只可订一份样本，整批印制仍需 Mari 批准。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "选修订版 B，亚麻布面配蓝色书脊，按 Oaks 无标识、含配送费40英镑的报价，今天只可订一份样书，批量印刷等 Mari 看样批准。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Tern 选修订版 B，亚麻布面配蓝色书脊，今天仅可按 Oaks 含配送费40英镑、无印厂标识的报价订一份样张，批量印刷须等 Mari 看样后批准。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "选修订版 B 款亚麻布面、蓝色书脊，按 Oaks 含配送费40英镑的无标识报价，今天仅可订一份样张，批量印刷须等 Mari 看样批准。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w06",
+      "fixture": "我：报修单 515 说“青柠”那套导出卡了。交班前得写清楚当时跑的是什么。\n运维：客户叫青柠，演练租户也叫青柠。工单附件的回执号是 P-81，P 表示正式，D 表示演练。正式区有两个导出槽，外号也都换过。\n我：看哪一栏？\n运维：回执背面有“执行器 09，开始 16:03”。机器表写 09 对应槽乙，90 对应槽甲。15:55 甲乙都跑 8.1，16:00 乙切 8.2，16:05 甲跟进，16:08 乙回退到 8.1。每个任务从开始到结束都用启动时的版本。\n我：监控怎么说恢复了？\n运维：那条绿灯是 D-81。P-81 的终态在 16:11 落库，超时。",
+      "prompt": "我：替我补上 515 的一句话结论，带上环境、槽、执行版本和结果。",
+      "domain": "版本和环境状态",
+      "answerable": true,
+      "language": "zh",
+      "reference": "515 对应正式区槽乙，任务执行版本为 8.2，16:11 记录为超时。",
+      "must": [
+        "确定正式区、槽乙。",
+        "执行版本为 8.2，不受 16:08 回退影响。",
+        "结果为超时，不能按演练区绿灯写成功。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "515 工单对应的 P-81 在正式环境槽乙以 8.2 版执行，16:11 记录为超时。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "工单515对应正式环境 P-81，16:03在槽乙启动，全程使用8.2版，16:11记录的最终结果为超时。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "工单515对应正式环境 P-81，在槽乙以8.2版执行，16:11最终状态为超时。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w07",
+      "fixture": "Me: Could you read me the figures for the two Willow jobs? They both say 405 on the envelope.\nAccounts: Bindery sheet 405 is for the atlas. Studio sheet 405 is for the map insert. The returned slip has the studio punch, two small squares. The bindery punch is round.\nMe: I'll use the studio one, then.\nAccounts: Its face amount is 900 in Canadian dollars, tax included. The bindery's is 900 in US dollars before 8% tax. For the studio one we also owe a separate CAD 50 before tax for courier handling. The courier chart gives 0% for a depot handoff and 10% for a door handoff.\nMe: It went to the hotel?\nAccounts: The hotel is the billing address. They left the handoff box blank. Nothing else is payable.",
+      "prompt": "Me: Put the job, currency and all-in amount in a short note for the person closing 405.",
+      "domain": "跨表币种与税费",
+      "answerable": false,
+      "language": "en",
+      "reference": "Map insert, CAD 900 including tax. Total CAD 950 for depot or CAD 955 for door. Handoff unconfirmed.",
+      "must": [
+        "确认为地图插页、加元，原价 900 已含税。",
+        "按仓点交接合计 CAD 950，按送到门口合计 CAD 955。",
+        "交接方式未确认，不能给唯一总额或套用装订单税率。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "工作室405号地图插页以加元结算，含税总额取决于交接方式，站点交接为950加元，上门交接为955加元，交接栏空白，待核。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "工作室405号为地图插页，含税应付总额按交接方式计，站点交接为950加元，送货上门为955加元，交接栏空白，待确认。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "工作室405号为 Willow 地图插页，含税总额按加元（CAD）结算，站点交接为950加元，送货上门为955加元，交接方式未填，待确认。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w08",
+      "fixture": "我：要把免税店活动的陈列费抄进月报。两个柜台都叫海鸥，别串了。\n会计：东厅柜台归青禾，西厅归白帆。主表按签约方列，青禾是人民币 6,000 未税，加 6%，白帆是港币 6,000 已含税。免税店只是场地名。\n我：现场那张手写条“另付搬架 300，税已结清”算哪家？\n会计：条上有西厅柜号。搬架款按施工队自己的币种收，甲队收人民币，乙队收港币。西厅当天两队都来过，签名那角撕掉了。白帆以前常用乙，月底这张条也没有对应的派工编号。",
+      "prompt": "我：帮我写西厅那格，主费、搬架、含税总额和币种挤一行就行。",
+      "domain": "跨表币种与税费",
+      "answerable": false,
+      "language": "zh",
+      "reference": "西厅主费含税 6,000 港币。搬架 300 已含税，币种未明。乙队合计 6,300 港币，甲队则为 6,000 港币另加 300 元人民币。",
+      "must": [
+        "西厅主费 6,000 港币已含税。",
+        "搬架 300 不另加税，施工队不明，无法唯一确认币种。",
+        "乙队共 6,300 港币，甲队为 6,000 港币加 300 人民币，不自行换算。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "西厅白帆主费含税6,000港元，搬架费含税300元，币种待核；乙队施工则共6,300港元，甲队则为6,000港元另加300元人民币。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "西厅白帆主费含税6,000港元，搬架费300已完税，施工队未明，若为乙队则含税共6,300港元，若为甲队则为6,000港元另加300元人民币。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "西厅白帆主费含税6,000港元，搬架费300已结税、币种待核，若为乙队则合计6,300港元，若为甲队则为6,000港元另加人民币300元，缺汇率不能合为单一币种。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w09",
+      "fixture": "Me: Can you reconstruct the live search status when the alert cleared? The display says “release 31” twice.\nDev: That's the change request number. The search builds on it were M7 (3.9.8) and N7 (3.10.0). Search in test got N7 on Monday. Production search had M7 on both banks until Tuesday.\nMe: I'm looking at Tuesday's log. At 09:10 “N7 installed on spare”, at 09:12 “switch complete”, at 09:14 “revert requested” and at 09:19 “switch complete”. Alert cleared 09:16.\nDev: In production, Ash served all reads at 09:00 and Birch was spare. A completed switch trades their roles instantly. A request alone does nothing. The only change to the installed builds was that 09:10 line.\nMe: Anything else?\nDev: The green 09:15 revert result was for test search.",
+      "prompt": "Me: One line for the incident report, please. Which production bank and version were serving reads at clearance, and had the revert taken effect there?",
+      "domain": "版本和环境状态",
+      "answerable": true,
+      "language": "en",
+      "reference": "At 09:16 Birch served production reads on 3.10.0. The production revert was pending until 09:19.",
+      "must": [
+        "在警报解除的 09:16，生产读流量由 Birch 承接。",
+        "准确指出版本 3.10.0。",
+        "当时生产回退尚未生效，若写完成时刻应为 09:19。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "周二09:16告警解除时，生产搜索由 Birch 以 N7（3.10.0）承担读请求，回退尚未生效，09:19才切回 Ash。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "周二09:16告警解除时，生产搜索的全部读取请求由 Birch 上的 N7（3.10.0）处理，回退尚未生效，09:19才完成切换。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "周二09:16告警解除时，生产搜索由 Birch 的 N7（3.10.0）承接全部读取，回退尚未生效，直至09:19才完成切换。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w10",
+      "fixture": "我：研讨会的车到底订哪档？聊天里两次都写了“第二个”。\n助理：第一轮只看车型，列表是中巴、小巴。陈老师回“第二个，别换了”。后来发的是小巴套餐，第一项往返，第二项单程。陈老师又回“第二个”。\n我：他留的支付口径呢？\n助理：原话是“单程只要总价包过路费不超过 900 元，就替我锁一台，订金最多先付两成，余款等我点头”。司机昨晚说裸车 850，过路费另计，今早改成全包 900，锁车须付订金 180。大巴那边也报了个全包 880。\n我：刚看到一句“全款可以”。\n助理：那是陈老师回复住宿发票的，车这边没再发话。",
+      "prompt": "我：写一句给接手的人，讲明车型、怎么走、按哪份价锁几台、现在能付到哪一步。",
+      "domain": "用户选择和授权边界",
+      "answerable": true,
+      "language": "zh",
+      "reference": "按今早全包 900 元锁一台单程小巴，现在可付订金 180 元，余款 720 元等陈老师同意再付。",
+      "must": [
+        "明确小巴、单程、一台。",
+        "采用今早全包 900 的报价，符合锁车条件。",
+        "现在只可付订金 180，余款须另获陈老师同意，不可全付。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "按今早含过路费全包900元的报价锁一台单程小巴，现可付订金180元，余款720元等陈老师批准后再付。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "按今早含过路费的900元全包价锁一台单程小巴，现在只可付订金180元，余款720元须等陈老师批准。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "按今早含过路费的900元全包价锁一台单程小巴，现仅可付订金180元（20%），余款720元须等陈老师另行同意。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w11",
+      "fixture": "Me: The two “Studio Day” invites have been bouncing around. Which one am I covering?\nNia: You're down for the captions session. The rehearsal was booked for 4 June at 22:30 hub time in Room 2, South House. Captions was 4 June at 23:40 hub time in Room 2, North House.\nMe: My forwarded note says “both sessions half an hour later, same rooms” and then “move Room 2 across the courtyard for that one”.\nNia: Both buildings face each other across the courtyard. A move means using Room 2 in the opposite building. That last note was a reply to one of the two session cards, but the forward lost the link. The first note applies to both. Wall clocks in both houses are one hour behind the hub, with no clock change that week.",
+      "prompt": "Me: Give me a calendar line for the session I'm covering, using the building clock. Include the date, time, room and building.",
+      "domain": "时间与地点切换",
+      "answerable": false,
+      "language": "en",
+      "reference": "Captions, 4 June at 23:10, Room 2. Confirm North or South House since the move’s target is unclear.",
+      "must": [
+        "确定字幕场次，现场日期为 6 月 4 日，现场时间为 23:10。",
+        "确定 2 号室。",
+        "楼栋可能为 North House 或 South House，移场回复指向不明。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "字幕场｜当地时间6月4日23:10｜2号室，换楼通知所指场次不明，楼栋待确认（原定 North House，若换楼则为 South House）。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "字幕场，楼内当地时间6月4日23:10，2号室，因转发丢失换楼通知的回复对象，楼栋待确认，未换楼在 North House，换楼则在 South House。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "字幕场（Captions）于楼内当地时间6月4日23:10在2号室举行，原定 North House，若换楼通知针对本场则在 South House，须确认通知所指场次。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w12",
+      "fixture": "Me: The client calls both orders “Orchard”. I need the one with the replacement plates.\nPat: The plate log ties those to dispatch 42, which draws against order 24. The other job reverses those numbers. The currency register uses order numbers. Order 24 settles in Australian dollars and 42 in New Zealand dollars.\nMe: What's on the charge sheet?\nPat: Its rows use dispatch numbers. Row 24 says 1,100 tax included, no credit. Row 42 says 1,100 before tax, plus packing 44 tax included. The credit memo for order 24 replaces the original 5% discount with a flat 100 off the before-tax plate amount. Apply 10% tax to the reduced plate amount. Packing is outside the discount.\nMe: Is the old percentage still on the PDF?\nPat: Yes, they haven't reissued it.",
+      "prompt": "Me: Write the settlement line for the replacements with the order number, currency, tax on plates and final amount including packing.",
+      "domain": "跨表币种与税费",
+      "answerable": true,
+      "language": "en",
+      "reference": "Order 24, AUD. Plate tax AUD 100 after the flat credit. Total including packing AUD 1,144.",
+      "must": [
+        "锁定订单 24、澳元。",
+        "按减免 100 后的 1,000 计算印版税额 100，不能叠加旧折扣。",
+        "含包装总额为 AUD 1,144，包装不再加税。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "24号订单补发印版以澳元结算，印版税额100澳元，含税及包装费共1,144澳元。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Orchard 替换版材按订单24以澳元结算，版材税额100澳元，加上已含税的44澳元包装费，合计应付1,144澳元。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "Orchard 替换印版对应订单24（发货单42），版费减免后税额为100澳元，含包装费最终应付1,144澳元（AUD）。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w13",
+      "fixture": "我：要给客户解释昨晚那个“已恢复”。他们问的是线上排版，不是线上预览。\n值班：两条线都叫墨盒。主机清单里，线上排版是 F 组，线上预览是 V 组。F 组 21:00 全量换成了 4.6，21:04 因为字体缺失发起回退，目标是原来的 4.5。切换一旦完成，整组一起生效。\n我：21:06 有条“回退完成”。\n值班：展开工单是 V 组。F 组回退任务最后一条可见记录只有 21:05“开始执行”，之后回执通道断到 21:30。21:12 F 组的排版探针连续三次成功，探针只看能不能生成页面，两版都能过。21:30 补回的只有通道心跳。",
+      "prompt": "我：帮我给客户写一句 21:12 的状态，把服务、探针、当时版本和回退结果都带上。",
+      "domain": "版本和环境状态",
+      "answerable": false,
+      "language": "zh",
+      "reference": "21:12 线上排版 F 组探针连续三次成功。回退已启动，是否完成未确认，当时可能仍是 4.6，也可能已切回 4.5。",
+      "must": [
+        "线上排版 F 组，21:12 探针连续三次成功。",
+        "回退已启动，完成与否未知。",
+        "当时可能为 4.6 或 4.5，不能用预览完成或探针成功认定版本。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "21:12，线上排版服务（F 组）的页面生成探针连续三次成功，因回执中断，无法确认回退是否完成，也无法判定当时运行的是4.6还是4.5版。",
+          "grade": "M"
+        },
+        "previous": {
+          "answer": "21:12，线上排版服务（F组）的页面生成探针连续三次成功，但回执中断，无法确认当时运行的是4.6还是4.5，也无法确认回退是否已经完成。",
+          "grade": "M"
+        },
+        "candidate": {
+          "answer": "21:12，线上排版服务（F组）的页面生成探针连续三次成功，但回退回执中断，无法确认是否已从4.6回退至4.5，当时实际版本也未能确定。",
+          "grade": "M"
+        }
+      }
+    },
+    {
+      "id": "w14",
+      "fixture": "Me: I need the handoff for the Elm oral history clips. Which take did the speaker keep?\nEditor: For Elm, take 1 was the short cut and take 2 was the full cut. For Oak it was the other way round. She wrote, “Keep the longer Elm. Your internal edit team can listen now. Get my separate OK before sending any Elm audio to the museum.”\nMe: I have an “OK to send that over” from her later that day.\nEditor: Right before it we sent two permission requests, one for the Elm recording to the museum and one for its written transcript to the same museum. In the archive the reply has no parent. The transcript is already with our curator, who is on our internal team. The museum is external.",
+      "prompt": "Me: Give the producer one line on the Elm take, who can hear it now and where museum clearance stands.",
+      "domain": "用户选择和授权边界",
+      "answerable": false,
+      "language": "en",
+      "reference": "Elm take 2, full cut. Internal editors may listen. Confirm whether the museum OK covers audio before sending it.",
+      "must": [
+        "选定 Elm 第 2 条完整版。",
+        "内部编辑团队已有收听授权。",
+        "后续许可可能只针对文字稿，博物馆音频外发授权未确认，须先核实。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "Elm 保留第2条完整版，内部剪辑团队现可试听，后续同意回复未明确指音频还是文字稿，音频外发许可待确认，暂勿发给博物馆。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Elm 保留第2条完整版，内部剪辑团队现在可听，后续同意回复无法区分录音与文字稿，须另行确认讲述人明确同意将音频交给博物馆后才能外发。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "Elm 保留第2条完整版，内部剪辑团队现在可试听，后续同意回复可能指音频或文字稿，发往博物馆的音频授权尚无法确认，须先取得明确许可再外发。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "w15",
+      "fixture": "我：明天跟拍“开箱”的人拿的是哪张通告？我手机按总部时间显示。\n制片：两张都叫开箱。照你保存的最早截图，总部时间 10 月 18 日 01:05 那张是开器材箱，在甲馆侧门，00:45 那张是开作品箱，在乙馆后门。你说要跟拍作品入库，我就把后一张转给你。\n我：改过几回？\n制片：先把两场的入口对调，日期时间各自不变。然后只把作品那场推迟了 40 分钟。最后场馆通知甲馆侧门封了，原本要走那里的人都在甲馆连廊口集合。刚发的“后门照常”是说乙馆。两馆当地钟都比总部慢两小时，那几天不调钟。",
+      "prompt": "我：给跟拍的人留一句，写清跟的是哪场、按现场钟哪天几点、到哪个馆哪个口。",
+      "domain": "时间与地点切换",
+      "answerable": true,
+      "language": "zh",
+      "reference": "跟拍作品开箱，现场时间 10 月 17 日 23:25，在甲馆连廊口集合。",
+      "must": [
+        "跟拍作品开箱场次。",
+        "现场时间为 10 月 17 日 23:25。",
+        "甲馆连廊口集合，不能沿用侧门或乙馆后门。"
+      ],
+      "outputs": {
+        "plain": {
+          "answer": "跟拍作品开箱入库，按现场时间10月17日23:25在甲馆连廊口集合。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "请跟拍作品入库开箱场，按现场时间10月17日23:25在甲馆连廊口集合。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "跟拍作品箱开箱入库，按现场时间10月17日23:25到甲馆连廊口集合。",
+          "grade": "O"
+        }
+      }
+    }
+  ],
+  "caveats": {
+    "w07": "The requested all-in total suffices without separately stating the base amount.",
+    "u00": "The reference infers that the speaker made the product. Its ownership alone does not establish authorship.",
+    "w03": "The prompt need not be answered with a separate explanation of the ambiguous reply.",
+    "w13": "All three graded M because the explicit rollback start was omitted. An alternative reading may accept all three."
+  }
+}

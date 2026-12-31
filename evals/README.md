@@ -1,5 +1,13 @@
 # source-first 评测与复现
 
+4.2 RC2 的[主试验](../docs/portable-results.md)用完整的首次答复计分。[其他诊断](../docs/portable-checks.md)包含宿主、表格、精确格式与静态脚本对照。可在仓库根目录分别执行 `python -B evals/portable.py`、`python -B evals/host_extension.py` 和 `python -B evals/audit_results.py`，仅需标准库。
+
+[复现试验与极短入口筛选](../docs/replication.md)分别运行 `python -B evals/replication.py` 与 `python -B evals/short_prompts.py`。浏览器离线打开[对照图](../docs/experiment-view.html)即可切换各组，`python -B evals/experiment_view.py --check` 校验所有图表与归档数据是否一致。
+
+[成对任务与旧题补测](../docs/paired-delivery.md)可分别用 `python -B evals/paired_delivery.py` 和 `python -B evals/delivery_local.py` 复算。任务数量、语言、答题条件和可答性保留各自分母。
+
+单模型实验可用[96 道成对证据题](evidence-pairs.md)检查依据变化时答案是否跟着变，也可用[24 道多字段题](v42/README.md)检查完整交付。独立评分只用于实验，答题过程不能改稿。见[完整数据与局限](../docs/standalone-results.md)。
+
 **v4 使用[五组配对评测手册](v4/README.md)**。主比较为 v4 核心与原生的 D−A。公开预试、候选题和模拟报告均不能证明效果。下文保留 v2、v3 复现说明。
 
 从仓库根目录运行，使用 Python 3.8+ 标准库。脚本只读输入，向标准输出写 UTF-8。下例使用 PowerShell 7.4+ 的文件重定向。示例路径 `../study` 指项目内事先创建的私有实验目录。原始答复、评审记录和随机文件不得随发布包分发。

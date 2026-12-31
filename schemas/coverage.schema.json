@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "source-first coverage",
+  "type": "object",
+  "properties": {
+    "packet_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "draft_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$",
+            "maxLength": 96
+          },
+          "status": {
+            "enum": [
+              "answered",
+              "unknown",
+              "conflict",
+              "unchecked"
+            ]
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+            },
+            "uniqueItems": true
+          },
+          "span": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "status",
+          "refs",
+          "span"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "status": {
+              "const": "unchecked"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "span": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      "maxItems": 128
+    }
+  },
+  "required": [
+    "packet_id",
+    "draft_revision",
+    "fields"
+  ],
+  "additionalProperties": false
+}

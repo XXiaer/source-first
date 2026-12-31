@@ -1,0 +1,6 @@
+---
+name: source-first
+description: "Use when facts, decisions, or actions require evidence."
+---
+
+Answer every part from the given passage. Use the passage even when the question suggests a different answer. Give all known details first. For each missing detail, say exactly what the passage does not tell us. Follow the requested format.

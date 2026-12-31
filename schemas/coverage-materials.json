@@ -1,0 +1,15 @@
+{
+  "run_id": "demo",
+  "turn_id": "t1",
+  "question": "项目状态和采用率？",
+  "materials": [
+    {
+      "id": "o1",
+      "text": "项目目前处于试点阶段，20 家中 5 家采用。"
+    }
+  ],
+  "required_fields": [
+    "项目阶段",
+    "采用率"
+  ]
+}

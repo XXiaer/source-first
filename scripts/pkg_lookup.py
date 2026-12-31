@@ -281,6 +281,17 @@ def _fetch_bytes(
     return body, status, resp_headers
 
 
+def _unique_registry_fields(pairs):
+    data = dict(pairs)
+    if len(pairs) != len(data):
+        raise ValueError("duplicate registry JSON field")
+    return data
+
+
+def _invalid_constant(_):
+    raise ValueError("invalid registry number")
+
+
 def _fetch_json(
     url: str,
     *,
@@ -290,7 +301,8 @@ def _fetch_json(
     """发送只读 GET 并解析 JSON 响应。"""
     body, status, resp_headers = _fetch_bytes(url, headers, timeout)
     try:
-        data = json.loads(body.decode("utf-8"))
+        data = json.loads(body.decode("utf-8"), object_pairs_hook=_unique_registry_fields,
+                          parse_constant=_invalid_constant)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"invalid JSON: {exc}") from exc
     return data, status, resp_headers
@@ -325,6 +337,18 @@ def _make_failed_record(
         risk_flags=[],
         raw_ref=ref,
     )
+
+
+def _registry_text(value):
+    """Reject absent and non-string identity fields instead of echoing the query."""
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _pypi_info(data, norm):
+    info = data.get("info") if isinstance(data, dict) else None
+    if not isinstance(info, dict) or normalize_pypi_name(_registry_text(info.get("name"))) != norm:
+        return {}
+    return info
 
 
 def _lookup_pypi(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str | None]:
@@ -374,35 +398,39 @@ def _lookup_pypi(name: str, req_ver: str | None, timeout: int) -> tuple[dict, st
             reason,
         )
 
-    info = data.get("info") if isinstance(data.get("info"), dict) else {}
-    resolved_ver = str(info.get("version") or req_ver or "").strip()
+    info = _pypi_info(data, norm)
+    resolved_ver = _registry_text(info.get("version"))
+    if not resolved_ver or (req_ver and resolved_ver != req_ver):
+        reason = "PyPI 未返回对应包名和请求版本，无法核实"
+        return _make_failed_record("pypi", norm, canonical_fallback, req_ver, "source_failed", reason), reason
+
     releases = data.get("releases") if isinstance(data.get("releases"), dict) else None
     urls_list = data.get("urls") if isinstance(data.get("urls"), list) else []
-
-    latest_version = resolved_ver
-    # 指定版本端点通常不含 releases；轻量辅查主包 JSON 以获取版本总数与首次发布时间（失败不阻断）
+    latest_version = None if req_ver else resolved_ver
     if req_ver and releases is None:
         try:
-            meta_data, _, _ = _fetch_json(
+            metadata, _, _ = _fetch_json(
                 f"https://pypi.org/pypi/{encoded}/json", headers=headers, timeout=timeout
             )
-            if isinstance(meta_data, dict):
-                if isinstance(meta_data.get("releases"), dict):
-                    releases = meta_data["releases"]
-                meta_info = meta_data.get("info")
-                if isinstance(meta_info, dict) and meta_info.get("version"):
-                    latest_version = str(meta_info["version"]).strip()
+            meta_info = _pypi_info(metadata, norm)
+            if meta_info:
+                latest_version = _registry_text(meta_info.get("version")) or None
+                if isinstance(metadata.get("releases"), dict):
+                    releases = metadata["releases"]
         except Exception:
+            # An independent project history failure cannot erase a verified release.
             pass
 
-    # 检查 yanked
-    yanked = bool(info.get("yanked"))
-    if not yanked:
-        check_files = urls_list
-        if not check_files and releases and resolved_ver in releases:
-            check_files = releases.get(resolved_ver) or []
-        if check_files and all(isinstance(f, dict) and bool(f.get("yanked")) for f in check_files):
+    if not releases or resolved_ver not in releases:
+        releases = None
+    yanked = info.get("yanked") if type(info.get("yanked")) is bool else None
+    files = urls_list or (releases or {}).get(resolved_ver)
+    if isinstance(files, list) and files:
+        known = [f["yanked"] for f in files if isinstance(f, dict) and type(f.get("yanked")) is bool]
+        if len(known) == len(files) and all(known):
             yanked = True
+        elif yanked is None and False in known:
+            yanked = False
 
     release_count: int | None = None
     first_dt: datetime | None = None
@@ -420,15 +448,6 @@ def _lookup_pypi(name: str, req_ver: str | None, timeout: int) -> tuple[dict, st
                     first_dt = dt
         if first_dt is not None:
             first_published_at = first_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-    elif urls_list:
-        for item in urls_list:
-            if not isinstance(item, dict):
-                continue
-            dt = _parse_iso_datetime(item.get("upload_time_iso_8601") or item.get("upload_time"))
-            if dt is not None and (first_dt is None or dt < first_dt):
-                first_dt = dt
-        if first_dt is not None:
-            first_published_at = first_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     repo_url = _extract_pypi_repo_url(info)
     risk_flags: list[str] = []
@@ -438,9 +457,6 @@ def _lookup_pypi(name: str, req_ver: str | None, timeout: int) -> tuple[dict, st
         risk_flags.append("single_release")
     if release_count is not None and _is_new_package(first_dt):
         risk_flags.append("new_package")
-    elif release_count is None and _is_new_package(first_dt):
-        # 仅当未拿到 releases 列表且没有指定旧包证据时，避免误判老包的新版本
-        pass
     if not repo_url:
         risk_flags.append("no_repo_url")
 
@@ -471,6 +487,9 @@ def _lookup_pypi(name: str, req_ver: str | None, timeout: int) -> tuple[dict, st
             "release_count": release_count,
             "first_published_at": first_published_at,
             "yanked": yanked,
+            "unknown_risk_flags": (["yanked"] if yanked is None else [])
+                                  + (["single_release"] if release_count is None else [])
+                                  + (["new_package"] if first_dt is None else []),
             "repo_url": repo_url,
         },
     )
@@ -825,45 +844,19 @@ def _lookup_crates(name: str, req_ver: str | None, timeout: int) -> tuple[dict, 
 
     crate = data.get("crate") if isinstance(data.get("crate"), dict) else {}
     versions = data.get("versions") if isinstance(data.get("versions"), list) else []
-    crate_name = str(crate.get("name") or name).strip()
-    max_version = str(crate.get("max_version") or "").strip()
-    max_stable_version = str(crate.get("max_stable_version") or "").strip()
-
-    target_ver_obj: dict | None = None
-    if req_ver:
-        for item in versions:
-            if isinstance(item, dict) and str(item.get("num") or "").strip() == req_ver:
-                target_ver_obj = item
-                break
-        if target_ver_obj is None:
-            return (
-                _make_failed_record(
-                    "crates",
-                    crate_name,
-                    f"https://crates.io/crates/{crate_name}/{req_ver}",
-                    req_ver,
-                    "not_found",
-                    "",
-                    {
-                        "package_exists": True,
-                        "max_version": max_version,
-                        "max_stable_version": max_stable_version,
-                        "version_exists": False,
-                    },
-                ),
-                None,
-            )
-        resolved_ver = req_ver
-    else:
-        resolved_ver = max_stable_version or max_version
-        if not resolved_ver and versions and isinstance(versions[0], dict):
-            resolved_ver = str(versions[0].get("num") or "").strip()
-        for item in versions:
-            if isinstance(item, dict) and str(item.get("num") or "").strip() == resolved_ver:
-                target_ver_obj = item
-                break
-
-    yanked = bool(target_ver_obj.get("yanked")) if isinstance(target_ver_obj, dict) else False
+    crate_name = _registry_text(crate.get("name"))
+    max_version = _registry_text(crate.get("max_version"))
+    max_stable_version = _registry_text(crate.get("max_stable_version"))
+    resolved_ver = req_ver or max_stable_version or max_version
+    candidates = [v for v in versions if isinstance(v, dict) and _registry_text(v.get("num")) == resolved_ver]
+    if (not resolved_ver or crate_name != name or len(candidates) != 1
+            or candidates[0].get("crate", name) != name):
+        reason = "crates.io 的记录未能唯一确认指定包和版本"
+        return _make_failed_record("crates", name, canonical_base, req_ver, "source_failed", reason), reason
+    target_ver_obj = candidates[0]
+    yanked = target_ver_obj.get("yanked")
+    if type(yanked) is not bool:
+        yanked = None
     repo_url = _normalize_repo_url(crate.get("repository")) or _normalize_repo_url(
         crate.get("homepage")
     )
@@ -909,6 +902,7 @@ def _lookup_crates(name: str, req_ver: str | None, timeout: int) -> tuple[dict, 
             "created_at": created_at,
             "updated_at": updated_at,
             "yanked": yanked,
+            "unknown_risk_flags": ["yanked"] if yanked is None else [],
             "repo_url": repo_url,
             "license": _extract_license_text(
                 target_ver_obj.get("license") if isinstance(target_ver_obj, dict) else ""
@@ -964,7 +958,10 @@ def _lookup_go(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str 
             reason,
         )
 
-    resolved_ver = str(data.get("Version") or req_ver or "").strip()
+    resolved_ver = _registry_text(data.get("Version"))
+    if not resolved_ver or (req_ver and req_ver != resolved_ver):
+        reason = "Go Proxy 未返回可核对的匹配版本"
+        return _make_failed_record("go", name, canonical_fallback, req_ver, "source_failed", reason), reason
     published_at = str(data.get("Time") or "").strip()
 
     # 无版本时辅查 /@v/list 获取版本总数，辅查失败绝不影响主结果
@@ -972,15 +969,20 @@ def _lookup_go(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str 
     if not req_ver:
         try:
             list_url = f"https://proxy.golang.org/{escaped}/@v/list"
-            _, _, body, _ = _evidence.http_get_bytes(
+            status, response_headers, body, _ = _evidence.http_get_bytes(
                 list_url,
                 headers=headers,
                 timeout=timeout,
-                max_bytes=512 * 1024,
+                max_bytes=512 * 1024 + 1,
+                reject_oversize=True,
                 retries=0,
             )
-            lines = [ln.strip() for ln in body.decode("utf-8", errors="replace").splitlines() if ln.strip()]
-            release_count = len(lines)
+            length = response_headers.get("content-length")
+            lines = {ln.strip() for ln in body.decode("utf-8").splitlines() if ln.strip()}
+            if (status == 200 and len(body) <= 512 * 1024 and (not length or int(length) == len(body))
+                    and resolved_ver in lines and all(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+[a-zA-Z0-9.+-]*", v)
+                                                    for v in lines)):
+                release_count = len(lines)
         except Exception:
             release_count = None
 
@@ -1010,6 +1012,7 @@ def _lookup_go(name: str, req_ver: str | None, timeout: int) -> tuple[dict, str 
         raw_ref={
             "ecosystem": "go",
             "escaped_module": escaped,
+            "unknown_risk_flags": ["single_release", "new_package"] if release_count is None else [],
             "latest_version": resolved_ver if not req_ver else "",
             "requested_version": req_ver,
             "version_exists": True,
@@ -1170,7 +1173,7 @@ def _format_text_report(
     if exit_code == _evidence.EXIT_NOT_FOUND:
         lines.append("说明: 所查注册表均正常返回未命中，但仍不可仅凭单一源断言全网绝对不存在。")
     elif exit_code == _evidence.EXIT_SOURCE_FAILED:
-        lines.append("说明: 注册表请求失败（网络/超时/限流/5xx），不可将本次结果当作“包不存在”。")
+        lines.append("说明: 注册表核验未完成，可能是请求失败、身份或版本不符、记录不完整。不能断言包不存在。")
     if failed_sources and exit_code == _evidence.EXIT_OK:
         lines.append(f"部分请求失败: {len(failed_sources)} 项未完成核验。")
     return "\n".join(lines)

@@ -666,12 +666,12 @@ class TestGitHubLookup(unittest.TestCase):
         self.assertIn('language:"Jupyter Notebook"', called_q)
         self.assertEqual(total, 3)
         self.assertTrue(items[0]["too_small"])
-        self.assertEqual(items[0]["license"], "无")
+        self.assertIsNone(items[0]["license"])
         self.assertEqual(items[0]["license_risk"], "none_prohibited")
         self.assertTrue(items[1]["oversize"])
         self.assertEqual(items[1]["license"], "GPL-3.0")
         self.assertEqual(items[1]["license_risk"], "copyleft")
-        self.assertEqual(items[2]["license"], "自定义/需人工核对")
+        self.assertEqual(items[2]["license"], "NOASSERTION")
         self.assertEqual(items[2]["license_risk"], "manual_check")
 
     def test_serial_circuit_breaker_stops_after_rate_limit(self):
@@ -880,9 +880,9 @@ class TestGitHubLookup(unittest.TestCase):
             raise err_422
 
         with mock.patch.object(github_lookup, "fetch_json", side_effect=fake_fetch_422):
-            total2, items2 = github_lookup.inspect_single_repo("owner/missing", check_files=True, fetch_readme=True)
-        self.assertEqual(total2, 0)
-        self.assertEqual(items2, [])
+            with self.assertRaises(urllib.error.HTTPError) as failure:
+                github_lookup.inspect_single_repo("owner/missing", check_files=True, fetch_readme=True)
+        self.assertEqual(failure.exception.code, 422)
 
     def test_capstone_sort_ranks_permissive_medium_repos_first(self):
         payload = {
@@ -1239,7 +1239,11 @@ class TestSkillMetadataAndEvals(unittest.TestCase):
 
     def test_dependencies_and_evals_files(self):
         deps = json.loads((ROOT_DIR / "skill-dependencies.json").read_text(encoding="utf-8"))
-        self.assertEqual(deps["version"], "4.0.0-rc.1")
+        self.assertEqual(deps["version"], "4.2.0-rc.2")
+        scripts = [item["path"] for item in deps["scripts"]]
+        self.assertEqual(len(set(scripts)), len(scripts))
+        self.assertEqual(set(scripts), {p.relative_to(ROOT_DIR).as_posix()
+                                        for p in (ROOT_DIR / "scripts").glob("*.py")})
         self.assertEqual(deps["runtime"]["third_party_packages"], [])
         endpoint_map = {e["name"]: e for e in deps["network_endpoints"]}
         self.assertFalse(endpoint_map["OpenAlex"]["required"])

@@ -1,0 +1,6 @@
+job,site,revision,state,artifact,bytes
+K07,test,r1,complete,preview.txt,129
+K7,prod,r1,complete,old.txt,91
+K07,prod,r1,queued,,
+K07,prod,r2,complete,final.txt,168
+K07,,r1,accepted,,

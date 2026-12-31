@@ -143,7 +143,7 @@ class TestEcosystemLookups(unittest.TestCase):
                 )
             return _json_response(
                 {
-                    "info": {"version": "1.2.0"},
+                    "info": {"name": "my-pkg", "version": "1.2.0"},
                     "releases": {
                         "1.0.0": [{"upload_time_iso_8601": _old_iso(200)}],
                         "1.2.0": [{"upload_time_iso_8601": _old_iso(100)}],

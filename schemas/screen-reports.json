@@ -1,0 +1,29 @@
+[
+  {
+    "priority": 0,
+    "stage": "screen",
+    "packet_id": "08f19e9405a51a496e145e8ee0e8053b4a8e600996fc0fb60df237ae1baeb673",
+    "draft_revision": "9f8f5199ad8f10ef1926ad60bf093f471d42316b84ea0ef584b9a47b6722bad4",
+    "review_recommended": false,
+    "reasons": [],
+    "error_rules": [],
+    "ready": null
+  },
+  {
+    "priority": 17,
+    "stage": "screen",
+    "packet_id": "08f19e9405a51a496e145e8ee0e8053b4a8e600996fc0fb60df237ae1baeb673",
+    "draft_revision": "cfed33811476df218aa7dd0fc15f98bc0fc44b28f47db0dbdb8ac546fd163995",
+    "review_recommended": true,
+    "reasons": [
+      "audit_error",
+      "new_number",
+      "weak_match",
+      "unmatched_wording"
+    ],
+    "error_rules": [
+      "R12"
+    ],
+    "ready": null
+  }
+]

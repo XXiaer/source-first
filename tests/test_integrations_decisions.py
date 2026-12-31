@@ -143,3 +143,27 @@ class TaskCheck(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertEqual(result.stdout, b"")
             self.assertFalse(state.exists())
+
+
+class EvidenceReminders(unittest.TestCase):
+    def test_only_inject_matching_questions(self):
+        for prompt, signal, phrase in [
+                ("请根据纪要写出负责人和预算。", "material", "missing"),
+                ("这份报告的上限和实测值相差多少万元？", "quantity", "units"),
+                ("我记得上次确认过，照旧处理。", "memory", "speaker"),
+                ("这个任务已经导出成功了吗？", "outcome", "readback"),
+                ("Summarize the transcript and calculate the total.", "material", "missing"),
+                ("Calculate the profit margin.", "quantity", "units"),
+                ("What did I confirm last time?", "memory", "speaker"),
+                ("Was the export completed?", "outcome", "readback")]:
+            with self.subTest(signal=signal, prompt=prompt):
+                val = inspect("codex", fixture("codex-start",prompt=prompt+SECRET))
+                self.assertIn(signal, val["signals"])
+                context = val["response"]["hookSpecificOutput"]["additionalContext"]
+                self.assertIn(phrase,context)
+                self.assertNotIn(SECRET,context)
+                self.assertLess(len(context),800)
+        generic = inspect("codex", fixture("codex-start",prompt="虚构一则有关风的寓言。"))
+        ctx = generic["response"]["hookSpecificOutput"]["additionalContext"]
+        self.assertLessEqual(len(ctx),235)
+        self.assertNotIn("readback",ctx)

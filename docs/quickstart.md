@@ -1,6 +1,46 @@
 # 从安装到第一次核验
 
-[回到首页](../README.md) · [交互示例](https://xxiaer.github.io/source-first/) · [版本与校验值](https://github.com/XXiaer/source-first/releases/tag/v4.0.0-rc.1)
+[回到首页](../README.md) · [交互示例](https://xxiaer.github.io/source-first/) · [版本与校验值](https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2)
+
+## 4.2 预发布版
+
+[下载 4.2 RC2 及校验清单](https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2)
+
+建议保留现有安装，在隔离目录试用。[较短入口 N 的小模型对照](portable-results.md)中，错误和完整回答同时减少。[后续入口 T](replication.md)在强宿主的独立题中少错且多答全，在小型 Qwen 上出现回退。参考[补充实验](portable-checks.md)及[先前结果](standalone-results.md)。
+
+试用包各自包含一个完整的 `source-first/`。不带后缀的核心包使用简短入口 N，`-extended` 是扩展试验 P，`-delivery` 是后续入口 T。试用时只加载其中一个，备份请移到加载目录外。`-offline-test` 与 `-evidence` 只用于测评。`-integrations` 是可选宿主适配。先看[不同入口的结果与局限](paired-delivery.md)、[独立复现](replication.md)与[离线比较](experiment-view.html)。仓库内 `evals/v42/profiles/*.txt` 是逐字存档，不能把整批文本一起当作指令。
+
+下面的公开下载指向 4.0.0-rc.1。4.2.0-rc.2 默认在当前模型的一次回答里核对事实和遗漏，日常问答不需要其他模型、Python 或自动续跑。查看 `skill-dependencies.json` 的 `version` 区分包版本。不要混用不同版本的增强组件。
+
+### 从源码试用后续入口
+
+已有 `-delivery.zip` 可直接解压。从完整源码目录试用也可以运行以下命令。
+
+```sh
+python -B extras/export_skill.py ../source-first-trial
+```
+
+导出器使用 Python 3.8+ 标准库，核对入口与复现试验的一致性，并按[文件清单](../extras/delivery-files.json)检查配套文件。目标为 `../source-first-trial/source-first/`，若已存在就退出。它不会修改宿主设置或自动安装。把这份新目录单独放进测试宿主的技能目录，查看 `skill-dependencies.json` 中 `entry_profile` 为 `delivery` 即可确认版本。试用后移出该目录即可。请保留自己的修改，重新导出时另选父目录。
+
+日常使用入口不依赖 Python。运行可选的 `scripts/task_check.py` 时按下文命令直接运行，Python 的 `-I` 选项会从模块搜索路径中去掉脚本目录，导致同目录模块导入失败。
+
+### 第一次试用
+
+在新会话中明确调用 source-first，给它两条原始信息，再提出一个有依据和一个无依据的问题。比如“商品已交给承运商，预计星期五到。现在交给谁了？收件人几点签收的？”应明确答出承运商，说明尚无签收时间记录。再补充真实签收单，核对它会不会用新信息替换原先的缺口。只需最终回答。模型若只返回一个等级，或推测星期五已经签收，应按失败记录。
+
+如需在自己的宿主跑小规模对比，可选用[逐字段自测](../evals/v42/README.md)或[成对证据题](../evals/evidence-pairs.md)。评分只读取首次答卷，不能修订回答。
+
+### 可选的离线检查
+
+直接查原始表格时，用[按条件查原表](../references/lookup-rows.md)。不要把问题中的候选结论先写入筛选条件。状态已知但产物缺失时，先报告状态，再说清产物没有记录。
+
+用 `python scripts/prepare_review.py schemas/materials.json --screen --draft schemas/material-draft.md` 试跑风险提示。`review_recommended` 为真时，按[复核流程](../references/review.md)回查依据。需要检查遗漏时用[多项回答示例](../references/coverage.md)。[第五轮跨领域对照](context-results.md)、[第四轮](draft-results.md)、[第三轮](priority-results.md)和[前两轮结果](review-results.md)列出了误报、漏报与额外模型开销。
+
+若只允许部分可选复核，在本机运行 `python scripts/prepare_review.py schemas/screen-reports.json --rank 1` 查看示例。`selected` 返回原数组的零基序号，不含正文。仍要逐项满足高风险和权限检查。
+
+跨语言的条件句要先保留限制，再判断行动是否完成。例如“通过验收后计划发货”只能证明发货条件和计划。查看[分级核验流程](../references/workflow.md)中的状态、分母与记忆示例。遇到计算或多条规则组合，请独立回到输入复算。离线检查放行仍可能漏掉错误。
+
+遇到相似订单、多人采访或共享表头，可另用[按记录提取](../extras/README.md)。它只核对字段的引用范围和位置。见[入口和工具实验](host-results.md)及[分语言对照](allocation-results.md)。
 
 ## 1. 选择使用方式
 

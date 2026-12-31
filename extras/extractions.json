@@ -1,0 +1,35 @@
+[
+  {
+    "record_id": "m1",
+    "packet_id": "55438b86af68bc66876dca7cf6fdd5b15c29cf9610f61fa9296db1f85b76ebe5",
+    "fields": {
+      "人物": {
+        "ref": "m1",
+        "quote": "Ro"
+      },
+      "数量": {
+        "ref": "m1",
+        "quote": "six"
+      },
+      "物品": {
+        "ref": "m1",
+        "quote": "lamps"
+      }
+    }
+  },
+  {
+    "record_id": "m2",
+    "packet_id": "3af7a78dfde5a7ed0cf9a9814cec9ab89f428c9cb0148f5502042bfd74819a3f",
+    "fields": {
+      "人物": {
+        "ref": "m2",
+        "quote": "Roe"
+      },
+      "数量": {
+        "ref": "m2",
+        "quote": "four"
+      },
+      "物品": null
+    }
+  }
+]

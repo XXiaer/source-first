@@ -528,7 +528,10 @@ def lookup_by_doi(doi_raw, include_abstract=False):
                 return []
             raise
         msg = data.get("message")
-        return [parse_crossref_item(msg, include_abstract)] if msg else []
+        if (not isinstance(msg, dict) or not msg.get("title")
+                or _evidence.normalize_doi(msg.get("DOI") or "") != _evidence.normalize_doi(doi)):
+            raise ValueError("Crossref 返回的记录不完整或 DOI 不匹配")
+        return [parse_crossref_item(msg, include_abstract)]
 
     def _get_oa():
         try:
@@ -537,7 +540,10 @@ def lookup_by_doi(doi_raw, include_abstract=False):
             if exc.code == 404:
                 return []
             raise
-        return [parse_openalex_item(data, include_abstract)] if data.get("title") else []
+        if (not data.get("title")
+                or _evidence.normalize_doi(data.get("doi") or "") != _evidence.normalize_doi(doi)):
+            raise ValueError("OpenAlex 返回的记录不完整或 DOI 不匹配")
+        return [parse_openalex_item(data, include_abstract)]
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         f_cr = pool.submit(_get_cr)
@@ -612,7 +618,7 @@ def lookup_multiple_dois(doi_list, include_abstract=False):
                     "errors": sub_errors,
                 }
             )
-        elif len(sub_errors) < 2:
+        elif not sub_errors:
             doi_checks.append(
                 {
                     "query_doi": doi,
@@ -1093,7 +1099,7 @@ def build_evidence_records(
 
     if doi_mode:
         for chk in doi_checks:
-            if chk.get("status") == "not_found":
+            if chk.get("status") in ("not_found", "error"):
                 q = chk.get("query_doi") or ""
                 norm_q = _evidence.normalize_doi(q)
                 evidence.append(
@@ -1102,8 +1108,8 @@ def build_evidence_records(
                         entity_type="paper",
                         locator=norm_q,
                         canonical_url="",
-                        status="not_found",
-                        source=",".join(ok_sources) if ok_sources else "crossref,openalex",
+                        status="source_failed" if chk["status"] == "error" else "not_found",
+                        source=",".join(wanted_sources),
                         title="",
                         version_or_date="",
                         excerpt="",
@@ -1114,48 +1120,26 @@ def build_evidence_records(
                     )
                 )
 
-    if exit_code == _evidence.EXIT_SOURCE_FAILED and not evidence:
+    if not doi_mode and exit_code == _evidence.EXIT_SOURCE_FAILED and not evidence:
         src_label = ",".join(wanted_sources)
-        if doi_mode:
-            for chk in doi_checks:
-                q = chk.get("query_doi") or ""
-                norm_q = _evidence.normalize_doi(q)
-                evidence.append(
-                    _evidence.make_evidence_record(
-                        evidence_id=f"paper:doi:{norm_q}",
-                        entity_type="paper",
-                        locator=norm_q,
-                        canonical_url="",
-                        status="source_failed",
-                        source=src_label,
-                        title="",
-                        version_or_date="",
-                        excerpt="",
-                        evidence_scope="none",
-                        risk_flags=[],
-                        raw_ref={"query_doi": q, "errors": list(chk.get("errors") or [])},
-                        checked_at=checked_at,
-                    )
-                )
-        else:
-            kw = (keywords or "").strip()
-            evidence.append(
-                _evidence.make_evidence_record(
-                    evidence_id=f"paper:title:{_evidence.sha1_short(kw.lower() + '|', 8)}",
-                    entity_type="paper",
-                    locator=kw,
-                    canonical_url="",
-                    status="source_failed",
-                    source=src_label,
-                    title="",
-                    version_or_date="",
-                    excerpt="",
-                    evidence_scope="none",
-                    risk_flags=[],
-                    raw_ref={"query": kw, "errors": list(errors)},
-                    checked_at=checked_at,
-                )
+        kw = (keywords or "").strip()
+        evidence.append(
+            _evidence.make_evidence_record(
+                evidence_id=f"paper:title:{_evidence.sha1_short(kw.lower() + '|', 8)}",
+                entity_type="paper",
+                locator=kw,
+                canonical_url="",
+                status="source_failed",
+                source=src_label,
+                title="",
+                version_or_date="",
+                excerpt="",
+                evidence_scope="none",
+                risk_flags=[],
+                raw_ref={"query": kw, "errors": list(errors)},
+                checked_at=checked_at,
             )
+        )
 
     return evidence
 
@@ -1278,7 +1262,10 @@ def main():
         status_msg = ""
     elif not ok_sources:
         exit_code = 3
-        status_msg = "所有源都请求失败（网络或限流），本轮检索未完成，不能当作“没有文献”。"
+        status_msg = "所有源都请求失败，本轮检索未完成，不能据此判定文献不存在。"
+    elif any(chk["status"] == "error" for chk in doi_checks):
+        exit_code = 3
+        status_msg = "部分检索未完成，无法据此判定文献不存在。"
     else:
         exit_code = 1
         status_msg = "所选源正常返回但均为 0 条结果，可按第三档处理或更换检索词。"

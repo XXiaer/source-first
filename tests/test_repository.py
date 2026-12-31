@@ -30,9 +30,14 @@ class Repository(unittest.TestCase):
                     self.assertTrue(path.exists())
 
     def test_preview_downloads(self):
-        version = read_json("skill-dependencies.json")["version"]
+        meta = read_json("skill-dependencies.json")
+        version = meta.get("published_version", meta["version"])
+        self.assertRegex(version, r"^\d+\.\d+\.\d+(-rc\.\d+)?$")
         for name in ("README.md", "README.en.md"):
             text = (ROOT / name).read_text("utf8")
+            self.assertIn(meta["version"], text)
+            if version != meta["version"]:
+                self.assertNotIn("/releases/download/v" + meta["version"] + "/", text)
             for extra in ("", "-integrations"):
                 self.assertIn("https://github.com/XXiaer/source-first/releases/download/"
                               f"v{version}/source-first-{version}{extra}.zip", text)
@@ -66,3 +71,49 @@ class Repository(unittest.TestCase):
             self.assertEqual(proc.returncode, expected, proc.stderr)
             delivery = json.loads(proc.stdout)["delivery"]
             self.assertEqual(delivery["ready"], level == "L3")
+
+
+    def test_review_counts_and_replacement_budget(self):
+        from evals.review41 import counts, intervals
+        payload = read_json("docs/review-counts.json")
+        self.assertEqual(payload["static_reserve"]["same"], payload["static_reserve"]["materials"])
+        for name, expected in (
+            ("stage2", {"A": (85, 12, 2), "D": (72, 18, 3), "S": (87, 18, 4),
+                        "a": (40, 38, 34), "d": (37, 41, 31), "s": (41, 42, 34)}),
+            ("prior", {"A": (60, 13, 3), "D": (58, 10, 1), "a": (39, 23, 17), "d": (34, 21, 16)}),
+        ):
+            data = payload[name]
+            rows = counts(data)
+            for arm, numbers in expected.items():
+                row = rows[arm]
+                self.assertEqual((row["H"], row["E"], row["U"]), numbers)
+                self.assertEqual(row["n"], sum(row[k] for k in "HEUM"))
+                self.assertLessEqual(row["changed"], row["routed"])
+                self.assertEqual(row["n"], len(data["items"]) * 2)
+                by_model = [counts(data, m)[arm] for m in [0, 1]]
+                self.assertEqual(row, {k: sum(t[k] for t in by_model) for k in row})
+            lo, mid, hi = intervals(data, "d", "a", draws=100)
+            self.assertLessEqual(lo, mid)
+            self.assertGreaterEqual(hi, mid)
+        self.assertEqual(payload["screen_drift"]["D"], 0)
+
+    def test_material_commands_and_workflow(self):
+        flow = (ROOT / "references/workflow.md").read_text("utf8")
+        for part in ("L0", "L4", "task_check.py", "--materials", "受理", "纠错", "--screen"):
+            self.assertIn(part, flow)
+        for filename in ("references/task.md", "references/principles.md", "references/review.md"):
+            self.assertIn("(workflow.md)", (ROOT / filename).read_text("utf8"))
+        for filename in ("README.md", "README.en.md", "references/coverage.md", "references/review.md"):
+            commands = re.findall(r"^python (scripts/(?:audit_output|prepare_review)\.py [^\n]+)",
+                                  (ROOT / filename).read_text("utf8"), flags=re.M)
+            self.assertTrue(commands, filename)
+            for args in commands:
+                with self.subTest(args=args):
+                    proc = subprocess.run([sys.executable, "-IB", *args.split()], cwd=ROOT,
+                                          capture_output=True, timeout=40)
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    data = json.loads(proc.stdout)
+                    if "--screen" in args:
+                        self.assertIsNone(data["ready"])
+                    if "--coverage" in args:
+                        self.assertFalse(data["coverage"]["unresolved"])

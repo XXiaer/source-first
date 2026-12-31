@@ -1,0 +1,11 @@
+{
+  "run_id": "invoice",
+  "turn_id": "demo",
+  "question": "加上运费，订单需要付多少？",
+  "materials": [
+    {
+      "id": "order",
+      "text": "订了4本画册，每本18元。整单运费9元，没有其他费用。"
+    }
+  ]
+}

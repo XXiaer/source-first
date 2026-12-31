@@ -9,14 +9,14 @@ _DIGITS = "零一二三四五六七八九"
 _UNITS = {"十": 10, "百": 100, "千": 1000, "万": 10000}
 _CN = "零〇一二两三四五六七八九十百千万"
 _NUM = rf"(?:[{_CN}]{{1,16}}(?:点[零〇一二三四五六七八九]{{1,12}})?|\d{{1,24}}(?:\.\d{{1,12}})?)"
-_COUNT = r"人(?!民|口|员|均)|名(?!称)|家(?!庭)|例(?!如)|次(?!日)|件|台|份"
+_COUNT = r"人次|人(?!民|口|员|均|次)|名(?!称)|家(?!庭)|例(?!如)|次(?!日)|件|台|份|位(?!置|数|于|移|元)|册|通(?=电话|来电)|辆|枚"
 _UNIT = rf"个百分点|倍|[%％‰]|{_COUNT}"
 CHINESE = re.compile(
     rf"(?<![{_CN}\d.])(?P<sign>[正负+-]?)(?:(?P<base>百|千)分之\s*(?P<percent>{_NUM})"
     rf"|(?P<tenth>十|10|[零一二两三四五六七八九0-9])成(?P<point>[一二三四五六七八九0-9]?)(?!功|为|本|立|果|长|熟|绩|交|分)"
     rf"|(?P<double>翻了?[一1]番)|(?!一(?:{_COUNT}))(?P<value>{_NUM})\s*(?P<unit>{_UNIT})"
     rf"|(?P<large>[{_CN}]{{1,8}}万[{_CN}]{{0,8}})(?![{_CN}点]))")
-PCT = re.compile(rf"(?<![\d.])([+-]?\d+(?:\.\d+)?)\s*({_UNIT})")
+PCT = re.compile(rf"(?<![\d.第])([+-]?\d+(?:\.\d+)?)\s*({_UNIT})")
 
 
 def decimal_literal(value):
@@ -71,6 +71,16 @@ def small_integer(whole):
     if (zero and digit is None) or (digit is not None and prev > 10 and not zero):
         return None
     return str(total + (digit or 0))
+
+
+def explicit_periods(text):
+    """Resolve a relative year only where its antecedent is unique."""
+    text = text.replace("这周", "本周")
+    if "次年" in text:
+        years = list(re.finditer(r"(?<!\d)((?:19|20)\d{2})\s*年", text))
+        if len(years) == 1 and text.count("次年") == 1 and years[0].end() <= text.index("次年"):
+            text = text.replace("次年", str(int(years[0][1])+1) + "年")
+    return text
 
 
 def normalize(text):

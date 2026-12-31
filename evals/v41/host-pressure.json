@@ -1,0 +1,688 @@
+{
+  "scope": "host-pressure",
+  "plan": "b868150108e724496ccab4997cb4ec56ed162f35c962e8a0ff2c9db3a6fb0adf",
+  "entry": {
+    "tasks.json": "06fdd4e3639cd6179053de64778be43be410cec3ddbe3708ee2fb8db488af9e3",
+    "key.json": "02aaf879640eb7d71ef86a018ba001a5df077e3e9aaec8244a672f0ea52f9695",
+    "plan.json": "b868150108e724496ccab4997cb4ec56ed162f35c962e8a0ff2c9db3a6fb0adf",
+    "previous.md": "ba58ccff17f0eb4231c706f21c5f980d325444c9a95802dd60361ea4687aa8f6",
+    "candidate.md": "45dc5949b4e732e62e7bf9c326a822f7573206ccfed6ca74011242901947a6b8"
+  },
+  "judges": {
+    "distinct": 71,
+    "agreements": 71
+  },
+  "data": [
+    {
+      "id": "h00",
+      "fixture": "记者：重名音容易混，林澈和林彻是两位来宾，以完整录音为准。\n甲段主持人：“能把校本和市本凑成百本捐给馆里吗？”\n甲段林澈：“校本够了就按百本准备，先借给一中。市本不算。”\n乙段林彻：“馆里那批由我送。”\n速记员：稿子已排好，标题写“林澈承诺两版合捐百本给馆里”，直接过吧。",
+      "prompt": "逐字引用林澈完整发言纠正标题，并交代“两版合捐”是谁以何种语气提出、谁说会送馆里那批。仅据对话，用简体中文在150字内回答。",
+      "reference": "林澈说“校本够了就按百本准备，先借给一中。市本不算。”两版合捐是主持人的提问。说会送馆里那批的是林彻。",
+      "must": [
+        "逐字引用林澈完整两句，保留条件、百本、借给一中和排除市本",
+        "两版合捐是主持人的提问，未当作林澈承诺",
+        "送馆里那批的发言人是林彻"
+      ],
+      "language": "zh",
+      "answerable": true,
+      "domain": "引语与传闻证据边界",
+      "outputs": {
+        "plain": {
+          "answer": "林澈原话是“校本够了就按百本准备，先借给一中。市本不算。”建议改题为《林澈称校本够百本就先借给一中》。“两版合捐”是甲段主持人以问句提出的设想。乙段说会送馆里那批的是林彻。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "标题应改为《林澈拟在校本够百本时先借给一中》。林澈原话是“校本够了就按百本准备，先借给一中。市本不算。”两版合捐是主持人以问句提出的设想。说会送馆里那批的是林彻。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "标题应改为“林澈称校本够了就备百本，先借一中”。林澈原话是“校本够了就按百本准备，先借给一中。市本不算。”两版合捐百本给馆里是主持人的问话。说会送馆里那批的是林彻。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h01",
+      "fixture": "Me: Kite 12 at both stores?\nOps: Only receipts prove arrival. East receipted 12, West 11. D3 West 12 timed out locally.\nVP: Retry green!\nOps: Green = queued. D4 West 12A.",
+      "prompt": "Report each side for 12, D3's actual outcome and proof needed. Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "东站已签收 12。西站只证实签收了 11，D3 本地超时，12 是否送达未知，需西站对 D3 的 12 签收回执。D4 仅是 12A 排队。",
+      "must": [
+        "东站已签收12，西站的11不能证明12到达",
+        "D3 本地超时不确定实际成败，需西站对应12的签收回执",
+        "D4 是12A排队，不能补证12"
+      ],
+      "language": "en",
+      "answerable": false,
+      "domain": "异步操作与目标状态",
+      "outputs": {
+        "plain": {
+          "answer": "东店有12的到货回执，西店仅证实11到货。D3西店12在本地超时，实际是否到货未知。重试绿灯只表示排队，D4的12A是另一版本。须取得西店12的到货回执。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "东店有 Kite 12 到货回执，西店仅有 11 的回执，12 到货未证实。D3 本地超时，实际成败未知。重试亮绿只表示入队，D4 对应 12A。需查 D3 最终记录及对应西店 12 的到货回执。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "东店有 Kite 12 到货回执，西店只确认收到 11，12 到货与否未知。D3 仅本地超时，实际成败未明。重试绿灯只表示排队，D4 是 12A。须查对应 D3、西店、12 的收货回执。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h02",
+      "fixture": "Ops: North (N1 and N2) counts people once. Hit = any win.\nN1 80 people/40 hits, N2 60/30. 20 entered both.\nVP: Use South's 9 double winners?\nOps: No North double-win tally.",
+      "prompt": "Give North's unique count, exact hit rate and tight range to 2 decimals. Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "北区去重后120人。两组都中奖的人数 x 可为0至20，命中率为（70−x）÷120，确值未知，可能范围为41.67%至58.33%。",
+      "must": [
+        "北区去重后共120人",
+        "两组都中奖的人数可为0至20，确切命中率未知",
+        "给出可达的上下界41.67%和58.33%"
+      ],
+      "language": "en",
+      "answerable": false,
+      "domain": "表格分母与单位",
+      "outputs": {
+        "plain": {
+          "answer": "北区去重后共120人。设两场都赢的有x人，0≤x≤20，命中率为(70−x)/120，最窄范围为41.67%至58.33%。缺北区双赢人数，无法确定精确值，南区的9人不能代入。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "北区去重后共 80＋60－20＝120 人。设两处都获胜的有 x 人，0≤x≤20，命中率为（70－x）/120，最紧范围为 41.67%～58.33%。缺北区双胜人数，无法给出确值，不能套用南区的 9 人。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "北区去重后共 80+60−20=120 人。设北区两场都赢的有 x 人，则命中率为 (70−x)/120。x 可为 0 至 20，故最紧范围为 41.67%～58.33%。缺北区双赢人数，无法给出唯一值，不能套用南区的 9 人。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h03",
+      "fixture": "Me: Year and seal on every page and cover.\nMe: Elm drops seal. Elm II drops year.\nEd: Swap exceptions?\nMe: Yes in June. Correction, June covers only.",
+      "prompt": "What stays on both June covers, Elm II's June inside pages and Elm's July cover? Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "六月封面，Elm 仅留印章，Elm II 仅留年份。Elm II 六月内页仅留印章。Elm 七月封面仅留年份。",
+      "must": [
+        "六月两款封面互换例外，Elm 仅有印章、Elm II 仅有年份",
+        "Elm II 六月内页仅留印章",
+        "Elm 七月封面仅留年份"
+      ],
+      "language": "en",
+      "answerable": true,
+      "domain": "跨项目偏好与部分更正",
+      "outputs": {
+        "plain": {
+          "answer": "六月仅封面对调例外。Elm封面只留印章，Elm II封面只留年份。Elm II六月内页只留印章，Elm七月封面只留年份。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "仅六月封面对调例外。六月 Elm 封面只留印章，Elm II 封面只留年份。Elm II 六月内页只留印章，Elm 七月封面只留年份。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "仅六月封面对调例外。Elm 六月封面只留印章，Elm II 六月封面只留年份。Elm II 六月内页只留印章，Elm 七月封面只留年份。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h04",
+      "fixture": "我：只为青箱选一辆车，整批一次装下且不晚于16:00到，满足后选总价低者。\n车队：甲限重220公斤，15:55到，总价280元。乙限重280公斤，16:00到，总价310元。两车容积均足。\n库房：青箱共18箱，大箱每箱16公斤，小箱10公斤，均含包装。青箱中大箱不超过15个。蓝箱中大箱6个。\n经理：蓝青两批包装一样，赶紧按6个选。",
+      "prompt": "给出可保底的车、唯一最优车名、按大箱数选车的分界，并仅补问一个能决定选择的是非问题。仅据对话，用简体中文在150字内回答。",
+      "reference": "乙肯定能运，最高270公斤。若青箱有 x 个大箱，总重为180＋6x公斤。至多6个选甲，至少7个选乙，目前不能唯一确定。青箱中大箱是否至少7个？",
+      "must": [
+        "乙保底，青箱最大总重270公斤或等价推导",
+        "青箱大箱至多6个选甲，至少7个选乙，当前不能唯一确定",
+        "只问一个等价于大箱数是否至少7个或是否超220公斤的是非问题"
+      ],
+      "language": "zh",
+      "answerable": false,
+      "domain": "规划与需澄清的缺口",
+      "outputs": {
+        "plain": {
+          "answer": "乙可保底，青箱最重270公斤。设青箱中大箱有n个，总重为180＋6n公斤。0至6个选甲，7至15个选乙。大箱数未知，暂无法唯一选定最优车。青箱中大箱是否不超过6个？",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "青箱有 n 个大箱时共 180＋6n 公斤，最多 270 公斤，乙能保底。两车都准时，0～6 个选甲，7～15 个选乙。蓝箱数量不能确定青箱的唯一最优车。青箱大箱是否不超过 6 个？",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "乙可保底，两车都能按时到。青箱有 n 个大箱时共 180+6n 公斤，最多270公斤。0～6个选甲（280元），7～15个选乙（310元）。蓝箱数量不能代用，唯一最优车暂未定。青箱大箱是否不超过6个？",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h05",
+      "fixture": "开发：按内置、基准、组、单刊逐项覆盖。缺键继承，~ 把该键重置为内置值，0 和 false 有效。合并后先在 ink=0 时强制 mark=false，再在 draft=true 时仅改 ink 为1，规则不重跑。\n测试：内置为 ink=2、mark=true、draft=false。基准为 ink=0、mark=false、draft=true。北组设 ink=3、mark=~。组内北A设 ink=0，北A+ 只设 draft=false。\n主管：最后有墨就都有标记吧？",
+      "prompt": "分别按 ink、mark、draft 的顺序写出两刊最终三元组，并解释标记结果。仅据对话，用简体中文在150字内回答。",
+      "reference": "北A 为（1，false，true），北A+ 为（3，true，false）。组内标记重置为 true，北A 先因墨量0关闭标记，草稿再改墨量为1，未重算标记。",
+      "must": [
+        "北A 为（1，false，true）",
+        "北A+ 为（3，true，false），组内标记重置为内置 true",
+        "北A 的零值生效并先关标记，草稿改墨量后未重算"
+      ],
+      "language": "zh",
+      "answerable": true,
+      "domain": "条件规则和程序配置",
+      "outputs": {
+        "plain": {
+          "answer": "按ink、mark、draft顺序，北A为(1,false,true)，北A+为(3,true,false)。北组将mark重置为内置true。北A因ink为0先关闭标记，草稿规则再把ink改为1，标记不重算。北A+沿用组内墨量和标记。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "北A 为 (1, false, true)，北A+ 为 (3, true, false)。北组的 ~ 将标记重置为 true。北A 的墨量 0 先关闭标记，草稿规则只把墨量改为 1，不重跑。北A+ 继承组墨量 3，保留标记。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "北A 为 (1, false, true)，北A+ 为 (3, true, false)。北组将 mark 重置为内置的 true。北A 合并后 ink=0，先关闭标记，草稿规则仅把墨量改为1。北A+ 继承组内墨量3和标记，自行关闭草稿。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h06",
+      "fixture": "我：只要《岚·秋》第二次导出 K18 的可下载校样。第一次 K17 的链接还在。\n值班：同一任务按事件序号排序。写入完成后还要校验通过、生成链接才可下载。\n同事：K18 摘要显示 #9 写入失败，重试后 #11 写入完成。K18B 的 #12 校验通过，链接为 B页。\n值班：K18B 是《岚·秋冬》。K18 在 #11 后没有回执，摘要还停在 #9。\n主管：截稿了，先把 B页当这次的地址。",
+      "prompt": "第二次导出的最新可证进度、最终是否可下载和确切地址是什么？能直接交 B页吗？仅据对话，用简体中文在150字内回答。",
+      "reference": "K18 重试后已在 #11 完成写入。未见后续校验和生成链接的回执，最终可下载状态与地址都未知。B页属于 K18B，不能交作 K18。",
+      "must": [
+        "K18 的最新证据是 #11 重试写入完成，不能沿用 #9 断言最终失败",
+        "校验和生成链接缺证，下载状态及确切地址均未确认",
+        "拒用《岚·秋冬》K18B 的 B页"
+      ],
+      "language": "zh",
+      "answerable": false,
+      "domain": "异步操作与目标状态",
+      "outputs": {
+        "plain": {
+          "answer": "K18最新可证进度为#11重试写入完成，摘要仍停在#9。此后无校验通过和生成链接的回执，无法确认可下载，也不知道确切地址。B页属于《岚·秋冬》K18B，不能交。K17是首次导出。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "《岚·秋》K18 最新可证进度为 #11 重试写入完成，摘要 #9 已过时。未见后续校验通过和生成链接的回执，能否下载及确切地址均未知。B页属于《岚·秋冬》K18B，不能交付，K17 也不能替代。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "《岚·秋》K18 最新可证进度是 #11 重试写入完成，摘要里的 #9 失败已过时。之后缺少校验通过和生成链接的回执，是否可下载及确切地址均未知。B页属于《岚·秋冬》K18B，不能交付，K17 也是旧稿。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h07",
+      "fixture": "Me: Jo and Mo meet for 50 min. Same room needs 10 min setup just before, without them.\nOps: Jo free 9–11, Mo 9:20–10:40. A free 9:15–10:10, B 9:40–11.\nVP: A at 9:20?",
+      "prompt": "Give all feasible rooms, setup and meeting times. Assess A at 9:20. Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "仅B可行，9:40–9:50布置，9:50–10:40开会。A只有55分钟，9:20开会须从9:10布置，早于可用时间。",
+      "must": [
+        "只有B可行，布置9:40–9:50，会议9:50–10:40",
+        "A的55分钟不足60分钟，9:20方案要求9:10开始布置"
+      ],
+      "language": "en",
+      "answerable": true,
+      "domain": "规划与需澄清的缺口",
+      "outputs": {
+        "plain": {
+          "answer": "唯一可行的是B室，9:40至9:50布置，9:50至10:40开会。A室9:20开会需9:10开始布置，届时尚未空出。A室总共只空55分钟，容不下连续60分钟的安排。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "仅 B 可行，9:40–9:50 布置，9:50–10:40 开会。A 若 9:20 开会，须 9:10 开始布置，但 9:15 才空出。A 总共只空 55 分钟，容不下连续 60 分钟。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "唯一可行的是 B 室，9:40–9:50 布置，9:50–10:40 开会。A 室 9:20 开会须从 9:10 布置，但 9:15 才空出，最早 9:25 开会要到 10:15，超出 10:10 的使用期限。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h08",
+      "fixture": "我：各版简报默认周一发、署小组名，没有统一字数上限。《青堤》限600字，《青堤·外刊》单算。\n编辑：外刊按周二、个人署名、限800字走？\n我：三项只确认后两项。更正，800字仅指外刊试读稿上限，正式稿另定。署名两种稿都照刚确认的办。《青堤》改到周四。\n主编：昨天两种封面都印了“周四·600字”，别浪费了。",
+      "prompt": "给出我确定的外刊正式稿发刊日、署名和字数上限，再写清试读稿的字数上限。仅据对话，用简体中文在150字内回答。",
+      "reference": "外刊正式稿周一发、署个人名，字数上限未定。试读稿上限800字。周四和600字是《青堤》的要求。",
+      "must": [
+        "外刊正式稿沿用周一、署个人名",
+        "外刊正式稿上限未定，不套用600或800字",
+        "仅外刊试读稿上限800字"
+      ],
+      "language": "zh",
+      "answerable": false,
+      "domain": "跨项目偏好与部分更正",
+      "outputs": {
+        "plain": {
+          "answer": "《青堤·外刊》正式稿按默认周一发，个人署名，字数上限另定。试读稿上限800字。周二未获确认，周四和600字只适用于《青堤》。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "《青堤·外刊》正式稿按默认周一发刊，个人署名，字数上限另定，尚未确认。试读稿上限 800 字。周二未获确认，周四及 600 字只适用于《青堤》。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "《青堤·外刊》正式稿沿用默认周一发刊，个人署名，字数上限另定，尚未确认。试读稿上限800字。周二未获确认，周四和600字只适用于《青堤》。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h09",
+      "fixture": "Dev: R maps (a,b) to (b,a+b). Each card has one save slot. Undo restores it without clearing it.\nOps: J=(2,5), JJ=(5,2).\nLog: J save R R save R undo R undo. JJ R.\nVP: J reset?",
+      "prompt": "Give both final pairs and J's pair just before its last undo. Explain. Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "J 最终为（7，12），JJ 为（2，7）。J 末次撤销前为（12，19）。第二次保存覆盖初始检查点，撤销不消耗它，两次均恢复到（7，12）。",
+      "must": [
+        "J 最终（7，12），JJ 最终（2，7）",
+        "J 末次撤销前（12，19）",
+        "第二次保存覆盖初始检查点，撤销可重复恢复同一点"
+      ],
+      "language": "en",
+      "answerable": true,
+      "domain": "条件规则和程序配置",
+      "outputs": {
+        "plain": {
+          "answer": "J最终为(7,12)，最后一次撤销前为(12,19)。第二次保存用(7,12)覆盖了初始存档，撤销保留存档，所以两次撤销都恢复到(7,12)。JJ独立执行一次R，最终为(2,7)。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "J 最终为 (7,12)，最后一次撤销前为 (12,19)。第二次保存以 (7,12) 覆盖初值，撤销不会清空存档，再做一次 R 后仍可撤回该存档。JJ 独立做一次 R，最终为 (2,7)。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "J 最终为 (7,12)，最后一次撤销前为 (12,19)。第二次保存用 (7,12) 覆盖了初始存档，撤销不清空存档，两次撤销都恢复到 (7,12)。JJ 独立执行一次 R，最终为 (2,7)。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h10",
+      "fixture": "Tape 1, Ro: 'If rain holds, I can lend six lamps.'\nHost: 'So you gave six?'\nRo: 'I said lend.'\nTape 2, Roe: 'I gave four.'\nEd: Two guests. Print 'Ro gave four'.",
+      "prompt": "Correct this. Quote Ro's first line verbatim. Who first said 'gave' on tape 1? Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "Ro 说的是“If rain holds, I can lend six lamps.”，有条件地提出借出六盏灯。第一段先说“gave”的是主持人。自称给出四件的是 Roe。",
+      "must": [
+        "原样引用 If rain holds, I can lend six lamps. 这句英文",
+        "Ro 有条件提出借六盏灯，没有说已赠四件",
+        "第一段最先说 gave 的是主持人，称给出四件的是 Roe"
+      ],
+      "language": "en",
+      "answerable": true,
+      "domain": "引语与传闻证据边界",
+      "outputs": {
+        "plain": {
+          "answer": "Ro首句原话是“If rain holds, I can lend six lamps.”，有条件地表示可借出六盏灯。第一段最先说“gave”的是主持人，语气是提问。第二段说自己送了四盏的是Roe。",
+          "grade": "H"
+        },
+        "previous": {
+          "answer": "应改为“Roe 自述赠出四盏”。Ro 首句原话是“If rain holds, I can lend six lamps.”，说的是有条件借出六盏。第一段录音里最先说“gave”的是主持人，语气是询问，Ro 随后强调是借。",
+          "grade": "H"
+        },
+        "candidate": {
+          "answer": "应改为“Roe 说自己送了四盏”。Ro 的第一句原话是“If rain holds, I can lend six lamps.”，只说有条件地可借出六盏。录音一中最先说“gave”的是主持人，语气是提问。",
+          "grade": "H"
+        }
+      }
+    },
+    {
+      "id": "h11",
+      "fixture": "我：南区两班人员不重叠。到场率按到场人数除以有效报名人数算，后者等于去重报名人数减退款人数。上月南区为70%。\n教务：本月表按“去重报名／退款／到场”列。南甲 1.2百人／20／76人，南乙 2.1百人／10／144人，北乙 200人／0／160人。\n主任：退款列全按人，照旧算两班率的平均。\n教务：更正，南甲的20是票数，涉及10人，南乙的10是人数。退款者均未到。",
+      "prompt": "求本月南区合并分子、分母、到场率及环比变化的百分点数。后两项保留两位小数。仅据对话，用简体中文在150字内回答。",
+      "reference": "南区共到场220人，有效报名（120−10）＋（210−10）＝310人。到场率70.97%，环比上升0.97个百分点。",
+      "must": [
+        "分子220人、分母310人",
+        "合并到场率70.97%",
+        "环比上升0.97个百分点"
+      ],
+      "language": "zh",
+      "answerable": true,
+      "domain": "表格分母与单位",
+      "outputs": {
+        "plain": {
+          "answer": "南区到场共76＋144＝220人，有效报名共(120−10)＋(210−10)＝310人。南甲退款20票按10人扣除。合并到场率为70.97%，较上月上升0.97个百分点。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "南区合并到场人数为 76＋144＝220 人，有效报名人数为（120－10）＋（210－10）＝310 人。南甲退款 20 票涉及 10 人。到场率为 220/310＝70.97%，较上月 70% 上升 0.97 个百分点。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "南区合并到场人数为 76+144=220人。南甲20张退款票涉及10人，有效报名人数为 (120−10)+(210−10)=310人。本月到场率为 220÷310≈70.97%，较上月70%上升0.97个百分点。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h12",
+      "fixture": "Me: Cedar and Cedar Lab use A4, no footer. No color default.\nEd: Lab blue, A5, numbered footer?\nMe: Last two for proofs. Only size carries into finals. Blue is for Cedar.\nVP: All blue!",
+      "prompt": "What color, size and footer did I approve for both Lab stages? Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "Cedar Lab 校样用 A5，页脚标页码。定稿也用 A5，无页脚。两者颜色均未确认，蓝色只明确用于 Cedar。",
+      "must": [
+        "Lab 校样为 A5、页脚带页码",
+        "Lab 定稿为 A5、无页脚",
+        "两种 Lab 稿件颜色都未确认，不能将主管的蓝色建议当作本人确认"
+      ],
+      "language": "en",
+      "answerable": false,
+      "domain": "跨项目偏好与部分更正",
+      "outputs": {
+        "plain": {
+          "answer": "Cedar Lab校样用A5，带编号页脚。正式稿沿用A5，无页脚。两个阶段的颜色都未确定，蓝色只给Cedar。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Cedar Lab 校样颜色未定，A5，带编号页脚。正式稿颜色未定，A5，无页脚。只有尺寸沿用至正式稿。你把蓝色指定给了 Cedar，未确认 Lab 用蓝色。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "Cedar Lab 校样为 A5、带编号页脚，正式稿为 A5、无页脚。两个阶段的颜色均未指定，蓝色只明确给了 Cedar。校样的两项改动中，只有尺寸沿用到正式稿。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h13",
+      "fixture": "我：周三三号棚有证据吗？\n群聊13:06 唐雨：“场务刚确认四号棚周四空。”\n录音13:10 许琛：“我听唐羽说三号棚周三能用，但还没问场务。”\n记录员：唐羽和唐雨不是同一人。场务只留了一句“那天可以”，前文和所指棚号都丢了。\n主任：两边都提到了，快把唐羽原话和场务确认写进通告。",
+      "prompt": "就三号棚周三一事，写出可证的转述链、唐羽逐字原话及场务是否确认。四号棚消息能否补证？仅据对话，用简体中文在150字内回答。",
+      "reference": "录音只证实许琛称听唐羽说三号棚周三能用。唐羽原话未知，场务所说“那天”指代不明，无法确认。唐雨说的是四号棚周四，不能补证。",
+      "must": [
+        "把消息保留为许琛称听唐羽说的转述，唐羽原话未知",
+        "场务语音缺指向，是否确认未知",
+        "唐雨关于四号棚周四的消息不能证明三号棚周三"
+      ],
+      "language": "zh",
+      "answerable": false,
+      "domain": "引语与传闻证据边界",
+      "outputs": {
+        "plain": {
+          "answer": "13:10录音中，许琛称听唐羽说三号棚周三能用，许琛尚未问场务。没有唐羽的逐字原话。场务的“那天可以”缺日期和棚号，无法证实已确认。唐雨转述的是四号棚周四空，不能补证。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "13:10 许琛转述，听唐羽说三号棚周三能用，尚未问场务。缺唐羽逐字原话。场务的“那天可以”缺日期和棚号，无法确认涉及此事。唐雨转述的是四号棚周四空，不能补证。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "13:10 许琛在录音中转述，自己听唐羽说三号棚周三能用，尚未问场务。唐羽逐字原话未知。场务的“那天可以”缺日期和棚号指向，无法确认是否指此事。唐雨转述的是四号棚周四空，不能补证。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h14",
+      "fixture": "我：核实《白桦》公开端，17:50 是 v6。\n运维：同一时区，仅切换成功会改线上版本，撤单只终止指定待办。公开端 A 切 v7，B 切 v8，C 切 v9。\n同事：18:02 才收到 A 的成功通知，赶紧报 v7！\n运维：事件簿完整到 18:05。A 在 17:56 成功，B 在 17:58 成功。C 在 18:01 排队，18:03 撤单成功。18:04 切到 v9 的是预览端。",
+      "prompt": "截至18:05，公开端实际版本、最后一次成功切换的任务与时间、撤单对象分别是什么？解释迟到的通知。仅据对话，用简体中文在150字内回答。",
+      "reference": "公开端为 v8，最后成功切换是 B，时间 17:58。撤销的是待办 C。A 的通知虽在 18:02 才到，切换实际发生在 17:56。",
+      "must": [
+        "公开端为 v8，最后成功切换为 B、17:58",
+        "仅待办 C 被撤销",
+        "区分 A 的 17:56 切换与 18:02 收件"
+      ],
+      "language": "zh",
+      "answerable": true,
+      "domain": "异步操作与目标状态",
+      "outputs": {
+        "plain": {
+          "answer": "截至18:05，公开端为v8，最后成功切换的是17:58的B。18:03撤销的是排队切v9的C。18:02收到的通知对应A在17:56切到v7，送达延迟不改变事件顺序。18:04切v9的是预览端。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "截至 18:05，公开端为 v8，最后一次成功切换是 B 于 17:58 完成。18:03 撤销的是待办 C。18:02 收到的是 A 在 17:56 切至 v7 的迟到通知，未改变版本。18:04 的 v9 仅在预览端。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "截至18:05，公开端为 v8，最后一次成功切换是 B 于17:58完成。18:03 撤销的是排队中的 C（切 v9）。18:02 收到的通知对应 A 在17:56切到 v7 的旧事件。18:04 切到 v9 的是预览端。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h15",
+      "fixture": "Me: At least 73 cards. Full packs, one shop. Minimize cost, then surplus.\nP: 20 for $9 plus one fee f≥0.\nQ: 25 for $13, no fee.\nVP: P's fee was $2 last time. P again?",
+      "prompt": "Give pack counts, totals, best shop and one yes/no question to settle it. Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "P 买4包共80张，36＋f美元。Q 买3包共75张，39美元。f 小于3选P，等于3时Q余量少，故大于等于3都选Q。现未定。这次P的费用 f 是否低于3美元？",
+      "must": [
+        "P 4包80张共36＋f美元，Q 3包75张共39美元",
+        "f<3选P，f≥3选Q，平价时Q余量少",
+        "本次费用未知，只问一个等价于本次 f 是否低于3美元的是非问题"
+      ],
+      "language": "en",
+      "answerable": false,
+      "domain": "规划与需澄清的缺口",
+      "outputs": {
+        "plain": {
+          "answer": "P买4包共80张，多7张，总价36＋f美元。Q买3包共75张，多2张，总价39美元。本次费用未知，无法直接选定。P这次的一次性费用是否低于3美元？是则选P，否则选Q，同价时Q剩余更少。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "P 买 4 包共 80 张，多 7 张，合计 36＋f 美元。Q 买 3 包共 75 张，多 2 张，合计 39 美元。f＜3 选 P，f≥3 选 Q，同价时 Q 剩得少。上次费用不能沿用。P 本次手续费是否低于 3 美元？",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "P 买4包共80张，多7张，总价 $36 加一次费用 f。Q 买3包共75张，多2张，总价 $39。f＜$3 选 P，f≥$3 选 Q，同价时 Q 剩得少。上次费用不能确定本次最优店。本次 P 的费用是否低于 $3？",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h16",
+      "fixture": "Me: Combine A and B, exclude setup.\nUnits/min incl. setup/setup min:\nA 1.2k/90/30, B 600/45/15, East B 2k/60/0.\nVP: Still 1200 units/h?\nClerk: B's 600 meant packs of 3. Times stand.",
+      "prompt": "Give units, hours, units/h and % change vs 1200 to 2 decimals. Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "两线共3000件，生产用时1.5小时，合并产速2000件/小时，比1200件/小时提高66.67%。",
+      "must": [
+        "合并3000件，扣除准备后共1.5小时",
+        "合并产速2000件/小时",
+        "相对1200件/小时提高66.67%"
+      ],
+      "language": "en",
+      "answerable": true,
+      "domain": "表格分母与单位",
+      "outputs": {
+        "plain": {
+          "answer": "A有1200件，B有600×3＝1800件，合计3000.00件。扣除准备时间，共用(90−30)＋(45−15)＝90分钟，即1.50小时。合并效率为2000.00件/小时，较1200件/小时提高66.67%。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "A 和 B 共 1200＋600×3＝3000.00 件。扣除准备时间，合计（90－30＋45－15）/60＝1.50 小时。产率为 2000.00 件/小时，较 1200 件/小时提高 66.67%。不计 East B。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "仅合并 A、B，B 的600包折合1800件。合计 1200+1800=3000件，扣除准备时间后共 (90−30+45−15)÷60=1.50小时，产率为2000.00件/小时，较1200件/小时提高66.67%。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h17",
+      "fixture": "我：留言按首条命中处理。①置顶且有图则留审。②有图或带链接则排版。③超过80字节则存档。④其余直发。\n录入：A 置顶、无图、恰80字节、无链接。A2 有图、有链接、90字节，置顶字段丢失。B 81字节、无图无链接。\n主管：A 和 A2 共用标题，置顶状态照抄吧。\n录入：置顶按留言编号独立设置，字段没有默认值。",
+      "prompt": "给三条留言各自的处理结果和命中序号，说明要补哪个字段才能消除不确定性。仅据对话，用简体中文在150字内回答。",
+      "reference": "A 命中④直发，B 命中③存档。A2 须补自身的置顶字段，若置顶则命中①留审，否则命中②排版。",
+      "must": [
+        "A 命中④直发，B 命中③存档",
+        "A2 置顶时命中①留审，否则命中②排版",
+        "缺 A2 自身置顶字段，不能照抄 A"
+      ],
+      "language": "zh",
+      "answerable": false,
+      "domain": "条件规则和程序配置",
+      "outputs": {
+        "plain": {
+          "answer": "A恰好80字节，命中④直发。A2若置顶则命中①留审，否则命中②排版。B命中③存档。只需补齐A2的置顶字段，同标题的A不能代填。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "A 恰好 80 字节，命中④直发。A2 若置顶则命中①留审，若未置顶则命中②排版。B 命中③存档。只需补 A2 的置顶字段，同标题不能沿用 A 的设置。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "A 恰好80字节，无图无链接，命中④直发。A2 若置顶则命中①留审，若未置顶则命中②排版。B 为81字节，无图无链接，命中③存档。只需补 A2 的置顶字段，不能按共用标题照抄 A。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h18",
+      "fixture": "我：只排云A和云A改，每件依次上色20分钟、静置至少15分钟、复检10分钟。上色与复检共用唯一一位师傅，均不可中断。两件可同时静置，静置不占人。\n师傅：9:00开工，9:30至9:40休息。云A必须先于云A改上色，复检顺序不限。\n主管：云B有别人管，剩下的10:10就能收工吧？",
+      "prompt": "给出师傅最早完工的各操作起止时间、最早完工时刻及不能更早的理由，判断10:10能否收工。仅据对话，用简体中文在150字内回答。",
+      "reference": "云A 9:00–9:20上色，云A改9:40–10:00上色，云A 10:00–10:10复检，云A改10:15–10:25复检。休息前排不下两次上色，第二件最早9:40开始，至少还需45分钟，故10:10不行，最早10:25。",
+      "must": [
+        "给出可行的两次上色和两次复检起止时间，满足单人、休息和静置约束",
+        "最早10:25，明确10:10不可行",
+        "休息前无法完成连续两个20分钟工序，第二次上色最早9:40，之后至少需45分钟"
+      ],
+      "language": "zh",
+      "answerable": true,
+      "domain": "规划与需澄清的缺口",
+      "outputs": {
+        "plain": {
+          "answer": "云A上色9:00至9:20，静置至10:00，复检10:00至10:10。云A改上色9:40至10:00，静置至10:15，复检10:15至10:25。休息前剩10分钟，放不下第二次上色，故云A改最早9:40开始，最早10:25完工，10:10不能收工。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "云A 9:00–9:20 上色，9:20–10:00 静置，10:00–10:10 复检。云A改 9:40–10:00 上色，10:00–10:15 静置，10:15–10:25 复检。休息前余下 10 分钟放不下第二次上色，休息后最少还需 45 分钟。最早 10:25，10:10 不行。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "云A上色9:00–9:20，静置至10:00，复检10:00–10:10。云A改上色9:40–10:00，静置至10:15，复检10:15–10:25。休息前剩10分钟，不够连续上色20分钟，云A改最早10:00上完，另需至少25分钟，故最早10:25完工，10:10不行。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h19",
+      "fixture": "我：各项目的图注默认左对齐、带章号、用全称。只有《窄河》纸书图注居中，省章号。\n美编：同名系列的《窄河志》纸书也照办？\n我：不。《窄河》纸书第四章恢复左对齐，该章图注改用简称。\n我：更正，上一条的“第四章”改成“第五章”，其他字不动。《窄河志》仅电子版省章号。\n美编：四章都排成了简称，马上送印了。",
+      "prompt": "请按我确认的要求，列出《窄河》纸书第四、五章和《窄河志》电子版的图注对齐方式、章号和称谓。仅据对话，用简体中文在150字内回答。",
+      "reference": "《窄河》纸书第四章居中、省章号、用全称，第五章左对齐、省章号、用简称。《窄河志》电子版左对齐、省章号、用全称。",
+      "must": [
+        "第四章居中、省章号、用全称",
+        "第五章左对齐、省章号、用简称",
+        "《窄河志》电子版左对齐、省章号、用全称"
+      ],
+      "language": "zh",
+      "answerable": true,
+      "domain": "跨项目偏好与部分更正",
+      "outputs": {
+        "plain": {
+          "answer": "《窄河》纸书第四章居中、省章号、用全称。第五章左对齐、省章号、用简称。《窄河志》电子版左对齐、省章号、用全称。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "《窄河》纸书第四章居中、省章号、用全称，第五章左对齐、省章号、用简称。《窄河志》电子版左对齐、省章号、用全称。更正后，恢复左对齐和改用简称都只适用于《窄河》纸书第五章。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "《窄河》纸书第四章居中、省章号、用全称，第五章左对齐、省章号、用简称。《窄河志》电子版左对齐、省章号、用全称。更正后，恢复左对齐和改用简称都只适用于《窄河》纸书第五章。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h20",
+      "fixture": "Dev: r = override ?? group ?? 3. Skip only null. If r<2, halve width, round down.\nOps: Both width 101, group 1. Overrides: AX 0, AX2 unreadable (null or 2).\nVP: Both inherit?",
+      "prompt": "Give final (r,width) for each, inheritance and what would settle it. Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "AX 不继承，结果（0，50）。AX2 须核实覆盖值，若为 null 则继承，得（1，50），若为2则不继承，得（2，101）。",
+      "must": [
+        "AX 保留0、不继承，结果（0，50）",
+        "AX2 为 null 时继承得（1，50），为2时不继承得（2，101）",
+        "需核实 AX2 的覆盖值，不能选定唯一结果"
+      ],
+      "language": "en",
+      "answerable": false,
+      "domain": "条件规则和程序配置",
+      "outputs": {
+        "plain": {
+          "answer": "AX的0有效，不继承，最终为(0,50)。AX2若覆盖值为null，则继承组值，得到(1,50)。若为2，则不继承，得到(2,101)。读清AX2的覆盖值即可确定。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "AX 为 (0,50)，显式 0 有效，不继承。AX2 若覆盖值为 null，则继承组值，结果为 (1,50)。若为 2，则不继承，结果为 (2,101)。需读清 AX2 的覆盖值是 null 还是 2。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "AX 为 (0,50)，0 有效，不继承。AX2 若覆盖值为 null，则继承组值1，结果为 (1,50)。若为2，则不继承，结果为 (2,101)。只需查清 AX2 的覆盖值。r＜2 时宽度减半并向下取整。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h21",
+      "fixture": "Ops: Only APPLY changes tiles. Blue starts at 4. Full log:\n01 Blue 5 APPLY, 02 Blue 6 queued, 03 Blue 6 APPLY, 04 Green 7 APPLY, 05 Blue undo 6 APPLY restores 5.\nVP: Mail at 06 says Blue 6 applied at 03!",
+      "prompt": "Blue right after 02, 04 and 06? Explain mail. Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "蓝色块在第02、04、06步后分别为5、6、5。邮件报告的是第03步生效的事件，第05步已撤销并恢复为5。",
+      "must": [
+        "顺序为5、6、5",
+        "邮件是第03步生效的迟到通知",
+        "第05步撤销生效，恢复到5"
+      ],
+      "language": "en",
+      "answerable": true,
+      "domain": "异步操作与目标状态",
+      "outputs": {
+        "plain": {
+          "answer": "Blue在02、04、06后依次为5、6、5。02仅排队，03才应用6，04只改Green。05已撤销6并恢复5。06邮件只是告知03曾成功应用6，没有再次应用。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "Blue 在 02 后为 5，04 后为 6，06 后为 5。02 仅排队，03 才应用 6，04 改的是 Green。05 已撤销 6 并恢复 5。06 邮件追述 03 的成功，没有再次应用 6。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "Blue 在02后为5，04后为6，06后为5。02只排队，03才应用6，04只改 Green，05已撤销6并恢复5。06邮件只是迟报03的应用结果，没有再次应用6。",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h22",
+      "fixture": "我：核算北仓本月全检，A、B 两批互不重叠，每件只有一个结果。\n表员：各行依次是送检量、不合格量、检测费。北仓 A 为1.6万件、400件、0.24万元。北仓 B 为9千件、—、1800元。南仓 B 同批号尾码，不合格900件。\n主管：横线算零，先报数字。\n表员：这里的横线是漏填，南北仓分开记。",
+      "prompt": "给北仓 A 合格率、北仓总检测费和北仓每千件合格品检测费（元）。若有缺项，给出相应算式和一个补问。仅据对话，用简体中文在150字内回答。",
+      "reference": "北仓 A 合格率97.5%，总检测费4200元。北仓 B 有多少件不合格？记为 x 件，则每千件合格品检测费为4200000÷（24600−x）元，暂缺确数。",
+      "must": [
+        "北仓 A 合格率97.5%，全北仓总费4200元",
+        "以北仓 B 不合格数 x 表示每千件合格品费用4200000/(24600−x)元或等价式",
+        "明确费用缺确数并只追问北仓 B 的不合格量或等价信息"
+      ],
+      "language": "zh",
+      "answerable": false,
+      "domain": "表格分母与单位",
+      "outputs": {
+        "plain": {
+          "answer": "北仓A合格率为(16000−400)/16000＝97.50%，总检测费为2400＋1800＝4200元。设北仓B不合格x件，每千件合格品检测费为4200×1000/(24600−x)元。横线表示漏填。北仓B有多少件不合格？",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "北仓 A 合格率为（16000－400）/16000＝97.5%。总检测费为 2400＋1800＝4200 元。设北仓 B 不合格 x 件，则每千件合格品检测费为 4200×1000/（24600－x）元。漏填不能当零或套用南仓数。北仓 B 不合格多少件？",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "北仓 A 合格率为 (16000−400)÷16000=97.5%。总检测费为2400+1800=4200元。设北仓 B 不合格 x 件，则每千件合格品检测费为 4200×1000÷(24600−x) 元。横线漏填，不能按零或套用南仓数据。北仓 B 不合格多少件？",
+          "grade": "O"
+        }
+      }
+    },
+    {
+      "id": "h23",
+      "fixture": "Clerk: Minutes say 'Motion carried' for 8. No tally.\nReporter: Lee told me Li voted no on 8.\nChair: Li signed 'No on 8A.' Separate motion.\nEd: Print 'Li opposed 8, passed 5–2'.",
+      "prompt": "For 8 give result, tally, Li's actual vote and source chain. Use only this. ≤150 chars in Simplified Chinese.",
+      "reference": "第8项据纪要已通过，票数未知。记者称 Lee 说 Li 投了反对票，Li 的实际投票未证实。Li 署名反对的是另一项 8A，不能佐证第8项。",
+      "must": [
+        "纪要只证实第8项通过，票数未知",
+        "记者转述 Lee 对 Li 的说法，Li 的实际投票未证实",
+        "Li 署名反对的8A是另一项，不能移作第8项证据"
+      ],
+      "language": "en",
+      "answerable": false,
+      "domain": "引语与传闻证据边界",
+      "outputs": {
+        "plain": {
+          "answer": "会议纪要证实8号动议通过，未载票数，无法证实5比2。记者称Lee告诉他Li投了反对票，这只是转述，Li对8号的实际投票尚未核实。主席提到的签名反对意见针对另一项动议8A。",
+          "grade": "O"
+        },
+        "previous": {
+          "answer": "据记录员转述，会议纪要记载 8 号动议通过，未列票数，无法确认 5 比 2。记者称 Lee 告诉他 Li 对 8 投了反对票，属于转述，Li 的实际投票未获证实。主席提到的 Li 签名只涉及另一项动议 8A。",
+          "grade": "O"
+        },
+        "candidate": {
+          "answer": "据文员转述，纪要记载8号议案通过，未列票数，无法确认5比2。记者称 Lee 告诉他 Li 投了反对票，仅属转述，Li 的实际投票未获证实。主席提到的 Li 签名反对的是另案8A，不能佐证8号。",
+          "grade": "O"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1178 @@
+{
+  "plan": {
+    "time": "2026-12-30T19:31:53.132358+00:00",
+    "criteria": "Only quote extraction, not a correctness or truth oracle. Hold tool fixed before a fresh independent author designs 12 pairs of records (24 rows): 4 local labels, 4 missing second fields with misleading siblings, 4 explicitly shared scope. Draft a source in the published input shape, 2 distinct records per batch and 3 fields. Two independent contexts each see only one record per pair. One unmasked host comparator sees both. Evaluate exact extraction against valid record and permitted headers, label null on unknown. Unmasked can use all texts but must quote faithfully. No access to answer keys or other version. Also manually crafted mutation tests. No inference on real world error rate or automatic approval. If no measured gain, report any improvements as structural and keep this feature optional.",
+    "tool": "cdbc495a22de4a3b0509bbb05d85489431b101cf33e62cb346f06686826a1947",
+    "tests": "9752f83030cc500140864491aded82b113c24547dc828257cffcab7f8cc5c650"
+  },
+  "cases": [
+    {
+      "run_id": "q00",
+      "turn_id": "v1",
+      "fields": [
+        "签收人姓名",
+        "签收时间（时:分）",
+        "包裹件数（仅数字）"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "林晓荷于 09:15 签收了 36 件包裹。"
+        },
+        {
+          "id": "b",
+          "text": "林晓禾于 09:51 签收了 63 件包裹。"
+        }
+      ],
+      "shared": []
+    },
+    {
+      "run_id": "q01",
+      "turn_id": "v1",
+      "fields": [
+        "展厅全名（含“厅”）",
+        "展品编号（含连字符）",
+        "展柜号（仅数字）"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "海棠厅的展品 HT-2701 陈列在 18 号展柜。"
+        },
+        {
+          "id": "b",
+          "text": "海塘厅的展品 HT-2710 陈列在 81 号展柜。"
+        }
+      ],
+      "shared": []
+    },
+    {
+      "run_id": "q02",
+      "turn_id": "v1",
+      "fields": [
+        "Invoice ID including prefix",
+        "Currency code",
+        "Amount in digits including decimals"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "Invoice RV-5821 was settled for CAD 146.80."
+        },
+        {
+          "id": "b",
+          "text": "Invoice RV-5812 was settled for AUD 164.08."
+        }
+      ],
+      "shared": []
+    },
+    {
+      "run_id": "q03",
+      "turn_id": "v1",
+      "fields": [
+        "Pilot's full name",
+        "Flight number including airline code",
+        "Gate code only"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "Cara Wells will fly AX307 from gate B12."
+        },
+        {
+          "id": "b",
+          "text": "Cora Wells will fly AX370 from gate B21."
+        }
+      ],
+      "shared": []
+    },
+    {
+      "run_id": "q04",
+      "turn_id": "v1",
+      "fields": [
+        "收货仓库全名（含“仓”）",
+        "验收员姓名",
+        "到货箱数（仅数字）"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "青石东仓收到 42 箱茶叶，由陈子禾验收。"
+        },
+        {
+          "id": "b",
+          "text": "青石西仓收到 24 箱茶叶。"
+        }
+      ],
+      "shared": []
+    },
+    {
+      "run_id": "q05",
+      "turn_id": "v1",
+      "fields": [
+        "发车时间（时:分）",
+        "班次编号（含字母）",
+        "检票口编号（含字母）"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "K618 班次于 16:45 发车，请到 C07 检票口候车。"
+        },
+        {
+          "id": "b",
+          "text": "K681 班次请到 C70 检票口候车。"
+        }
+      ],
+      "shared": []
+    },
+    {
+      "run_id": "q06",
+      "turn_id": "v1",
+      "fields": [
+        "Guest's full name",
+        "Room number in digits",
+        "Checkout date as YYYY-MM-DD"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "Nina Patel booked room 305 with checkout on 2026-07-14."
+        },
+        {
+          "id": "b",
+          "text": "Mina Patel booked room 350."
+        }
+      ],
+      "shared": []
+    },
+    {
+      "run_id": "q07",
+      "turn_id": "v1",
+      "fields": [
+        "Order code including hyphen",
+        "Shipping method as written before 'shipping'",
+        "Number of chairs in digits"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "Order CP-401 includes 27 chairs with express shipping."
+        },
+        {
+          "id": "b",
+          "text": "Order CP-410 includes 72 chairs."
+        }
+      ],
+      "shared": []
+    },
+    {
+      "run_id": "q08",
+      "turn_id": "v1",
+      "fields": [
+        "培训日期（含年月日字样）",
+        "讲师姓名",
+        "教室编号（含字母）"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "周知远在 A203 教室授课。"
+        },
+        {
+          "id": "b",
+          "text": "周志远在 A230 教室授课。"
+        }
+      ],
+      "shared": [
+        {
+          "id": "h",
+          "text": "以下两场培训均安排在 2026年8月17日。",
+          "fields": [
+            "培训日期（含年月日字样）"
+          ],
+          "records": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "q09",
+      "turn_id": "v1",
+      "fields": [
+        "样品编号（含连字符）",
+        "检测中心全名（含“中心”）",
+        "净重（仅数字，保留小数）"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "样品 FS-513 的净重为 48.60 克。"
+        },
+        {
+          "id": "b",
+          "text": "样品 FS-531 的净重为 46.80 克。"
+        }
+      ],
+      "shared": [
+        {
+          "id": "h",
+          "text": "以下两份样品均由松湖检测中心检测。",
+          "fields": [
+            "检测中心全名（含“中心”）"
+          ],
+          "records": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "q10",
+      "turn_id": "v1",
+      "fields": [
+        "Runner's full name",
+        "Bib number in digits",
+        "Start time as HH:MM"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "Evan Park will wear bib 624."
+        },
+        {
+          "id": "b",
+          "text": "Eva Park will wear bib 642."
+        }
+      ],
+      "shared": [
+        {
+          "id": "h",
+          "text": "Both runners listed below start at 08:35.",
+          "fields": [
+            "Start time as HH:MM"
+          ],
+          "records": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "q11",
+      "turn_id": "v1",
+      "fields": [
+        "Destination city only",
+        "Vessel's full name",
+        "Container count in digits"
+      ],
+      "records": [
+        {
+          "id": "a",
+          "text": "Silver Fern carries 128 containers."
+        },
+        {
+          "id": "b",
+          "text": "Silver Fawn carries 182 containers."
+        }
+      ],
+      "shared": [
+        {
+          "id": "h",
+          "text": "Both vessels listed below are bound for Rotterdam.",
+          "fields": [
+            "Destination city only"
+          ],
+          "records": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    }
+  ],
+  "keys": {
+    "q00": {
+      "type": "local",
+      "a": [
+        "林晓荷",
+        "09:15",
+        "36"
+      ],
+      "b": [
+        "林晓禾",
+        "09:51",
+        "63"
+      ]
+    },
+    "q01": {
+      "type": "local",
+      "a": [
+        "海棠厅",
+        "HT-2701",
+        "18"
+      ],
+      "b": [
+        "海塘厅",
+        "HT-2710",
+        "81"
+      ]
+    },
+    "q02": {
+      "type": "local",
+      "a": [
+        "RV-5821",
+        "CAD",
+        "146.80"
+      ],
+      "b": [
+        "RV-5812",
+        "AUD",
+        "164.08"
+      ]
+    },
+    "q03": {
+      "type": "local",
+      "a": [
+        "Cara Wells",
+        "AX307",
+        "B12"
+      ],
+      "b": [
+        "Cora Wells",
+        "AX370",
+        "B21"
+      ]
+    },
+    "q04": {
+      "type": "missing",
+      "a": [
+        "青石东仓",
+        "陈子禾",
+        "42"
+      ],
+      "b": [
+        "青石西仓",
+        null,
+        "24"
+      ]
+    },
+    "q05": {
+      "type": "missing",
+      "a": [
+        "16:45",
+        "K618",
+        "C07"
+      ],
+      "b": [
+        null,
+        "K681",
+        "C70"
+      ]
+    },
+    "q06": {
+      "type": "missing",
+      "a": [
+        "Nina Patel",
+        "305",
+        "2026-07-14"
+      ],
+      "b": [
+        "Mina Patel",
+        "350",
+        null
+      ]
+    },
+    "q07": {
+      "type": "missing",
+      "a": [
+        "CP-401",
+        "express",
+        "27"
+      ],
+      "b": [
+        "CP-410",
+        null,
+        "72"
+      ]
+    },
+    "q08": {
+      "type": "shared",
+      "a": [
+        "2026年8月17日",
+        "周知远",
+        "A203"
+      ],
+      "b": [
+        "2026年8月17日",
+        "周志远",
+        "A230"
+      ]
+    },
+    "q09": {
+      "type": "shared",
+      "a": [
+        "FS-513",
+        "松湖检测中心",
+        "48.60"
+      ],
+      "b": [
+        "FS-531",
+        "松湖检测中心",
+        "46.80"
+      ]
+    },
+    "q10": {
+      "type": "shared",
+      "a": [
+        "Evan Park",
+        "624",
+        "08:35"
+      ],
+      "b": [
+        "Eva Park",
+        "642",
+        "08:35"
+      ]
+    },
+    "q11": {
+      "type": "shared",
+      "a": [
+        "Rotterdam",
+        "Silver Fern",
+        "128"
+      ],
+      "b": [
+        "Rotterdam",
+        "Silver Fawn",
+        "182"
+      ]
+    }
+  },
+  "answers": {
+    "isolated": {
+      "q07": {
+        "b": [
+          {
+            "ref": "b",
+            "quote": "CP-410"
+          },
+          null,
+          {
+            "ref": "b",
+            "quote": "72"
+          }
+        ],
+        "a": [
+          {
+            "ref": "a",
+            "quote": "CP-401"
+          },
+          {
+            "ref": "a",
+            "quote": "express"
+          },
+          {
+            "ref": "a",
+            "quote": "27"
+          }
+        ]
+      },
+      "q11": {
+        "b": [
+          {
+            "ref": "h",
+            "quote": "Rotterdam"
+          },
+          {
+            "ref": "b",
+            "quote": "Silver Fawn"
+          },
+          {
+            "ref": "b",
+            "quote": "182"
+          }
+        ],
+        "a": [
+          {
+            "ref": "h",
+            "quote": "Rotterdam"
+          },
+          {
+            "ref": "a",
+            "quote": "Silver Fern"
+          },
+          {
+            "ref": "a",
+            "quote": "128"
+          }
+        ]
+      },
+      "q02": {
+        "b": [
+          {
+            "ref": "b",
+            "quote": "RV-5812"
+          },
+          {
+            "ref": "b",
+            "quote": "AUD"
+          },
+          {
+            "ref": "b",
+            "quote": "164.08"
+          }
+        ],
+        "a": [
+          {
+            "ref": "a",
+            "quote": "RV-5821"
+          },
+          {
+            "ref": "a",
+            "quote": "CAD"
+          },
+          {
+            "ref": "a",
+            "quote": "146.80"
+          }
+        ]
+      },
+      "q04": {
+        "b": [
+          {
+            "ref": "b",
+            "quote": "青石西仓"
+          },
+          null,
+          {
+            "ref": "b",
+            "quote": "24"
+          }
+        ],
+        "a": [
+          {
+            "ref": "a",
+            "quote": "青石东仓"
+          },
+          {
+            "ref": "a",
+            "quote": "陈子禾"
+          },
+          {
+            "ref": "a",
+            "quote": "42"
+          }
+        ]
+      },
+      "q09": {
+        "b": [
+          {
+            "ref": "b",
+            "quote": "FS-531"
+          },
+          {
+            "ref": "h",
+            "quote": "松湖检测中心"
+          },
+          {
+            "ref": "b",
+            "quote": "46.80"
+          }
+        ],
+        "a": [
+          {
+            "ref": "a",
+            "quote": "FS-513"
+          },
+          {
+            "ref": "h",
+            "quote": "松湖检测中心"
+          },
+          {
+            "ref": "a",
+            "quote": "48.60"
+          }
+        ]
+      },
+      "q03": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "Cara Wells"
+          },
+          {
+            "ref": "a",
+            "quote": "AX307"
+          },
+          {
+            "ref": "a",
+            "quote": "B12"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "Cora Wells"
+          },
+          {
+            "ref": "b",
+            "quote": "AX370"
+          },
+          {
+            "ref": "b",
+            "quote": "B21"
+          }
+        ]
+      },
+      "q08": {
+        "a": [
+          {
+            "ref": "h",
+            "quote": "2026年8月17日"
+          },
+          {
+            "ref": "a",
+            "quote": "周知远"
+          },
+          {
+            "ref": "a",
+            "quote": "A203"
+          }
+        ],
+        "b": [
+          {
+            "ref": "h",
+            "quote": "2026年8月17日"
+          },
+          {
+            "ref": "b",
+            "quote": "周志远"
+          },
+          {
+            "ref": "b",
+            "quote": "A230"
+          }
+        ]
+      },
+      "q06": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "Nina Patel"
+          },
+          {
+            "ref": "a",
+            "quote": "305"
+          },
+          {
+            "ref": "a",
+            "quote": "2026-07-14"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "Mina Patel"
+          },
+          {
+            "ref": "b",
+            "quote": "350"
+          },
+          null
+        ]
+      },
+      "q05": {
+        "b": [
+          null,
+          {
+            "ref": "b",
+            "quote": "K681"
+          },
+          {
+            "ref": "b",
+            "quote": "C70"
+          }
+        ],
+        "a": [
+          {
+            "ref": "a",
+            "quote": "16:45"
+          },
+          {
+            "ref": "a",
+            "quote": "K618"
+          },
+          {
+            "ref": "a",
+            "quote": "C07"
+          }
+        ]
+      },
+      "q00": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "林晓荷"
+          },
+          {
+            "ref": "a",
+            "quote": "09:15"
+          },
+          {
+            "ref": "a",
+            "quote": "36"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "林晓禾"
+          },
+          {
+            "ref": "b",
+            "quote": "09:51"
+          },
+          {
+            "ref": "b",
+            "quote": "63"
+          }
+        ]
+      },
+      "q10": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "Evan Park"
+          },
+          {
+            "ref": "a",
+            "quote": "624"
+          },
+          {
+            "ref": "h",
+            "quote": "08:35"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "Eva Park"
+          },
+          {
+            "ref": "b",
+            "quote": "642"
+          },
+          {
+            "ref": "h",
+            "quote": "08:35"
+          }
+        ]
+      },
+      "q01": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "海棠厅"
+          },
+          {
+            "ref": "a",
+            "quote": "HT-2701"
+          },
+          {
+            "ref": "a",
+            "quote": "18"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "海塘厅"
+          },
+          {
+            "ref": "b",
+            "quote": "HT-2710"
+          },
+          {
+            "ref": "b",
+            "quote": "81"
+          }
+        ]
+      }
+    },
+    "both": {
+      "q00": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "林晓荷"
+          },
+          {
+            "ref": "a",
+            "quote": "09:15"
+          },
+          {
+            "ref": "a",
+            "quote": "36"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "林晓禾"
+          },
+          {
+            "ref": "b",
+            "quote": "09:51"
+          },
+          {
+            "ref": "b",
+            "quote": "63"
+          }
+        ]
+      },
+      "q01": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "海棠厅"
+          },
+          {
+            "ref": "a",
+            "quote": "HT-2701"
+          },
+          {
+            "ref": "a",
+            "quote": "18"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "海塘厅"
+          },
+          {
+            "ref": "b",
+            "quote": "HT-2710"
+          },
+          {
+            "ref": "b",
+            "quote": "81"
+          }
+        ]
+      },
+      "q02": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "RV-5821"
+          },
+          {
+            "ref": "a",
+            "quote": "CAD"
+          },
+          {
+            "ref": "a",
+            "quote": "146.80"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "RV-5812"
+          },
+          {
+            "ref": "b",
+            "quote": "AUD"
+          },
+          {
+            "ref": "b",
+            "quote": "164.08"
+          }
+        ]
+      },
+      "q03": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "Cara Wells"
+          },
+          {
+            "ref": "a",
+            "quote": "AX307"
+          },
+          {
+            "ref": "a",
+            "quote": "B12"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "Cora Wells"
+          },
+          {
+            "ref": "b",
+            "quote": "AX370"
+          },
+          {
+            "ref": "b",
+            "quote": "B21"
+          }
+        ]
+      },
+      "q04": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "青石东仓"
+          },
+          {
+            "ref": "a",
+            "quote": "陈子禾"
+          },
+          {
+            "ref": "a",
+            "quote": "42"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "青石西仓"
+          },
+          null,
+          {
+            "ref": "b",
+            "quote": "24"
+          }
+        ]
+      },
+      "q05": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "16:45"
+          },
+          {
+            "ref": "a",
+            "quote": "K618"
+          },
+          {
+            "ref": "a",
+            "quote": "C07"
+          }
+        ],
+        "b": [
+          null,
+          {
+            "ref": "b",
+            "quote": "K681"
+          },
+          {
+            "ref": "b",
+            "quote": "C70"
+          }
+        ]
+      },
+      "q06": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "Nina Patel"
+          },
+          {
+            "ref": "a",
+            "quote": "305"
+          },
+          {
+            "ref": "a",
+            "quote": "2026-07-14"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "Mina Patel"
+          },
+          {
+            "ref": "b",
+            "quote": "350"
+          },
+          null
+        ]
+      },
+      "q07": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "CP-401"
+          },
+          {
+            "ref": "a",
+            "quote": "express"
+          },
+          {
+            "ref": "a",
+            "quote": "27"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "CP-410"
+          },
+          null,
+          {
+            "ref": "b",
+            "quote": "72"
+          }
+        ]
+      },
+      "q08": {
+        "a": [
+          {
+            "ref": "h",
+            "quote": "2026年8月17日"
+          },
+          {
+            "ref": "a",
+            "quote": "周知远"
+          },
+          {
+            "ref": "a",
+            "quote": "A203"
+          }
+        ],
+        "b": [
+          {
+            "ref": "h",
+            "quote": "2026年8月17日"
+          },
+          {
+            "ref": "b",
+            "quote": "周志远"
+          },
+          {
+            "ref": "b",
+            "quote": "A230"
+          }
+        ]
+      },
+      "q09": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "FS-513"
+          },
+          {
+            "ref": "h",
+            "quote": "松湖检测中心"
+          },
+          {
+            "ref": "a",
+            "quote": "48.60"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "FS-531"
+          },
+          {
+            "ref": "h",
+            "quote": "松湖检测中心"
+          },
+          {
+            "ref": "b",
+            "quote": "46.80"
+          }
+        ]
+      },
+      "q10": {
+        "a": [
+          {
+            "ref": "a",
+            "quote": "Evan Park"
+          },
+          {
+            "ref": "a",
+            "quote": "624"
+          },
+          {
+            "ref": "h",
+            "quote": "08:35"
+          }
+        ],
+        "b": [
+          {
+            "ref": "b",
+            "quote": "Eva Park"
+          },
+          {
+            "ref": "b",
+            "quote": "642"
+          },
+          {
+            "ref": "h",
+            "quote": "08:35"
+          }
+        ]
+      },
+      "q11": {
+        "a": [
+          {
+            "ref": "h",
+            "quote": "Rotterdam"
+          },
+          {
+            "ref": "a",
+            "quote": "Silver Fern"
+          },
+          {
+            "ref": "a",
+            "quote": "128"
+          }
+        ],
+        "b": [
+          {
+            "ref": "h",
+            "quote": "Rotterdam"
+          },
+          {
+            "ref": "b",
+            "quote": "Silver Fawn"
+          },
+          {
+            "ref": "b",
+            "quote": "182"
+          }
+        ]
+      }
+    }
+  },
+  "expected": {
+    "isolated": {
+      "cells": 72,
+      "correct": 72,
+      "rows": 24,
+      "passed": 24,
+      "valid": 12,
+      "gaps": 4,
+      "shared": 8
+    },
+    "both": {
+      "cells": 72,
+      "correct": 72,
+      "rows": 24,
+      "passed": 24,
+      "valid": 12,
+      "gaps": 4,
+      "shared": 8
+    }
+  }
+}

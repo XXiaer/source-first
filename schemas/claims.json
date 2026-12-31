@@ -27,7 +27,15 @@
         "5",
         "20"
       ],
-      "value": "25"
+      "value": "25",
+      "operand_units": [
+        "家",
+        "家"
+      ],
+      "operand_refs": [
+        "o1",
+        "o1"
+      ]
     },
     {
       "claim_id": "c2",

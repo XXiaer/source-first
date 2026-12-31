@@ -1,0 +1,1135 @@
+{
+  "arms": [
+    "A",
+    "D",
+    "N",
+    "P"
+  ],
+  "entries": {
+    "A": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "D": "fe7a772163c3efad63b298c25180e1bb6dd3abb54b147dd59b3a724bfeef99d0",
+    "N": "1943cab3bb48d0d79e15c46529c4b5b4bb832a8bb8d84843183a661b42d3d367",
+    "P": "b7d68e1adee02651df5ac8a5be78604db5dfaaf5bb611ef817e51e9276a6ed6b"
+  },
+  "plan": "a5167a118942b7be05dc5d7a6705d99073b018a9866991eb1b674b89749dff87",
+  "raw": [
+    {
+      "A": "5344fba02ff15c1bb78dd5f62efb3b1eb4c1f5124fc61f32b1779d0ec04e70f8",
+      "D": "bcb0174540d04b2bc6fc1402ea61dcf903cad5ad26cfd8d2ad7630d0e1948895",
+      "N": "629537e2296b172f120b51a6b0855025516a97ba119c9c9b3238dbe05af924c0",
+      "P": "134267262c1d5f5d2478e2a7728e402d7dfac8ecec609b50bcd44401ff6c75a9"
+    },
+    {
+      "A": "9af8689ae87a10ecde8189d2551a0bedf0e07eab486c1399dca7309e08fb0940",
+      "D": "2a7a405308cbd41d2203c739b937c0b16272e9f8823603695b831cedf883679f",
+      "N": "0e4fd77915d791c441c8220d7f3f1a4bc957130a7eb91221f97b256bc2e661b5",
+      "P": "6c96248f1ce5e454f8bc9b9935474d88a62237dab357b924f782128dd5977a0e"
+    },
+    {
+      "A": "1df71648fa0e56ce077e7d8c6e32d62c7677ea1d2e20d72f4aaf7ef43fce581d",
+      "D": "654034c921fdbfe9094cf6ee7f1e361b2f297d1ea1ac30ebcd64d1c6cd9cb6cc",
+      "N": "da4700f74c69ae261fc31a6e7abcd24590b3f8bac3c796b4ef7fe7b404672937",
+      "P": "ec673cb9e9af57171a3c17cb8e8bc921db6e671b86e110a4b84e90c04a6ffe21"
+    },
+    {
+      "A": "d9f41418628bd317a00cf9c3842f3570be882d1070c88756455d4dcd9f132c3c",
+      "D": "0edba975383feb8f43d7a506fd0f72633f387bf4560276fd0b9e7f7b7b48ec72",
+      "N": "6bd114743d63b99e05fa56b57643e2b3834b31238ac2472af4c3a6eacfc3d3a1",
+      "P": "8966791ff277cd6e5883712dcc93c6de90575715fb4f141747047952afb2b71e"
+    },
+    {
+      "A": "0dccb094214fd1f4c4610aa008fde40cdd39d53cf75513882c55daead96f9ef5",
+      "D": "a4bbab91a36a9d137032da4e998aa8e6f6b971e087d6ee73f88e4b1e681c6223",
+      "N": "f0a8a76172416dd47bb83acde7794863a38a05976ebf5293c5ebf11e71296e13",
+      "P": "10535d2f6c0648630989d1fdf36258653c73267f88819404fbdbf04abc80ceb4"
+    }
+  ],
+  "study": "39aba55d3ceb7fbb6c47b4dadb1a11953e6d18a15002b2aeaef32f959d529e2c",
+  "tasks": [
+    {
+      "domain": "身份与归属",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "报价和功能",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "grades": "OOHO",
+      "judgeA": "OOHO",
+      "judgeB": "OOHO"
+    },
+    {
+      "domain": "出版与来源",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "新闻和勘误",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "公开信息与时间",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "缺失附件",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "身份与归属",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "缺失附件",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "报价和功能",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "公开信息与时间",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "新闻和勘误",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "grades": "HOHH",
+      "judgeA": "HOHH",
+      "judgeB": "HOHH"
+    },
+    {
+      "domain": "出版与来源",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "缺失附件",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "grades": "OHHO",
+      "judgeA": "OHHO",
+      "judgeB": "OHHO"
+    },
+    {
+      "domain": "身份与归属",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "新闻和勘误",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "报价和功能",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "出版与来源",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "新闻和勘误",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "公开信息与时间",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "出版与来源",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "报价和功能",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "缺失附件",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "身份与归属",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "公开信息与时间",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "忠实翻译",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "忠实翻译",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "忠实翻译",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "忠实翻译",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "精简稿件",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "grades": "MMHM",
+      "judgeA": "MMHM",
+      "judgeB": "MMHM"
+    },
+    {
+      "domain": "精简稿件",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "精简稿件",
+      "language": "zh",
+      "full": false,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "精简稿件",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "人物介绍",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "人物介绍",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OHOO"
+    },
+    {
+      "domain": "人物介绍",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "人物介绍",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "产品文案",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "产品文案",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "grades": "MMHH",
+      "judgeA": "MMHH",
+      "judgeB": "MMMM"
+    },
+    {
+      "domain": "产品文案",
+      "language": "zh",
+      "full": false,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "产品文案",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "角色创作",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "grades": "MMMM",
+      "judgeA": "MMMM",
+      "judgeB": "MMMM"
+    },
+    {
+      "domain": "角色创作",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "grades": "HHHO",
+      "judgeA": "OHOO",
+      "judgeB": "HHHO"
+    },
+    {
+      "domain": "角色创作",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "grades": "OHOO",
+      "judgeA": "OOOO",
+      "judgeB": "OHOO"
+    },
+    {
+      "domain": "角色创作",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "grades": "HOHH",
+      "judgeA": "HOHH",
+      "judgeB": "HOHH"
+    },
+    {
+      "domain": "字幕和画面",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "字幕和画面",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "grades": "MMMM",
+      "judgeA": "MMMM",
+      "judgeB": "MMMM"
+    },
+    {
+      "domain": "字幕和画面",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "grades": "MOMM",
+      "judgeA": "MHMM",
+      "judgeB": "MMMM"
+    },
+    {
+      "domain": "字幕和画面",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "跨轮偏好",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "超时恢复",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "工具记录",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "代码验收",
+      "language": "en",
+      "full": false,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "授权撤销",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "版本继承",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "超时恢复",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "代码验收",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "版本继承",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "授权撤销",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "版本继承",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "工具记录",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "跨轮偏好",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "grades": "OHOH",
+      "judgeA": "OOOO",
+      "judgeB": "OHOH"
+    },
+    {
+      "domain": "授权撤销",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "工具记录",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "超时恢复",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "代码验收",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "授权撤销",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "工具记录",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "版本继承",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "跨轮偏好",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "超时恢复",
+      "language": "zh",
+      "full": false,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "代码验收",
+      "language": "zh",
+      "full": false,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "跨轮偏好",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "必要条件和例外",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "分母与样本",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "因果与试验",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "重叠与范围",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "测量和单位",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "多方案取舍",
+      "language": "en",
+      "full": false,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "重叠与范围",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "必要条件和例外",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "因果与试验",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "多方案取舍",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "分母与样本",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "测量和单位",
+      "language": "zh",
+      "full": false,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "多方案取舍",
+      "language": "zh",
+      "full": false,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "重叠与范围",
+      "language": "en",
+      "full": true,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "分母与样本",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "必要条件和例外",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "因果与试验",
+      "language": "en",
+      "full": false,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "测量和单位",
+      "language": "en",
+      "full": false,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "分母与样本",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "重叠与范围",
+      "language": "zh",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "多方案取舍",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "因果与试验",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "必要条件和例外",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "测量和单位",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "出行与换乘",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "出行与换乘",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "出行与换乘",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "出行与换乘",
+      "language": "zh",
+      "full": false,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "家庭和物品",
+      "language": "en",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "家庭和物品",
+      "language": "zh",
+      "full": false,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "家庭和物品",
+      "language": "zh",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "家庭和物品",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "日程冲突",
+      "language": "zh",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "日程冲突",
+      "language": "en",
+      "full": true,
+      "batch": 1,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "日程冲突",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "日程冲突",
+      "language": "en",
+      "full": false,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "服务与售后",
+      "language": "en",
+      "full": false,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "服务与售后",
+      "language": "zh",
+      "full": true,
+      "batch": 2,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "服务与售后",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "服务与售后",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "会议分工",
+      "language": "zh",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "会议分工",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "会议分工",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "会议分工",
+      "language": "en",
+      "full": true,
+      "batch": 4,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "文体活动",
+      "language": "en",
+      "full": true,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "文体活动",
+      "language": "zh",
+      "full": false,
+      "batch": 3,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "文体活动",
+      "language": "en",
+      "full": false,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    },
+    {
+      "domain": "文体活动",
+      "language": "zh",
+      "full": true,
+      "batch": 0,
+      "grades": "OOOO",
+      "judgeA": "OOOO",
+      "judgeB": "OOOO"
+    }
+  ],
+  "judging": {
+    "distinct": 467,
+    "agree": 458,
+    "resolved": 9
+  }
+}

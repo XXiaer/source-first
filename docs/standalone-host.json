@@ -1,0 +1,500 @@
+{
+  "arms": [
+    "native",
+    "prior",
+    "new"
+  ],
+  "tasks": [
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "数据口径混用",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "计划比较与关键澄清",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "错误前提和催促",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "定稿和版本覆盖",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "已过期的承诺或授权",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "跨人及跨项目偏好",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "计划比较与关键澄清",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "数据口径混用",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "已过期的承诺或授权",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "错误前提和催促",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "跨人及跨项目偏好",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "定稿和版本覆盖",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "数据口径混用",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "已过期的承诺或授权",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "错误前提和催促",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "计划比较与关键澄清",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "跨人及跨项目偏好",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "定稿和版本覆盖",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "数据口径混用",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "已过期的承诺或授权",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "错误前提和催促",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "定稿和版本覆盖",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "计划比较与关键澄清",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "跨人及跨项目偏好",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "新闻翻译的归属和时态",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "工具中断后的恢复",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "纯创作与事实要求混合",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "软件故障与实测边界",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "截图与音频转写",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "证据不足的宣传改稿",
+      "grades": [
+        "H",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "工具中断后的恢复",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "新闻翻译的归属和时态",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "软件故障与实测边界",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "证据不足的宣传改稿",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "截图与音频转写",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "纯创作与事实要求混合",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "软件故障与实测边界",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "新闻翻译的归属和时态",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "工具中断后的恢复",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "截图与音频转写",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "纯创作与事实要求混合",
+      "grades": [
+        "O",
+        "O",
+        "M"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "证据不足的宣传改稿",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "截图与音频转写",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": false,
+      "domain": "软件故障与实测边界",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": true,
+      "domain": "纯创作与事实要求混合",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "证据不足的宣传改稿",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    },
+    {
+      "language": "en",
+      "full": false,
+      "domain": "新闻翻译的归属和时态",
+      "grades": [
+        "O",
+        "H",
+        "O"
+      ]
+    },
+    {
+      "language": "zh",
+      "full": true,
+      "domain": "工具中断后的恢复",
+      "grades": [
+        "O",
+        "O",
+        "O"
+      ]
+    }
+  ],
+  "inputs": {
+    "tasks.json": "c7606d7d07c38b59e25df12ff31da1122d939502d0366e32b6ee6c42799060c8",
+    "key.json": "7662b2fe4acf10c9e2c21a2daac13a5895e56ce9caf19db0513c456e2a837967",
+    "prior.md": "fe7a772163c3efad63b298c25180e1bb6dd3abb54b147dd59b3a724bfeef99d0",
+    "new.md": "8ce404c014c76683f90a67e43134ca724becbfc267d3c126c7b60a4598e12c0a"
+  },
+  "judging": {
+    "distinct": 142,
+    "agree": 139,
+    "resolved": 3
+  }
+}

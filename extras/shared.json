@@ -1,0 +1,32 @@
+{
+  "run_id": "price_sheet",
+  "turn_id": "v1",
+  "fields": [
+    "项目",
+    "金额",
+    "币种"
+  ],
+  "records": [
+    {
+      "id": "item1",
+      "text": "装订费 12.80"
+    },
+    {
+      "id": "item2",
+      "text": "邮寄费 7.50"
+    }
+  ],
+  "shared": [
+    {
+      "id": "price_header",
+      "text": "本表两行统一使用 EUR 计价。",
+      "records": [
+        "item1",
+        "item2"
+      ],
+      "fields": [
+        "币种"
+      ]
+    }
+  ]
+}

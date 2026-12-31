@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "source-first materials",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+    },
+    "turn_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+    },
+    "question": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.\\-\\u0080-\\uffff]{1,96}$"
+          },
+          "text": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "required_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\S(?:.*\\S)?$",
+        "maxLength": 96
+      },
+      "minItems": 1,
+      "maxItems": 128,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "run_id",
+    "turn_id",
+    "question",
+    "materials"
+  ],
+  "additionalProperties": false
+}

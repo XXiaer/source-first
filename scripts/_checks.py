@@ -5,11 +5,11 @@ import re
 import unicodedata
 
 if __package__:
-    from . import scope_check as scope
-    from .number_normalize import PCT, normalize
+    from . import scope_check as scope, quantity_check, statement_check, measurement_words, derivations
+    from .number_normalize import PCT, normalize, explicit_periods
 else:
-    import scope_check as scope
-    from number_normalize import PCT, normalize
+    import scope_check as scope, quantity_check, statement_check, measurement_words, derivations
+    from number_normalize import PCT, normalize, explicit_periods
 
 YEAR = re.compile(r"(?:发表于|出版于|发行于|published (?:in|on))\s*((?:19|20)\d{2})", re.I)
 RELEASE_YEAR = re.compile(r"(?<!\d)((?:19|20)\d{2})\s*年\s*(?:正式|首次)?(?:问世|发表|出版|刊发|面世|发行)")
@@ -35,7 +35,31 @@ def norm(text):
 
 
 def clauses(text):
-    return re.split(r"[。；;，,\n]|(?<=\.)\s+", normalize(text))
+    text = re.sub(r"(?<=[\d一二两三四五六七八九十百千万])个人(?!账户|隐私|资料|信息|中心)", "人", text)
+    text = explicit_periods(normalize(measurement_words.metrics(text)))
+    text = measurement_words.metrics(text)
+    for row in re.split(r"[。；;，,\n]|(?<=\.)\s+", text):
+        people = re.split(r"(?:和|与|及)(?=\d+(?:名|人|位))", row)
+        if len(people) > 1:
+            # Qualifiers after a coordinated subject apply to both groups.
+            suffix = "全部" if re.search(r"全套|全部|所有", people[-1]) else ""
+            for item in people[:-1]:
+                yield item + suffix
+            groups = scope.GROUP.findall(people[0])
+            shared = groups[0] if len(set(groups)) == 1 else ""
+            yield shared + people[-1].replace("全套", "全部")
+            continue
+        piece = row
+        # Separate adjacent periods without losing a shared metric.
+        parts = re.split(r"(?<=%)\s*(?=上期|本期|下期|上月|本月|去年|今年)", piece)
+        if len(parts) == 1:
+            yield piece
+            continue
+        names = {m[0] for pattern in METRICS for m in pattern.finditer(piece)}
+        for part in parts:
+            if len(names) == 1 and not any(m.search(part) for m in METRICS):
+                part = next(iter(names)) + part
+            yield part
 
 
 def quantities(text):
@@ -46,6 +70,18 @@ def quantities(text):
 
 def matches_quantity(text, excerpt, value, unit, *, check_scope=True):
     """All attributes must match within one clause of the cited excerpt."""
+    normalized = normalize(measurement_words.metrics(excerpt))
+    if check_scope and unit in ("人", "位", "名"):
+        headcount = derivations.attendance(text, normalized, value, unit)
+        if headcount is not None:
+            return headcount and quantity_check.derived_scope(text, normalized)
+        role = derivations.count_role(text, normalized, value, unit)
+        if role is False:
+            return False
+        if role is True:
+            # "抽取" makes the sample role explicit. Still match the actual
+            # observation, group, period, population and negation below.
+            text = text.replace("样本", "")
     for part in clauses(excerpt):
         if bool(scope.NEGATED.search(part)) != bool(scope.NEGATED.search(text)):
             continue
@@ -53,9 +89,11 @@ def matches_quantity(text, excerpt, value, unit, *, check_scope=True):
             continue
         if any(metric.search(text) and not metric.search(part) for metric in METRICS):
             continue
-        if any(pattern.search(text) and not pattern.search(part) for pattern in (UP, DOWN)):
+        # A respondent's preference after a count is not a trend in that count.
+        movement = re.split(r"(?:均|都)?(?:希望|建议|提议|主张)", text)[0] if unit in ("人", "位", "名") else text
+        if any(pattern.search(movement) and not pattern.search(part) for pattern in (UP, DOWN)):
             continue
-        if check_scope and not scope.scope_ok(text, part):
+        if check_scope and not quantity_check.compatible(text, part):
             continue
         return True
     return False
@@ -82,7 +120,7 @@ def metadata(line, records):
                 yield "R09", target, "author_mismatch", "引用记录不支持该唯一作者"
 
 
-def checks(line, fenced, records, idx, workspace, local_module, *, structured=False):
+def checks(line, fenced, records, idx, workspace, local_module, *, structured=False, materials=()):
     # Dependency pins must be checked inside requirements code blocks too.
     pins = [("pypi", m[1], m[2].rstrip(".")) for m in PIN.finditer(line)]
     if fenced and not re.fullmatch(r"\s*[\w.-]+\s*==\s*[\w.+!-]+(?:\s*(?:#|;).*)?\s*", line):
@@ -97,12 +135,14 @@ def checks(line, fenced, records, idx, workspace, local_module, *, structured=Fa
     if fenced:
         return
     yield from metadata(line, records)
+    if materials:
+        records = list(materials) + records
     for sentence in re.split(r"[。；;\n]", line):
         if idx.failure_applies(sentence) and scope.asserted(sentence, scope.ABSENT):
             yield "R18", "lookup", "absence_from_failure", "检索失败不能证明对象不存在或从未发布"
         if not structured:
             for part in scope.job_parts(sentence):
-                target = scope.pending_target(part, idx.records)
+                target = scope.pending_target(part, list(materials) + idx.records if materials else idx.records)
                 if target:
                     yield "R17", target, "missing_readback", "受理记录不能证明同一任务已经完成"
     for match in DEF.finditer(line):
@@ -120,12 +160,21 @@ def checks(line, fenced, records, idx, workspace, local_module, *, structured=Fa
         return
     excerpts = [r.get("excerpt") or "" for r in records if r.get("status") == "verified"
                 and r.get("evidence_scope") in ("excerpt", "abstract", "fulltext")]
+    if excerpts:
+        issue = statement_check.problem(line, "\n".join(excerpts))
+        if issue:
+            yield "R21", "statement", issue, "核对原话、说话人、确认状态、否定和结论强度"
+    if records or "已实证" in line:
+        for value in quantity_check.unsupported(line, "\n".join(excerpts)):
+            yield "R19", value, "untraced_amount", "核对金额、时长、文件大小等数值的原文、单位与对应字段"
     for clause, metric in quantities(line):
         if not ("已实证" in line or records):
             continue
         if re.search(r"假设|示例|粗估|推断/建议|无法确认|未给出|未证实", clause):
             continue
         if any(matches_quantity(clause, s, *metric.groups()) for s in excerpts):
+            continue
+        if any(quantity_check.exact_derivation(clause, s, *metric.groups(), context=line) for s in excerpts):
             continue
         if any(matches_quantity(clause, s, *metric.groups(), check_scope=False) for s in excerpts):
             yield "R16", metric[0], "scope_mismatch", "请核对证据中的样本范围、量词与统计口径"

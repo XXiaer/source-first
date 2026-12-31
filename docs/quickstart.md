@@ -10,7 +10,7 @@
 
 试用包各自包含一个完整的 `source-first/`。不带后缀的核心包使用简短入口 N，`-extended` 是扩展试验 P，`-delivery` 是后续入口 T。试用时只加载其中一个，备份请移到加载目录外。`-offline-test` 与 `-evidence` 只用于测评。`-integrations` 是可选宿主适配。先看[不同入口的结果与局限](paired-delivery.md)、[独立复现](replication.md)与[离线比较](experiment-view.html)。仓库内 `evals/v42/profiles/*.txt` 是逐字存档，不能把整批文本一起当作指令。
 
-下面的公开下载指向 4.0.0-rc.1。4.2.0-rc.2 默认在当前模型的一次回答里核对事实和遗漏，日常问答不需要其他模型、Python 或自动续跑。查看 `skill-dependencies.json` 的 `version` 区分包版本。不要混用不同版本的增强组件。
+4.2.0-rc.2 默认在当前模型的一次回答里核对事实和遗漏，日常问答不需要其他模型、Python 或自动续跑。查看 `skill-dependencies.json` 的 `version` 区分包版本。不要混用不同版本的增强组件。
 
 ### 从源码试用后续入口
 
@@ -46,7 +46,7 @@ python -B extras/export_skill.py ../source-first-trial
 
 | 手头有什么 | 从这里开始 |
 |---|---|
-| 支持 Skill 的 Agent | 下载[核心包](https://github.com/XXiaer/source-first/releases/download/v4.0.0-rc.1/source-first-4.0.0-rc.1.zip)，按下面的目录放置 |
+| 支持 Skill 的 Agent | 下载[入口 T](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2-delivery.zip)，按下面的目录放置 |
 | 只有 Python | 从解压目录直接运行下方示例。核心脚本只依赖 Python 3.8+ 标准库 |
 | 只有对话，没有工具 | 让模型按[技能规则](../SKILL.md)比对可见材料。无法访问文件或网页时要说明限制 |
 | 需要事件提醒 | 先装核心，再看[六端接入与实测限制](../integrations/README.md)。不需要时可以跳过 |

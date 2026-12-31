@@ -81,5 +81,5 @@
   "scripts/statement_check.py": "17ed12eb846183f4545f9560542e1947f7190bed042b68b2ea69215f39322223",
   "scripts/task_check.py": "b338975045ee590faae5f457abe209de947c673707798bcd108a2f55a0a48fc1",
   "scripts/url_verify.py": "e148a7317b2842e5d2fa9669f67b2109f62cdbf923f65ad5351cf96f897e53e1",
-  "skill-dependencies.json": "ee138d915686900e7610321262e1c7c193234dbc26c4edb1dc279640395e3a59"
+  "skill-dependencies.json": "f3b0ff8c1e3266fb30bd75ad29f845b6ccb183f4a02609fe925fe4adf36ed05e"
 }

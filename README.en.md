@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/assets/source-first.svg" width="84" height="84" alt=""></p>
 <h1 align="center">source-first</h1>
 <p align="center"><strong>Check assumptions, trace evidence and verify the outcome of an AI agent’s actions.</strong></p>
-<p align="center"><a href="README.md">中文</a> · <a href="https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2">Download the preview</a> · <a href="docs/results.md">Pilot results</a> · <a href="LICENSE">MIT</a></p>
+<p align="center"><a href="README.md">中文</a> · <a href="https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2">Download the preview</a> · <a href="docs/replication.md">Replication results</a> · <a href="LICENSE">MIT</a></p>
 
 > **“Export K17 was queued. Did it succeed? How big is the file?”**<br>
 > The log confirms that K17 entered the queue. It gives no completion status or size. Check K17 before submitting another export.
@@ -45,9 +45,9 @@ The third command selects the second record for optional review. The final comma
 
 ## Try it
 
-The download links below point to the existing 4.0.0-rc.1 preview. Use the 4.2 preview packages or this source tree for the new commands. Keep the integration and core versions aligned.
+Choose one 4.2 RC2 profile. Keep the integration and core versions aligned.
 
-1. Download the [core ZIP](https://github.com/XXiaer/source-first/releases/download/v4.0.0-rc.1/source-first-4.0.0-rc.1.zip). Extract its `source-first/` directory into a supported skill location, such as `.agents/skills/`. Keep only one copy active.
+1. Download [profile T](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2-delivery.zip) or the [shorter core ZIP](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2.zip). Extract its `source-first/` directory into a supported skill location, such as `.agents/skills/`. Keep only one copy active.
 2. Start a new session, explicitly select source-first and try the example above. Automatic discovery depends on the host.
 3. For offline checks, run these commands from the skill directory with Python 3.8+ and its standard library. No model credentials are needed.
 
@@ -60,10 +60,19 @@ The first command checks a fictional action without executing it. The second ret
 
 ## Host integration
 
-Merge the [optional integration ZIP](https://github.com/XXiaer/source-first/releases/download/v4.0.0-rc.1/source-first-4.0.0-rc.1-integrations.zip) into the same version of the core directory. Preview configuration changes first. The [adapter matrix](integrations/README.md) covers Codex, Claude Code, Cursor, Antigravity, Copilot CLI and OpenCode. Four clients were tested with local fixed responses. Cursor and Antigravity have event replay coverage only. No adapter guarantees interception before the first displayed token.
+Merge the [optional integration ZIP](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2-integrations.zip) into the same version of the core directory. Preview configuration changes first. The [adapter matrix](integrations/README.md) covers Codex, Claude Code, Cursor, Antigravity, Copilot CLI and OpenCode. Four clients were tested with local fixed responses. Cursor and Antigravity have event replay coverage only. No adapter guarantees interception before the first displayed token.
 
-## Earlier 4.0 pilot
+## 4.2 RC2 results
 
-**This preview has not demonstrated a general reduction in hallucinations.** On 22 paired tasks per model, two small Qwen2.5 variants produced 18/44 responses with a key error or unsupported assertion at baseline and 21/44 with the full v4 text. Complete answers on answerable tasks fell from 11/22 to 7/22. A separate deterministic check caught 24/24 known bad drafts with no false blocks on 24 controls. Those examples were used during development.
+Each cell shows native → profile T on the same tasks. Each condition gets one attempt.
 
-[Results and limitations](docs/results.md) · [Evaluation protocol](evals/v4/README.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
+| Trial | Per condition | Material errors ↓ | Complete and correct ↑ |
+|---|---:|---:|---:|
+| [Independent replication](docs/replication.md) | 240 | 9 → 3 | 231 → 237 |
+| [Matched tasks](docs/paired-delivery.md) | 192 | 8 → 4 | 184 → 187 |
+| Qwen2.5, two models on earlier tasks | 320 | 184 → 194 | 61 → 57 |
+| LFM2.5 1.2B on earlier tasks | 160 | 121 → 111 | 20 → 28 |
+
+The replication gains came from incomplete records. Model results vary.
+
+[Interactive comparison](docs/experiment-view.html) · [4.0 pilot archive](docs/results.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)

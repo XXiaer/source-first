@@ -16,7 +16,7 @@
   <a href="https://xxiaer.github.io/source-first/">交互示例</a> ·
   <a href="docs/quickstart.md">安装指南</a> ·
   <a href="integrations/README.md">六端接入</a> ·
-  <a href="docs/results.md">实测结果</a> ·
+  <a href="docs/replication.md">实测结果</a> ·
   <a href="README.en.md">English</a>
 </p>
 
@@ -66,15 +66,16 @@ python scripts/audit_output.py --level L2 --draft schemas/order.md --materials s
 
 ## 安装与试用
 
-下表为已有的 4.0.0-rc.1 公开下载。使用 4.2 时选择上方预发布包，核心和增强组件应同版。
+以下均为 4.2 RC2。选用一个入口，按需添加同版增强组件。
 
 | 选择 | 适用情况 |
 |---|---|
-| [下载核心包](https://github.com/XXiaer/source-first/releases/download/v4.0.0-rc.1/source-first-4.0.0-rc.1.zip) | 先试用规则和离线检查。无需新增模型服务 |
-| [下载可选增强包](https://github.com/XXiaer/source-first/releases/download/v4.0.0-rc.1/source-first-4.0.0-rc.1-integrations.zip) | 已装同版本核心，希望通过宿主事件加入提醒或检查 |
+| [下载入口 T](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2-delivery.zip) | 复现实验用的完整技能包，建议优先试用 |
+| [下载简短入口 N](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2.zip) | 先试用规则和离线检查。无需新增模型服务 |
+| [下载可选增强包](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2-integrations.zip) | 已装同版本核心，希望通过宿主事件加入提醒或检查 |
 | [查看全部发行版](https://github.com/XXiaer/source-first/releases) | 对照版本、核对校验值或回退 |
 
-1. 解压核心包，把 `source-first/` 放入宿主支持的项目技能目录。例如 `.agents/skills/source-first/SKILL.md`。旧版请先备份到加载目录以外。
+1. 解压所选入口包，把 `source-first/` 放入宿主支持的项目技能目录。例如 `.agents/skills/source-first/SKILL.md`。旧版请先备份到加载目录以外。
 2. 在新会话显式指定 source-first，试问上面的 K17 示例。是否自动触发取决于宿主。
 3. 要运行离线检查，在技能目录执行以下命令。使用 Python 3.8+ 标准库，无需 API Key。
 
@@ -98,16 +99,20 @@ python scripts/audit_output.py --draft schemas/demo.md --level L3 --task schemas
 
 纯创作和忠实改写保持简洁。复杂任务逐项追踪证据，高风险任务需要独立复核。脚本只能检查已提供的材料与记录，不能认证来源或授予执行权限。
 
-## 4.0 历史预试
+## 4.2 RC2 实测结果
 
-**4.0.0-rc.1 仍是预发布版，尚未证明普遍降低幻觉率。** 两种 Qwen2.5 小模型在相同的 22 题上分别作答。直接加载完整规则后，关键错误增多，可答题完整答对的数量减少。
+同一宿主使用相同题目，比较原生回答与单模型入口 T 的首次交付。每格按 **原生 → 入口 T** 列出份数。
 
-| 本地预试 | 含关键错误或无依据断言 ↓ | 可答题完整答对 ↑ |
-|---|---:|---:|
-| 原生 | 18 / 44 | 11 / 22 |
-| v4 核心文本 | 21 / 44 | 7 / 22 |
+| 测试 | 每组 | 含关键错误或无依据断言 ↓ | 完整正确 ↑ |
+|---|---:|---:|---:|
+| [独立复现](docs/replication.md) | 240 | 9 → 3 | 231 → 237 |
+| [成对任务](docs/paired-delivery.md) | 192 | 8 → 4 | 184 → 187 |
+| Qwen2.5 两款小模型旧题补测 | 320 | 184 → 194 | 61 → 57 |
+| LFM2.5 1.2B 旧题补测 | 160 | 121 → 111 | 20 → 28 |
 
-另一次固定样例回归中，静态审计拦下 24 份错误稿，24 份合理稿全部通过。该结果只能说明已覆盖规则的表现。[五组对照与局限](docs/results.md) · [评测协议](evals/v4/README.md)
+独立复现中，材料缺项时答全 **111 → 118** 份，材料齐全时 **120 → 119** 份。不同模型表现有差异，不能外推为通用幻觉率。
+
+[交互对照图](docs/experiment-view.html) · [复算方法](evals/README.md) · [4.0 历史预试](docs/results.md)
 
 ## 项目导航
 

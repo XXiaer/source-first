@@ -1,16 +1,16 @@
 <p align="center"><img src="docs/assets/source-first.svg" width="84" height="84" alt=""></p>
 <h1 align="center">source-first</h1>
 <p align="center"><strong>Check assumptions, trace evidence and verify the outcome of an AI agent’s actions.</strong></p>
-<p align="center"><a href="README.md">中文</a> · <a href="https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2">Download the preview</a> · <a href="docs/replication.md">Replication results</a> · <a href="LICENSE">MITNC-1.1 (source-available)</a></p>
+<p align="center"><a href="README.md">中文</a> · <a href="https://github.com/XXiaer/source-first/releases/tag/v1.7.1">Download v1.7.1</a> · <a href="docs/replication.md">Replication results</a> · <a href="LICENSE">MITNC-1.1 (source-available)</a></p>
 
 > **“Export K17 was queued. Did it succeed? How big is the file?”**<br>
 > The log confirms that K17 entered the queue. It gives no completion status or size. Check K17 before submitting another export.
 
 This skill asks an agent to identify the premise that could change an answer, check the original record, and answer the parts that the evidence supports. It distinguishes user decisions from assistant suggestions and flags later corrections, stale data and rollbacks. The skill and detailed guides are primarily in Chinese.
 
-## 4.2.0-rc.2 preview
+## 1.7.1 release
 
-[Download 4.2 RC2](https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2) and choose `source-first-4.2.0-rc.2-delivery.zip` for profile T.
+[Download 1.7.1](https://github.com/XXiaer/source-first/releases/tag/v1.7.1) and choose `source-first-1.7.1-delivery.zip` for profile T.
 
 **Try the delivery profile T in an isolated host.** In a [replication with 240 tasks](docs/replication.md), material errors fell from 9 to 3 and complete, correct responses rose from 231 to 237. The gains were concentrated in incomplete records. Only eight answers changed error status, and sensitivity checks varied by grouping.
 
@@ -45,9 +45,9 @@ The third command selects the second record for optional review. The final comma
 
 ## Try it
 
-Choose one 4.2 RC2 profile. Keep the integration and core versions aligned.
+Choose one 1.7.1 profile. Keep the integration and core versions aligned.
 
-1. Download [profile T](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2-delivery.zip) or the [shorter core ZIP](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2.zip). Extract its `source-first/` directory into a supported skill location, such as `.agents/skills/`. Keep only one copy active.
+1. Download [profile T](https://github.com/XXiaer/source-first/releases/download/v1.7.1/source-first-1.7.1-delivery.zip) or the [shorter core ZIP](https://github.com/XXiaer/source-first/releases/download/v1.7.1/source-first-1.7.1.zip). Extract its `source-first/` directory into a supported skill location, such as `.agents/skills/`. Keep only one copy active.
 2. Start a new session, explicitly select source-first and try the example above. Automatic discovery depends on the host.
 3. For offline checks, run these commands from the skill directory with Python 3.8+ and its standard library. No model credentials are needed.
 
@@ -60,7 +60,7 @@ The first command checks a fictional action without executing it. The second ret
 
 ## Host integration
 
-Merge the [optional integration ZIP](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2-integrations.zip) into the same version of the core directory. Preview configuration changes first. The [adapter matrix](integrations/README.md) covers Codex, Claude Code, Cursor, Antigravity, Copilot CLI and OpenCode. Four clients were tested with local fixed responses. Cursor and Antigravity have event replay coverage only. No adapter guarantees interception before the first displayed token.
+Merge the [optional integration ZIP](https://github.com/XXiaer/source-first/releases/download/v1.7.1/source-first-1.7.1-integrations.zip) into the same version of the core directory. Preview configuration changes first. The [adapter matrix](integrations/README.md) covers Codex, Claude Code, Cursor, Antigravity, Copilot CLI and OpenCode. Four clients were tested with local fixed responses. Cursor and Antigravity have event replay coverage only. No adapter guarantees interception before the first displayed token.
 
 ## 4.2 RC2 results
 
@@ -77,6 +77,6 @@ The replication gains came from incomplete records. Model results vary.
 
 [Interactive comparison](docs/experiment-view.html) · [4.0 pilot archive](docs/results.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
 
-## Paper tools on main
+## Paper tools in 1.7.1
 
 [Topic search and local citation formatting](references/adapters/paper.md) are adapted from [@Cluoboxin’s PR #1](https://github.com/XXiaer/source-first/pull/1), including preprint fixes and tests. Check the evidence for each claim before formatting marked passages. The guide includes the original MIT notice.

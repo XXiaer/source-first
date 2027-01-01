@@ -1,7 +1,7 @@
 {
-  "CHANGELOG.md": "75676cfc658893a6af8658816af03350e941ef2e5f6c9e38c7017f0edc3776a8",
+  "CHANGELOG.md": "39c8d8397a40b19795864fc39fda9923b544c152983dd29f4b63ba88578caa0d",
   "LICENSE": "7ea8229fe8de3a0750b87eb07f8d8c9b469511ef9a59b49c1a5400ba2ff1b8c1",
-  "README.md": "8eee2fd114a9479dbb36036c5eb9f47d8ac05031146ebd2f8ba0a832911c63b3",
+  "README.md": "814c77b0419cfc3a20a2bc6ba825f506c42b64281397898b123f2c05454e8e6e",
   "SKILL.md": "c6a7248b40e9036073107f6eca45b9128c6aa0bf33bd4db607bbe41e6a1e7c8c",
   "references/adapters/academic.md": "d28da9af1cfbd63c495b0aaad24711060de7d4fc85c566cbaeb6a3ebfe94d6b2",
   "references/adapters/citation-formats.md": "37fd9902a99d04afc99bd01af294064d66ae75c5d7eafb295f9bf6da2ae648eb",
@@ -83,5 +83,5 @@
   "scripts/statement_check.py": "17ed12eb846183f4545f9560542e1947f7190bed042b68b2ea69215f39322223",
   "scripts/task_check.py": "b338975045ee590faae5f457abe209de947c673707798bcd108a2f55a0a48fc1",
   "scripts/url_verify.py": "e148a7317b2842e5d2fa9669f67b2109f62cdbf923f65ad5351cf96f897e53e1",
-  "skill-dependencies.json": "4be12797ef3ac7a8e4f11cdee78f7ec01596fda798b9e3b7e736a704a6af669b"
+  "skill-dependencies.json": "a2c6cbfe11d6cce5367d3168e8f6559bb8c103f3f2a3aa01f8859f061aa9908d"
 }

@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/XXiaer/source-first/actions/workflows/api-health.yml"><img src="https://github.com/XXiaer/source-first/actions/workflows/api-health.yml/badge.svg?branch=main" alt="主分支自动检查"></a>
-  <a href="https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2"><img src="https://img.shields.io/badge/4.2.0--rc.2-preview-08634c" alt="4.2.0-rc.2 预发布"></a>
+  <a href="https://github.com/XXiaer/source-first/releases/tag/v1.7.1"><img src="https://img.shields.io/badge/1.7.1-stable-08634c" alt="1.7.1 正式"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-334155" alt="MITNC-1.1"></a>
 </p>
 
@@ -25,9 +25,9 @@
 
 source-first 帮助 Agent 区分已知事实、推断和缺失信息。用户坚持错误前提时，指出具体矛盾并给出可行方案。遇到影响结果的歧义，先查已有材料，再问用户才能回答的问题，同时继续处理其余部分。
 
-## 4.2.0-rc.2 预发布版
+## 1.7.1 正式版
 
-[下载 4.2 RC2](https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2) · 在 Assets 中选择 `source-first-4.2.0-rc.2-delivery.zip` 可试用入口 T。
+[下载 1.7.1](https://github.com/XXiaer/source-first/releases/tag/v1.7.1) · 在 Assets 中选择 `source-first-1.7.1-delivery.zip` 可试用入口 T。
 
 **试用单模型入口 T**　[240 道独立任务](docs/replication.md)中，含关键错误的回答由 9 份减至 3 份，完整正确由 231 份增至 237 份。改进集中在资料缺失的题目。只有 8 道题的含错判定出现变化，分组方式也会影响结果。请先在自己的常用任务上试用。
 
@@ -66,13 +66,13 @@ python scripts/audit_output.py --level L2 --draft schemas/order.md --materials s
 
 ## 安装与试用
 
-以下均为 4.2 RC2。选用一个入口，按需添加同版增强组件。
+以下均为 1.7.1。选用一个入口，按需添加同版增强组件。
 
 | 选择 | 适用情况 |
 |---|---|
-| [下载入口 T](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2-delivery.zip) | 复现实验用的完整技能包，建议优先试用 |
-| [下载简短入口 N](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2.zip) | 先试用规则和离线检查。无需新增模型服务 |
-| [下载可选增强包](https://github.com/XXiaer/source-first/releases/download/v4.2.0-rc.2/source-first-4.2.0-rc.2-integrations.zip) | 已装同版本核心，希望通过宿主事件加入提醒或检查 |
+| [下载入口 T](https://github.com/XXiaer/source-first/releases/download/v1.7.1/source-first-1.7.1-delivery.zip) | 复现实验用的完整技能包，建议优先试用 |
+| [下载简短入口 N](https://github.com/XXiaer/source-first/releases/download/v1.7.1/source-first-1.7.1.zip) | 先试用规则和离线检查。无需新增模型服务 |
+| [下载可选增强包](https://github.com/XXiaer/source-first/releases/download/v1.7.1/source-first-1.7.1-integrations.zip) | 已装同版本核心，希望通过宿主事件加入提醒或检查 |
 | [查看全部发行版](https://github.com/XXiaer/source-first/releases) | 对照版本、核对校验值或回退 |
 
 1. 解压所选入口包，把 `source-first/` 放入宿主支持的项目技能目录。例如 `.agents/skills/source-first/SKILL.md`。旧版请先备份到加载目录以外。
@@ -114,7 +114,7 @@ python scripts/audit_output.py --draft schemas/demo.md --level L3 --task schemas
 
 [交互对照图](docs/experiment-view.html) · [复算方法](evals/README.md) · [4.0 历史预试](docs/results.md)
 
-## 选题推荐与引文排版（主分支）
+## 选题推荐与引文排版（1.7.1）
 
 用 `python scripts/paper.py topic "graph neural networks" --count 3` 筛选候选文献。逐句核对摘要或全文后，使用 `paper.py cite` 在本地为已标记的段落编号、去重并生成文末参考文献。脚本不会判断文献是否支持论点。
 

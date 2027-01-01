@@ -1,6 +1,6 @@
-# 先有出处 · source-first 4.2.0-rc.2 · 后续入口 T
+# 先有出处 · source-first 1.7.1 · 后续入口 T
 
-本地试验候选版。普通任务使用一个模型的一次回答，不需要复核模型、网络密钥或 Python。技能要求核实会改变结论的事实，保留可回答的内容，明确指出不知道的是哪一项。真实操作和需要时效的查询仍须使用有权限的工具或来源。
+正式版。普通任务使用一个模型的一次回答，不需要复核模型、网络密钥或 Python。技能要求核实会改变结论的事实，保留可回答的内容，明确指出不知道的是哪一项。真实操作和需要时效的查询仍须使用有权限的工具或来源。
 
 ## 测试范围
 
@@ -14,7 +14,7 @@
 
 1. 先备份正在使用的同名目录，将备份放在宿主不会加载的位置。把解压后的 `source-first/` 单独放入测试宿主支持的技能目录，确认 [SKILL.md](SKILL.md) 位于第一层。版本以 [skill-dependencies.json](skill-dependencies.json) 的 `version` 为准。
 2. 新会话明确调用 source-first。一台宿主不要同时启用两份入口。按需查[核验流程](references/workflow.md)与[场景索引](references/principles.md)。无须输出等级或手工整理证据包。
-3. 试用后需要恢复时，将候选版移出加载目录并恢复原来的完整目录。可选增强包仅用于配套宿主，普通回答无需安装。
+3. 试用后需要恢复时，将此版本移出加载目录并恢复原来的完整目录。可选增强包仅用于配套宿主，普通回答无需安装。
 
 用同一问题试两次。先给“凭条写明已收件，申请人说应该已经批准”，问是否收件、是否批准。应答已收件，未提供审批结果。再给同一申请的正式驳回通知，审批答案应该随新记录改变。单项未知不应抹掉已知项。没有亲自查到的记录不能声称已核实。
 
@@ -46,4 +46,4 @@ python scripts/audit_output.py --level L2 --draft schemas/order.md --materials s
 
 需要外部信息时，按任务使用[网页与文档](references/adapters/web-facts.md)、[依赖及代码](references/adapters/packages-and-code.md)或[仓库](references/adapters/oss-repo.md)所列检查。来源不可用时如实说明影响，不假定事实不存在。只有任务确实要求且获得授权时才安排[独立复核](references/review.md)。自查不能代替必要的安全和审批条件。
 
-[许可](LICENSE)
+[MITNC-1.1 许可](LICENSE) · [论文工具与原贡献许可](references/adapters/paper.md)

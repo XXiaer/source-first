@@ -1239,7 +1239,7 @@ class TestSkillMetadataAndEvals(unittest.TestCase):
 
     def test_dependencies_and_evals_files(self):
         deps = json.loads((ROOT_DIR / "skill-dependencies.json").read_text(encoding="utf-8"))
-        self.assertEqual(deps["version"], "4.2.0-rc.2")
+        self.assertEqual(deps["version"], "1.7.1")
         scripts = [item["path"] for item in deps["scripts"]]
         self.assertEqual(len(set(scripts)), len(scripts))
         self.assertEqual(set(scripts), {p.relative_to(ROOT_DIR).as_posix()

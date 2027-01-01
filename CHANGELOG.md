@@ -1,6 +1,9 @@
 # 变更记录
 
-## 未发布
+## 1.7.1（正式版）
+
+- 延续 1.x 正式版编号，包含 4.2.0-rc.2 预发布版的核验流程和可选宿主接入。历史评测保留原版本标识。
+- 仓库许可由 MIT 改为 [MITNC-1.1](LICENSE)，属于源码可用许可。
 
 - 整合 [@Cluoboxin 的 PR #1](https://github.com/XXiaer/source-first/pull/1)，新增选题候选筛选、DOI 题录复核、正文引文去重和文末表同步，修正预印本来源标注。原贡献及 MIT 声明见[论文工具指南](references/adapters/paper.md)。
 

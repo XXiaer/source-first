@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/assets/source-first.svg" width="84" height="84" alt=""></p>
 <h1 align="center">source-first</h1>
 <p align="center"><strong>Check assumptions, trace evidence and verify the outcome of an AI agent’s actions.</strong></p>
-<p align="center"><a href="README.md">中文</a> · <a href="https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2">Download the preview</a> · <a href="docs/replication.md">Replication results</a> · <a href="LICENSE">MIT</a></p>
+<p align="center"><a href="README.md">中文</a> · <a href="https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2">Download the preview</a> · <a href="docs/replication.md">Replication results</a> · <a href="LICENSE">MITNC-1.1 (source-available)</a></p>
 
 > **“Export K17 was queued. Did it succeed? How big is the file?”**<br>
 > The log confirms that K17 entered the queue. It gives no completion status or size. Check K17 before submitting another export.

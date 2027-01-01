@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/XXiaer/source-first/actions/workflows/api-health.yml"><img src="https://github.com/XXiaer/source-first/actions/workflows/api-health.yml/badge.svg?branch=main" alt="主分支自动检查"></a>
   <a href="https://github.com/XXiaer/source-first/releases/tag/v4.2.0-rc.2"><img src="https://img.shields.io/badge/4.2.0--rc.2-preview-08634c" alt="4.2.0-rc.2 预发布"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-334155" alt="MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-334155" alt="MITNC-1.1"></a>
 </p>
 
 <p align="center">
@@ -118,4 +118,4 @@ python scripts/audit_output.py --draft schemas/demo.md --level L3 --task schemas
 
 - **使用** · [技能入口](SKILL.md) · [场景索引](references/principles.md) · [环境配置](references/setup-guide.md) · [宿主实测范围](integrations/README.md)
 - **核查** · [取证](references/evidence-schema.md) · [陈述](references/claims.md) · [独立复核](references/review.md) · [示例数据](schemas/)
-- **开发** · [贡献指南](CONTRIBUTING.md) · [报告问题](https://github.com/XXiaer/source-first/issues/new/choose) · [变更记录](CHANGELOG.md) · [MIT 许可](LICENSE)
+- **开发** · [贡献指南](CONTRIBUTING.md) · [报告问题](https://github.com/XXiaer/source-first/issues/new/choose) · [变更记录](CHANGELOG.md) · [MITNC-1.1 源码可用许可](LICENSE)

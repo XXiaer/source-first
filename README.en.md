@@ -76,3 +76,7 @@ Each cell shows native → profile T on the same tasks. Each condition gets one 
 The replication gains came from incomplete records. Model results vary.
 
 [Interactive comparison](docs/experiment-view.html) · [4.0 pilot archive](docs/results.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
+
+## Paper tools on main
+
+[Topic search and local citation formatting](references/adapters/paper.md) are adapted from [@Cluoboxin’s PR #1](https://github.com/XXiaer/source-first/pull/1), including preprint fixes and tests. Check the evidence for each claim before formatting marked passages. The guide includes the original MIT notice.

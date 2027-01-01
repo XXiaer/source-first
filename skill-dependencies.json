@@ -25,6 +25,11 @@
       "description": "学术文献、DOI 与 arXiv 并发核验及 GB/T 7714 / APA / BibTeX 引文导出"
     },
     {
+      "path": "scripts/paper.py",
+      "kind": "cli",
+      "description": "按选题筛选文献候选并复核题录，离线同步正文引用和文末参考文献"
+    },
+    {
       "path": "scripts/github_lookup.py",
       "kind": "cli",
       "description": "GitHub 仓库检索与单仓体检（许可证、活跃度、Trees、README 探测）"

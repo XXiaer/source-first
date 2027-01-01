@@ -114,6 +114,12 @@ python scripts/audit_output.py --draft schemas/demo.md --level L3 --task schemas
 
 [交互对照图](docs/experiment-view.html) · [复算方法](evals/README.md) · [4.0 历史预试](docs/results.md)
 
+## 选题推荐与引文排版（主分支）
+
+用 `python scripts/paper.py topic "graph neural networks" --count 3` 筛选候选文献。逐句核对摘要或全文后，使用 `paper.py cite` 在本地为已标记的段落编号、去重并生成文末参考文献。脚本不会判断文献是否支持论点。
+
+感谢 [@Cluoboxin](https://github.com/Cluoboxin) 在 [PR #1](https://github.com/XXiaer/source-first/pull/1) 中贡献选题检索、引文排版、预印本修正和测试。详见[使用示例与原许可声明](references/adapters/paper.md)。
+
 ## 项目导航
 
 - **使用** · [技能入口](SKILL.md) · [场景索引](references/principles.md) · [环境配置](references/setup-guide.md) · [宿主实测范围](integrations/README.md)
